@@ -1,7 +1,7 @@
 {
   "id": "adv_moves",
   "name": "Advance Moves",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "github": "gpicart/adv-moves",
   "api": 3,
   "game_version": ">=0.4.20",

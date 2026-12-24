@@ -4,6 +4,8 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): the physical/special split, the Fairy type, current move numbers and movesets, reusable TMs and tutors, RELEARN in the party menu and a moves page in the Pokedex.
 
+Work in progress: no release yet.
+
 ## Install
 
 It needs gen1recomp 0.4.20 or newer. Download `adv_moves-<version>.zip` from the [Releases](https://github.com/gpicart/adv-moves/releases) and drop it on the launcher.
