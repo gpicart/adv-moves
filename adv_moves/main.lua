@@ -352,6 +352,18 @@ local function installBagSpace(mod, load)
   load("BagSpace").install(require("src.core.game3.items_data"), load("Patch"))
 end
 
+-- The new items' pictures.
+local function installItemIcons(load)
+  local Icons, ItemsData = load("Icons"), require("src.core.game3.items_data")
+  local env = {
+    Patch = load("Patch"), art = load("IconArt"), byNumber = load("Items").BY_NUMBER,
+    love = function() return love end,
+    toNumber = function(id) return ItemsData.toNumericId(id) or tonumber(id) end,
+  }
+  Icons.installKanto(env, require("src.ui.game3.bag_chrome"))
+  Icons.installHoenn(env, require("src.ui.game3.rse.bag_chrome"))
+end
+
 -- What both Pokedexes need for the moves page.
 local function movesPageEnv(mod, load, category)
   local Pokemon = require("src.core.game3.pokemon")
@@ -438,6 +450,7 @@ return function(mod)
   installItems(mod, load)
   installItemData(mod, load)
   installShops(mod, load, state.fairy)
+  installItemIcons(load)
   installBagSpace(mod, load)
   installSplit(load, enabled)
   installMark(mod, load, state.category)
