@@ -1,7 +1,7 @@
 -- New Psychic moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 
-local Flight, Walls  -- Flight.lua and TrickRoomWalls.lua, which `install` loads
+local Flight, Shapes, Walls  -- of this folder; the records' `install` loads them
 
 -- Steps with the background darkened.
 local function dimmed(kit, steps)
@@ -18,10 +18,8 @@ end
 local function psychoCut(kit)
   local function slash(side)
     return { kit.sound("SE_M_CUT"),
-      Flight.step("CUT", 32, 32, { frames = 8, from = { "target", 20 * side, -20 }, to = { "target", 0, 0 },
-        size = { 2.4, 2.8 }, cells = { 0, 3 }, flip = side < 0, sub = 5 }), kit.delay(7),
-      Flight.step("CUT", 32, 32, { frames = 14, from = { "target", 0, 0 }, size = { 2.8, 3 }, cell = 3,
-        flip = side < 0, sub = 5 }), kit.shake("target", 4, 6),
+      Flight.step("CUT", 32, 32, { frames = 22, from = { "target", 0, 0 }, size = { 2.9, 2.9 },
+        draw = Shapes.slash({ 1, 0.2, 0.8 }, side), sub = 5 }), kit.delay(6), kit.shake("target", 4, 6),
       kit.flash(kit.rgb(31, 12, 28), { speed = 1 })[1], kit.delay(9) }
   end
   return kit.script({
@@ -30,7 +28,7 @@ local function psychoCut(kit)
       kit.flash(kit.rgb(31, 12, 28), { on = "user", speed = 1, times = 2 })[1],
       kit.wait(), kit.lunge(4, 5), kit.delay(4), slash(1), slash(-1),
     }),
-  }, { colors = { CUT = kit.rgb(31, 8, 26) } })
+  })
 end
 
 -- The mind narrows in rings on the user, who then rams the target.
@@ -58,8 +56,9 @@ local function psystrike(kit)
     local out = {}
     for i = 1, STONES do
       local path = { frames = frames, from = { "target", 0, 0 }, size = size, spin = 0.5, sub = 5,
-        orbit = { orbit[1], orbit[2], i / STONES + orbit[3], orbit[4], orbit[5] } }
-      out[i] = Flight.step("ICE_CHUNK", 32, 32, path)
+        orbit = { orbit[1], orbit[2], i / STONES + orbit[3], orbit[4], orbit[5] },
+        draw = Shapes.stone({ 0.62, 0.25, 0.9 }, i) }
+      out[i] = Flight.step("ROCKS", 32, 32, path)
     end
     return out
   end
@@ -71,7 +70,7 @@ local function psystrike(kit)
     ring(9, { 0.8, 0.6 }, { 46, 36, 1.25, 0.1, 0 }), kit.delay(9),
     kit.sound("SE_M_SELF_DESTRUCT"), kit.shake("target", 5, 12), wave({ 0, 0, 1, 1 }),
     kit.flash(kit.rgb(26, 8, 31), { speed = 2, times = 2 })[1], kit.delay(5), wave({ 0, 0, 1, 1 }),
-  }), { behind = "target", colors = { ICE_CHUNK = kit.rgb(26, 10, 31), THIN_RING = kit.rgb(28, 14, 31) } })
+  }), { behind = "target", colors = { THIN_RING = kit.rgb(28, 14, 31) } })
 end
 
 -- Walls close in around the battle, and the room they make rocks.
@@ -93,7 +92,7 @@ Moves.PSYCHO_CUT = {
   description = "Blades of psychic power. High critical-hit ratio.",
   standIn = "PSYBEAM",
   install = function(_, load)
-    Flight = load("newmoves.Flight")
+    Flight, Shapes = load("newmoves.Flight"), load("newmoves.Shapes")
     Flight.install()
   end,
   anim = psychoCut,

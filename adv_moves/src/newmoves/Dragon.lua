@@ -1,7 +1,7 @@
 -- New Dragon moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 
-local Flight  -- Flight.lua, which DUAL_CHOP's `install` loads
+local Flight, EnergyBall, Shapes  -- of this folder; DUAL_CHOP's `install` loads them
 
 -- A dragon's hand comes straight down on the target's middle (once for
 -- each hit).
@@ -19,32 +19,36 @@ local function dualChop(kit)
   }, { behind = "target", colors = { HANDS_AND_FEET = kit.rgb(8, 10, 28), IMPACT = kit.rgb(14, 10, 31) } })
 end
 
--- A thick violet ray with a pale heart.
-local function dragonPulse(kit)
-  local mouth, target = { "ahead", 24, -8 }, { "target", 0, 0 }
-  local burst = kit.part("HEAL_BELL", "BlendThinRingExpanding")
-  local function shot(tag, side, late, size, layer)
-    return Flight.step(tag, side, side, { frames = 13, late = late, from = mouth, to = target,
-      size = size, sub = layer })
+-- A ray of pale light that opens towards the target, `steps` steps long: a
+-- puff every frame, two for each step.
+local function pulseRay(kit, mouth, steps)
+  local out = {}
+  for i = 1, steps * 2 do
+    out[i] = { Flight.step("RED_BALL", 32, 32, { frames = 15, late = i % 2, from = mouth,
+      to = { "target", i * 7 % 5 - 2, i * 5 % 7 - 3 }, size = { 0.25, 1.2 },
+      draw = Shapes.puff({ 0.62, 0.5, 0.85 }, i * 2.1), sub = 3 }), i % 2 == 0 and kit.delay(1) or {} }
   end
-  local function ray(steps)  -- a shot every frame, two for each step
-    local out = {}
-    for i = 1, steps * 2 do
-      local swell = 0.08 * math.sin(i * 0.5)
-      out[i] = { shot("RED_BALL", 32, i % 2, { 0.45 + swell, 0.8 + swell }, 4),
-        shot("YELLOW_BALL", 16, i % 2, { 0.4, 0.75 }, 6), i % 2 == 0 and kit.delay(1) or {} }
-    end
-    return out
+  return out
+end
+
+-- A violet ball of energy opens at the user's mouth and pours out a ray.
+local RAY = 40
+local function dragonPulse(kit)
+  local mouth = { "ahead", 22, -8 }
+  local burst = kit.part("HEAL_BELL", "BlendThinRingExpanding")
+  local function ball(frames, size, alpha)
+    return Flight.step("RED_BALL", 32, 32, { frames = frames, from = mouth, size = size, alpha = alpha,
+      draw = EnergyBall.draw({ 0.55, 0.15, 0.85 }), sub = 5 })
   end
   local function shade(from, to) return kit.task("BlendBattleAnimPal", { 1, 1, from, to, 0 }, 10) end
   return kit.script({
-    shade(0, 8), kit.sound("SE_M_DRAGON_RAGE", "user"),
-    kit.flash(kit.rgb(16, 4, 31), { on = "user", speed = 1, times = 2 })[1], kit.delay(16),
-    kit.sound("SE_M_HYPER_BEAM", "user"), ray(13), kit.shake("target", 3, 30), ray(32), kit.delay(8),
+    shade(0, 11), kit.sound("SE_M_DRAGON_RAGE", "user"),
+    ball(28, { 0.1, 1.4 }), kit.flash(kit.rgb(16, 4, 31), { on = "user", speed = 1, times = 2 })[1], kit.wait(),
+    kit.sound("SE_M_HYPER_BEAM", "user"), ball(RAY * 3, { 1.4, 1.4 }), kit.shake("target", 3, 36),
+    pulseRay(kit, mouth, RAY), ball(12, { 1.4, 0.2 }, { 1, 0 }), kit.delay(12),
     kit.sound("SE_M_SELF_DESTRUCT"), burst({ 0, 0, 1, 1 }),
-    kit.flash(kit.rgb(20, 8, 31), { speed = 2, times = 2 })[1], kit.wait(), shade(8, 0),
-  }, { behind = "target", colors = { RED_BALL = kit.rgb(16, 2, 29), YELLOW_BALL = kit.rgb(28, 18, 31),
-    THIN_RING = kit.rgb(24, 12, 31) } })
+    kit.flash(kit.rgb(20, 8, 31), { speed = 2, times = 2 })[1], kit.wait(), shade(11, 0),
+  }, { behind = "target", colors = { THIN_RING = kit.rgb(24, 12, 31) } })
 end
 
 -- The user roars and burning rocks rain from the sky.
@@ -75,6 +79,7 @@ Moves.DUAL_CHOP = {
   standIn = "DRAGON_CLAW",
   install = function(_, load)
     Flight = load("newmoves.Flight")
+    EnergyBall, Shapes = load("newmoves.EnergyBall"), load("newmoves.Shapes")
     Flight.install()
   end,
   anim = dualChop,
