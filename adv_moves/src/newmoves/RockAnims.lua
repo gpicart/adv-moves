@@ -36,9 +36,9 @@ end
 -- A ruby, an emerald and a sapphire: sheet, frame, size, place, and the
 -- sheet of its ray: shaded balls.
 local GEMS = {
-  { sheet = "ICE_CHUNK", frame = 0, scale = 0.6, x = -26, y = -10, ray = "RED_ORB" },
-  { sheet = "ICICLE_SPEAR", frame = 0, scale = 0.8, x = 0, y = -20, ray = "SEED" },
-  { sheet = "SPHERE_TO_CUBE", frame = 4, scale = 0.6, x = 26, y = -10, ray = "POISON_BUBBLE" },
+  { sheet = "ICE_CHUNK", frame = 0, scale = 0.6, x = -15, y = -10, ray = "RED_ORB" },
+  { sheet = "ICICLE_SPEAR", frame = 0, scale = 0.8, x = 0, y = -22, ray = "SEED" },
+  { sheet = "SPHERE_TO_CUBE", frame = 4, scale = 0.6, x = 15, y = -10, ray = "POISON_BUBBLE" },
 }
 
 -- A movement of our own for the engine's animation player: RaiseSprite,
@@ -58,35 +58,40 @@ local function gemStone(kit, gem, y, dy, frames)
   return op
 end
 
--- One gem's ray: balls of its own colour to the target, glints among them.
-local function gemRay(kit, gem, i)
-  local function fly(sheet, y, sub)
-    return plain(sheet, "TranslateAnimSpriteToTargetMonLocation",
-      { gem.x, gem.y + y, 0, (i - 2) * 12 + y, 14, 0 }, { size = 16, sub = sub })
+-- The three rays at once: balls of each colour by turns, crossing on their
+-- way to the target, glints among them.
+local function gemRays(kit)
+  local function fly(sheet, gem, to, sub)
+    return plain(sheet, "TranslateAnimSpriteToTargetMonLocation", { gem.x, gem.y, 0, to, 11, 0 },
+      { size = 16, sub = sub })
   end
-  local rays = { kit.sound("SE_M_PSYBEAM", "user") }
-  for n = 1, 7 do
-    rays[n + 1] = { fly(gem.ray, 0, 3), kit.delay(1), fly("SPARKLE_6", n % 2 * 16 - 8, 2), kit.delay(1) }
+  local rays = {}
+  for n = 1, 24 do
+    local gem = GEMS[n % 3 + 1]
+    rays[n] = { fly(gem.ray, gem, n * 7 % 5 * 7 - 14, 3), kit.delay(1),
+      n % 3 == 0 and fly("SPARKLE_6", gem, n % 2 * 24 - 12, 2) or {},
+      n % 6 == 1 and { kit.sound("SE_M_PSYBEAM", "user"), kit.task("ShakeMon", { 1, 3, 0, 4, 1 }) } or {} }
   end
-  return { rays, kit.task("ShakeMon", { 1, 3, 0, 4, 1 }) }
+  return rays
 end
 
--- Three gems rise over the user, shine one by one, and each fires its ray.
+-- Three gems rise together over the user, shine, and fire as one.
 function Anims.powerGem(kit)
   local glint, ring = kit.part("DISABLE", "SpinningSparkle"), kit.part("SOFTBOILED", "ThinRingExpanding")
   local star = kit.part("GIGA_DRAIN", "HealingBlueStar")
-  local rise, hold, shine, shoot = {}, {}, {}, {}
+  local rise, hold, shine = {}, {}, {}
   for i, gem in ipairs(GEMS) do
-    rise[i] = gemStone(kit, gem, 26, gem.y - 26, 20)
-    hold[i] = gemStone(kit, gem, gem.y, 0, 108)
-    shine[i] = { glint({ gem.x, gem.y - 6 }), kit.sound("SE_M_DETECT", "user"), kit.delay(10) }
-    shoot[i] = { gemRay(kit, gem, i), star({ (i - 2) * 14, (i - 2) * 12, 1, 0 }, { on = "target" }) }
+    rise[i] = gemStone(kit, gem, 26, gem.y - 26, 12)
+    hold[i] = gemStone(kit, gem, gem.y, 0, 72)
+    shine[i] = { glint({ gem.x, gem.y - 6 }), kit.delay(2) }
   end
   local dusk = kit.rgb(3, 2, 6)
   return kit.script({
-    kit.task("BlendBattleAnimPal", { 1, 1, 0, 10, dusk }, 10), kit.sound("SE_M_TELEPORT", "user"),
-    rise, kit.delay(18), hold, shine, ring({ 0, -14, 0, 0 }, { on = "user" }), kit.delay(10), shoot, kit.delay(4),
-    kit.flash(kit.rgb(31, 31, 31), { on = "all", speed = 1, strength = 14 })[1],
+    kit.task("BlendBattleAnimPal", { 1, 0, 0, 10, dusk }, 10), kit.sound("SE_M_TELEPORT", "user"),
+    rise, kit.delay(10), hold, kit.sound("SE_M_DETECT", "user"), shine,
+    ring({ 0, -14, 0, 0 }, { on = "user" }), kit.delay(6), gemRays(kit),
+    star({ -10, -8, 1, 0 }, { on = "target" }), star({ 10, 8, 1, 0 }, { on = "target" }), kit.delay(8),
+    kit.flash(kit.rgb(31, 31, 31), { on = "all", speed = 0, strength = 14 })[1],
     ring({ 0, 0, 1, 1 }, { on = "target" }), kit.sound("SE_M_ICY_WIND", "target"),
     kit.task("ShakeMon2", { 1, 4, 0, 10, 1 }),
   }, { colors = { ICE_CHUNK = kit.rgb(29, 3, 8), ICICLE_SPEAR = kit.rgb(3, 24, 9), SPHERE_TO_CUBE = kit.rgb(1, 6, 25),
