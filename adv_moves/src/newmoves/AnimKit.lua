@@ -249,16 +249,49 @@ function Kit.script(steps, opts)
   return out
 end
 
+-- The engine jumps to labels of the pack's, so a script to jump to goes in
+-- there, under a name of its own.
+local named = 0
+local function nameScript(labels, script)
+  named = named + 1
+  local label = "adv_moves:" .. named
+  labels[label] = script
+  return label
+end
+
+-- One script for each hit of a move that hits several times (Triple Axel).
+local function byTurn(labels, ...)
+  local out = {}
+  for i, script in ipairs({ ... }) do
+    out[i] = { op = "jumpifmoveturn", turn = i - 1, label = nameScript(labels, script) }
+  end
+  out[#out + 1] = { op = "end" }
+  return out
+end
+
+-- One script for when the player's Pokemon uses the move and one for when
+-- the foe's does (Wave Crash: Surf's wave is not the same from there).
+local function bySide(labels, player, foe)
+  local out = { Kit.task("GetAttackerSide"),  -- leaves the side in argument 7
+    { op = "jumpargeq", argId = 7, value = 1, label = nameScript(labels, foe) } }
+  for _, op in ipairs(player) do out[#out + 1] = op end
+  return out
+end
+
 -- build(anim, native, labels): a record's `anim` as a script.
 -- native(name) gives a native move's script; both from the ROM's pack.
 -- A name is played whole, as the game plays it; kit.of(name, turn) gives
--- its steps to work with, and kit.part(name, template) one of its sprites.
+-- its steps to work with, and kit.part(name, template) one of its sprites;
+-- kit.byTurn(first, second, ...) plays a script of its own for each hit,
+-- and kit.bySide(player, foe) one for each side.
 function AnimKit.build(anim, native, labels)
   local function script(name) return assert(native(name), "no animation of " .. tostring(name)) end
   if type(anim) ~= "function" then return script(anim) end
   return anim(setmetatable({
     of = function(name, turn) return flatten(script(name), labels or {}, turn) end,
     part = function(name, template) return partOf(script(name), template, labels or {}) end,
+    byTurn = function(...) return byTurn(labels, ...) end,
+    bySide = function(player, foe) return bySide(labels, player, foe) end,
   }, { __index = Kit }))
 end
 

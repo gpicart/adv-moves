@@ -87,6 +87,10 @@ So two types' PRs never touch the same file.
    - `kit.script({ steps... }, { colors = {...}, behind = "target" })`: a
      script of those steps, and lists of them; it loads and paints the
      sheets they draw, and waits for them at the end
+   - `kit.byTurn(first, second, third)`: a script of its own for each hit
+     of a move that hits several times
+   - `kit.bySide(player, foe)`: one for when the player's Pokemon uses the
+     move and one for when the foe's does
 
    A new move must not look like an old one: native scripts are parts to
    recolour, cut and mix, not to play whole one after another. Compare it
