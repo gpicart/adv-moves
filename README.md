@@ -25,6 +25,7 @@ In MODS, Advance Moves. Everything is on by default.
 | REUSABLE TUTORS | Tutors that teach once teach again | At once |
 | RELEARN | A free move relearner in the party menu | At once |
 | DEX MOVES | The moves page in the Pokedex | At once |
+| ITEM DATA | MODERN or ORIGINAL numbers for Sitrus Berry and the type items | At once |
 
 ## What it changes
 
@@ -39,6 +40,8 @@ In MODS, Advance Moves. Everything is on by default.
 - TMs are not used up (REUSABLE TMS), and tutors that teach once, Emerald's and FireRed/LeafGreen's, teach again (REUSABLE TUTORS), also in a save where they already did. Both work at once and can be turned off.
 - RELEARN in the party menu: opens the game's own move relearner on that Pokemon, free, outside battle. The RELEARN option hides it.
 - A moves page in the Pokedex, for caught species: every move it learns by level, with category, type, power and accuracy. In FireRed and LeafGreen it is a third page (A on page 2, whose bottom line says MOVES); in Emerald, Ruby and Sapphire, a MOVES tab after SIZE (START opens it too). The DEX MOVES option hides it.
+- Eleven held items the later games added: Muscle Band and Wise Glasses (physical or special moves x1.1), Expert Belt (super effective moves x1.2), Life Orb (moves x1.3 for a tenth of the holder's HP each), Choice Specs (special moves x1.5), Choice Scarf (Speed x1.5), Eviolite (Defense and Sp. Def x1.5 while the holder can evolve), Assault Vest (Sp. Def x1.5), Focus Sash, Rocky Helmet and Fairy Feather (Fairy moves x1.2). Being built: nothing in the game gives them yet, and the Choice items' lock, the Vest's ban on status moves, Focus Sash and Rocky Helmet do not work yet. Without the mod a save that holds one still loads; the item shows as a number and does nothing.
+- A held Sitrus Berry heals a quarter of the holder's HP instead of 30, and the items that raise one type's moves (Charcoal, Mystic Water, Sea Incense, ...) give 20% instead of 10% or 5%. The ITEM DATA option (MODERN / ORIGINAL) turns it off.
 - On by default; the SPLIT option turns it off, effective on the next hit (the mark then shows the type rule).
 
 ## For other mods

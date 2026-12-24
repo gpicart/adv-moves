@@ -11,4 +11,6 @@
 - TMs are not used up and one-time tutors teach again. REUSABLE TMS and REUSABLE TUTORS options, on by default.
 - RELEARN in the party menu opens the game's move relearner, free. RELEARN option, on by default.
 - A moves page in the Pokedex with what each caught species learns and at what level. DEX MOVES option, on by default.
+- Eleven modern held items, with their numbers in battle; not handed out yet.
+- A held Sitrus Berry heals a quarter of the HP and the type items give 20%. ITEM DATA option, MODERN by default.
 - Snorlax's level-up list is cut to 20 moves, so the relearner reaches its last ones.
