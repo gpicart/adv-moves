@@ -3,7 +3,7 @@
 The held items the later games added and Gen 3 lacks, for the player and for
 adv_challenge's bosses, and the marts that sell them.
 
-Status: proposed (2026-12-24); nothing coded.
+Status: agreed (2026-12-24); PR 1 below is the first one coded.
 
 ## What gpicart asked for (2026-12-24)
 
