@@ -62,7 +62,7 @@ local Types = { name = function() return "GHOST" end }
 Ui._RomText, Ui._Types = RomText, Types
 local Chrome = {
   layout = function() return layout end,
-  WIN = { MOVE_TYPE = 10 },
+  WIN = { PP = 7, MOVE_TYPE = 10 },
   textOrigin = function() return 170, 137 end,
 }
 local measured
@@ -92,7 +92,7 @@ frame()
 check(seen.label == Mark.blank(22), "move box: TYPE/ is a blank of its width (22)")
 check(measured and measured.small == true, "FireRed measures the small font")
 check(#draws == 1 and draws[1].cat == "special", "one special mark")
-check(draws[1].x == 168 + 3 and draws[1].y == 138 + Mark.DY, "centred in the label's place")
+check(draws[1].x == 168 and draws[1].y == 138 + Mark.DY, "in the label's place, on the PP column")
 check(seen.name == "GHOST" and seen.other == "PP", "name and PP untouched")
 
 Ui._moveIndex = 2; frame()
@@ -107,7 +107,7 @@ Ui._swap = nil
 
 layout = "emerald"; frame()
 check(measured.font == "narrow", "Emerald measures the narrow font")
-check(draws[1] and draws[1].x == 170 + 3 and draws[1].y == 137 + Mark.DY, "Emerald: at the window's text origin")
+check(draws[1] and draws[1].x == 170 and draws[1].y == 137 + Mark.DY, "Emerald: on the PP window's column")
 
 layout = "rs"; frame()
 check(seen.label == "TYPE/", "Ruby/Sapphire: label untouched")

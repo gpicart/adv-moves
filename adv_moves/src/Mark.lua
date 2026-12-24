@@ -135,7 +135,8 @@ function Mark.install(env)
   end)
 
   -- FireRed/LeafGreen and Emerald: "TYPE/" becomes a blank of its width,
-  -- and the mark is drawn in the blank, centred.
+  -- and the mark is drawn in the blank, its left edge on the column where
+  -- the PP line above starts (gpicart, 2026-12-24).
   env.Patch.wrap(env.RomText, "plain", "adv_moves.mark", function(original, key, ...)
     local text = original(key, ...)
     if not now or key ~= Mark.LABEL or now.layout == "rs" then return text end
@@ -145,14 +146,16 @@ function Mark.install(env)
     if cat and type(text) == "string" then
       local F = env.font()
       if Chrome.layout() == "emerald" then
-        x, y = Chrome.textOrigin(Chrome.WIN.MOVE_TYPE)
+        local _
+        x = Chrome.textOrigin(Chrome.WIN.PP)
+        _, y = Chrome.textOrigin(Chrome.WIN.MOVE_TYPE)
         w = F.measure(text, { font = "narrow" })
       else
         x, y = Mark.FRLG.x, Mark.FRLG.y
         w = F.measure(text, { small = true })
       end
       w = math.max(w or 0, Mark.W)
-      Mark.draw(env.graphics(), cat, x + math.floor((w - Mark.W) / 2), y + Mark.DY)
+      Mark.draw(env.graphics(), cat, x, y + Mark.DY)
       return Mark.blank(w)
     end
     return text
