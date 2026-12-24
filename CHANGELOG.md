@@ -14,3 +14,4 @@
 - Eleven modern held items, with their numbers in battle; not handed out yet.
 - A held Sitrus Berry heals a quarter of the HP and the type items give 20%. ITEM DATA option, MODERN by default.
 - Snorlax's level-up list is cut to 20 moves, so the relearner reaches its last ones.
+- New moves from the later games, learned by level: the base, with Play Rough and Close Combat. NEW MOVES option, on by default; off, the ones Pokemon already know turn into similar Gen 3 moves, the way to remove the mod from a save.
