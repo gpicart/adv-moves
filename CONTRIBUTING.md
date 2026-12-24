@@ -1,6 +1,6 @@
 # Working on this repository
 
-Advance Split is developed here, in the open: every change is a pull request to `main`. These are the rules a pull request follows.
+Advance Moves is developed here, in the open: every change is a pull request to `main`. These are the rules a pull request follows.
 
 ## The rules
 
@@ -15,7 +15,7 @@ Advance Split is developed here, in the open: every change is a pull request to 
 
 ## Layout
 
-- `adv_split/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_split/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
+- `adv_moves/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_moves/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-challenge: a change to one goes to both.
 - `docs/dev/`: plans.
 
@@ -31,8 +31,8 @@ It merges `origin/main` into the branch, then runs `luacheck .`, every suite (`s
 A driver plays the real game headless with the mod installed. It needs the player's own ROMs:
 
     tools/upstream.sh
-    EMERALD_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
-    VERSION=firered FIRERED_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
-    VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
+    EMERALD_ROM=<path> tools/driver.sh adv_moves/tests/drivers/categories.lua
+    VERSION=firered FIRERED_ROM=<path> tools/driver.sh adv_moves/tests/drivers/categories.lua
+    VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh adv_moves/tests/drivers/categories.lua
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).
