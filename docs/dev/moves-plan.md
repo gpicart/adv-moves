@@ -111,8 +111,7 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
      region's curve.
    - The role pass is a rule plus the review table: an attack of the
      species' own type that the newer list dropped stays, at its ROM
-     level (`--keep stab`; `none` and `all` are the other choices, for
-     gpicart to pick). TM/HM, tutor and egg moves are
+     level (`--keep stab`, gpicart's choice over `none` and `all`). TM/HM, tutor and egg moves are
      only added, never removed. Generator: `tools/learnsets.sh` ->
      `src/MovesetData.lua` and `docs/dev/learnsets.md`.
 9. **TMs, relearner, tutors.** Reusable TMs (the TM case shows no count),
