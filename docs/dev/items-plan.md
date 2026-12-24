@@ -57,11 +57,13 @@ nothing in the game hands them out, and a save that holds one keeps it.
 ## Where the player gets them
 
 With ITEM SHOPS on, from three badges, on any difficulty, every town mart
-has a second clerk, who sells only things to hold:
+has a second clerk, who sells things to hold and the rarer Poke Balls:
 
 1. the ten items;
 2. Leftovers, Choice Band and Shell Bell, at 4,000;
-3. the type items and the Fairy Feather, at 1,000.
+3. the type items and the Fairy Feather, at 1,000;
+4. Net, Dive, Nest, Repeat, Timer, Luxury and Premier Balls, at the game's
+   own prices (gpicart, 2026-12-24).
 
 The clerk who was there keeps their own list. In the five games a town mart
 has one clerk (11 marts in Hoenn, 12 in Kanto and the islands); only the
