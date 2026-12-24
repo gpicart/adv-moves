@@ -21,7 +21,7 @@ local function attackRatio(item, physical, moveType)
   if item == "WISE_GLASSES" and not physical then return 11, 10 end
   if item == "CHOICE_SPECS" and not physical then return 3, 2 end
   if item == "LIFE_ORB" then return 13, 10 end
-  if item == "FAIRY_FEATHER" and moveType == FAIRY then return 6, 5 end
+  if item == "FAIRYFEATHER" and moveType == FAIRY then return 6, 5 end
 end
 
 -- The defender's item: whether its defence against this move is x1.5.
