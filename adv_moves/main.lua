@@ -17,6 +17,7 @@ local OPTIONS = {
   { key = "tms", type = "toggle", label = "REUSABLE TMS", default = true },
   { key = "tutors", type = "toggle", label = "REUSABLE TUTORS", default = true },
   { key = "relearn", type = "toggle", label = "RELEARN", default = true },
+  { key = "dexmoves", type = "toggle", label = "DEX MOVES", default = true },
 }
 
 local function report(what, list)
@@ -163,6 +164,48 @@ local function installRelearn(mod, load)
   end)
 end
 
+-- What both Pokedexes need for the moves page.
+local function movesPageEnv(mod, load, category)
+  local Pokemon = require("src.core.game3.pokemon")
+  local function graphics() return love and love.graphics end
+  return {
+    MovesPage = load("MovesPage"),
+    Patch = load("Patch"),
+    on = toggle(mod, "dexmoves"),
+    learnset = Pokemon.learnset,
+    moveName = Pokemon.moveName,
+    speciesName = Pokemon.name,
+    move = require("src.core.game3.battle.moves").get,
+    typeName = require("src.core.game3.battle.types").name,
+    category = category,
+    drawMark = function(cat, x, y) return load("Mark").draw(graphics(), cat, x, y) end,
+    font = function() return require(require("src.core.game3.profile").active().font.module) end,
+    graphics = graphics,
+    sound = function(name)
+      pcall(function() require("src.core.game3.audio").playSe(require("src.core.game3.se_ids")[name]) end)
+    end,
+  }
+end
+
+-- DEX MOVES: the moves page in FireRed/LeafGreen's Pokedex.
+local function installDexFrlg(mod, load, category)
+  local env = movesPageEnv(mod, load, category)
+  env.Pokedex = require("src.ui.game3.pokedex")
+  env.Chrome = require("src.ui.game3.pokedex_chrome")
+  env.caught = require("src.core.game3.dex").isCaught
+  env.pageText = function() return require("src.core.game3.rom_text").plain("gText_Page") end
+  return load("DexFrlg").install(env)
+end
+
+-- DEX MOVES: the same page in Emerald, Ruby and Sapphire's.
+local function installDexRse(mod, load, category)
+  local env = movesPageEnv(mod, load, category)
+  env.Pokedex = require("src.ui.game3.rse.pokedex")
+  env.Gfx = require("src.ui.game3.rse.pokedex_gfx")
+  env.isRs = function() return env.Gfx.manifest().assetLayout == "rs" end
+  return load("DexRse").install(env)
+end
+
 -- What other mods read.  With MOVESETS on, the new lists are the engine's
 -- own once the game starts, so mods ask the engine (Pokemon.learnset,
 -- movesAtLevel, canLearnTmIndex, eggMoves, MoveLearn.canLearnTutorMove).
@@ -180,6 +223,8 @@ local function publish(mod, load, state)
   exports.MoveData = load("MoveData")
   exports.modernMoves = function() return state.moveData end
   exports.Movesets = load("Movesets")
+  -- The Pokedex's moves page if it is open, else nil.
+  exports.movesPage = function() return state.dexes[1].page or state.dexes[2].page end
   exports.movesets = function() return state.movesets end
 end
 
@@ -199,5 +244,6 @@ return function(mod)
   installTms(mod, load)
   installTutors(mod, load)
   installRelearn(mod, load)
+  state.dexes = { installDexFrlg(mod, load, state.category), installDexRse(mod, load, state.category) }
   publish(mod, load, state)
 end

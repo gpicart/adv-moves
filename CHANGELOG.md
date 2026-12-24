@@ -9,4 +9,5 @@
 - Movesets from the latest games: level-up lists at each species' Gen 3 pace (highest level 65), plus the TM/HM, tutor and egg moves the newer games add. MOVESETS option, ADVANCE by default.
 - TMs are not used up and one-time tutors teach again. REUSABLE TMS and REUSABLE TUTORS options, on by default.
 - RELEARN in the party menu opens the game's move relearner, free. RELEARN option, on by default.
+- A moves page in the Pokedex with what each caught species learns and at what level. DEX MOVES option, on by default.
 - Snorlax's level-up list is cut to 20 moves, so the relearner reaches its last ones.
