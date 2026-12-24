@@ -97,6 +97,49 @@ function Kit.flash(color, opts)
   }
 end
 
+-- One blow on the target: its fist or foot, the splat under it and a sound.
+local PART = { fist = 0, kick = 1, stomp = 2, left = 3, right = 4 }
+local function blow(out, hit, big)
+  out[#out + 1] = { op = "createsprite", template = "gFistFootSpriteTemplate", callback = "BasicFistOrFoot",
+    tag = "HANDS_AND_FEET", animBattler = "target", subpriority = 4, w = 32, h = 32,
+    args = { hit.x, hit.y, big and 16 or 8, 1, assert(PART[hit.part], "no such part") } }
+  out[#out + 1] = { op = "createsprite", template = "gBasicHitSplatSpriteTemplate", callback = "HitSplatBasic",
+    tag = "IMPACT", animBattler = "target", subpriority = 3, w = 32, h = 32,
+    args = { hit.x, hit.y, 1, big and 0 or 2 } }
+  out[#out + 1] = { op = "playsewithpan", se = big and 141 or 139, pan = 63 }
+end
+
+-- The user steps in and lands hits = { { x =, y =, part = }, ... } from the
+-- target's middle, one every `gap` frames (5); the last one is the big one,
+-- with a flash of colour `flash` if given.
+-- Parts: "fist", "kick", "stomp", "left" and "right" (open hands).
+function Kit.flurry(hits, opts)
+  local gap = opts and opts.gap or 5
+  local function shake(size, times)
+    return { op = "createvisualtask", task = "ShakeMon", priority = 2, args = { 1, size, 0, times, 1 } }
+  end
+  local function lunge(frames, speed)
+    return { op = "createsprite", template = "gHorizontalLungeSpriteTemplate", callback = "DoHorizontalLunge",
+      noGfx = true, animBattler = "attacker", subpriority = 2, w = 8, h = 8, args = { frames, speed } }
+  end
+  local out = {
+    { op = "loadspritegfx", tag = "IMPACT" }, { op = "loadspritegfx", tag = "HANDS_AND_FEET" },
+    { op = "monbg", battler = "target" }, { op = "setalpha", eva = 12, evb = 8 },
+    lunge(4, 4), { op = "delay", frames = 4 }, shake(3, math.floor((#hits - 1) * gap / 2)),
+  }
+  for i = 1, #hits - 1 do
+    blow(out, hits[i])
+    out[#out + 1] = { op = "delay", frames = gap }
+  end
+  local close = { { op = "waitforvisualfinish" }, lunge(5, 5), { op = "delay", frames = 5 } }
+  if opts and opts.flash then close[#close + 1] = Kit.flash(opts.flash, { speed = 2 })[1] end
+  blow(close, hits[#hits], true)
+  for _, op in ipairs({ shake(6, 12), { op = "waitforvisualfinish" }, { op = "clearmonbg", battler = "target" },
+    { op = "blendoff" }, { op = "end" } }) do close[#close + 1] = op end
+  for _, op in ipairs(close) do out[#out + 1] = op end
+  return out
+end
+
 -- The script drawing sheet `to` where it drew `from` (sheets with frames
 -- of the same size).
 function Kit.swap(script, from, to)

@@ -98,6 +98,13 @@ local swapped = AnimKit.build(function(kit) return kit.swap(kit.of("A"), "X", "Y
 check(swapped[1].tag == "Y" and pack.A[1].tag == "X", "a sheet swapped, on a copy")
 
 local PINK = 31 + 16 * 32 + 24 * 1024
+local flurry = AnimKit.build(function(kit)
+  return kit.flurry({ { x = 1, y = 2, part = "fist" }, { x = 0, y = 0, part = "kick" } }, { flash = PINK })
+end, native, labels)
+local fists = 0
+for _, op in ipairs(flurry) do if op.tag == "HANDS_AND_FEET" and op.op == "createsprite" then fists = fists + 1 end end
+check(fists == 2 and flurry[#flurry].op == "end", "a flurry lands every blow and ends")
+
 check(AnimKit.shade(0, PINK) == 0 and AnimKit.shade(32767, PINK) == 32767, "black and white stay")
 check(AnimKit.shade(31, PINK) == PINK, "a pure red turns into the colour")
 

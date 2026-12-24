@@ -69,7 +69,13 @@ So two types' PRs never touch the same file.
      another colour, by sheet
    - `kit.flash(color, { on = "target" })`: a flash on `target`, `user`,
      `background` or `all`
+   - `kit.flurry({ { x = -16, y = -14, part = "fist" }, ... })`: the user
+     steps in and lands blows, the last one big (Close Combat)
    - `kit.swap(script, "FROM_SHEET", "TO_SHEET")`: another sheet
+
+   A new move must not look like an old one: native scripts are parts to
+   recolour, cut and mix, not to play whole one after another. Compare it
+   with the moves it takes them from.
 
    A script is a list of steps, so a move can also write its own. The
    sheets' names are the `tag` of its `loadspritegfx` steps, in the

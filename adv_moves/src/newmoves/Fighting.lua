@@ -12,8 +12,18 @@ Moves.CLOSE_COMBAT = {
     fx.stage(M, M.user, "defense", -1)
     fx.stage(M, M.user, "spDef", -1)
   end,
-  -- Comet Punch's flurry closed by Cross Chop.
-  anim = function(kit) return kit.join(kit.of("COMET_PUNCH"), kit.of("CROSS_CHOP")) end,
+  -- A flurry of its own: fists and kicks all over the target, then a big
+  -- blow with a white flash.
+  anim = function(kit)
+    return kit.flurry({
+      { x = -16, y = -14, part = "fist" }, { x = 14, y = 6, part = "kick" },
+      { x = 12, y = -18, part = "fist" }, { x = -14, y = 12, part = "stomp" },
+      { x = 0, y = -4, part = "fist" }, { x = 18, y = -8, part = "kick" },
+      { x = -20, y = 0, part = "fist" }, { x = 6, y = 14, part = "stomp" },
+      { x = -8, y = -20, part = "fist" }, { x = 16, y = 10, part = "fist" },
+      { x = 0, y = 0, part = "fist" },
+    }, { flash = kit.rgb(31, 31, 31) })
+  end,
 }
 
 return Moves
