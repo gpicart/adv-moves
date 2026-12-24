@@ -7,11 +7,19 @@ function T.DUAL_CHOP(t)
   t.check(table.concat(t.lines, " "):find("2", 1, true) ~= nil, "hits twice")
 end
 
+-- The damage of a hit that is not critical.
+local function plainHit(t, id)
+  for _ = 1, 50 do
+    local damage = t.use(id)
+    if not table.concat(t.lines, " "):lower():find("critical", 1, true) then return damage end
+  end
+end
+
 function T.DRAGON_PULSE(t)
   t.types(t.them, t.TYPE.STEEL)
-  local steel = t.use("DRAGON_PULSE")
+  local steel = plainHit(t, "DRAGON_PULSE")
   t.types(t.them, t.TYPE.DRAGON)
-  t.check(t.use("DRAGON_PULSE") > steel * 2, "strong on Dragon, weak on Steel")
+  t.check(plainHit(t, "DRAGON_PULSE") > steel * 2, "strong on Dragon, weak on Steel")
 end
 
 function T.DRACO_METEOR(t)

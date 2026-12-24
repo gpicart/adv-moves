@@ -22,7 +22,7 @@ end
 function T.VACUUM_WAVE(t)
   t.use("VACUUM_WAVE")
   local even = t.damage
-  t.me.mon.spAtk = 500
+  t.me.mon.spAtk = 900  -- far enough that a critical hit cannot hide it
   t.use("VACUUM_WAVE", { keep = true })
   t.check(t.damage > even * 1.5, "special: Sp. Atk counts")
 end
