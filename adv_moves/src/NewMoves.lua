@@ -85,26 +85,27 @@ local function registryRow(rec, hasFairy)
     type = (rec.type == "FAIRY" and not hasFairy) and "NORMAL" or rec.type,
     power = rec.power, accuracy = rec.accuracy, pp = rec.pp,
     priority = rec.priority or 0, secondaryChance = rec.chance or 0,
-    effect = rec.run and ("ADV_" .. rec.id) or "NO_ADDITIONAL_EFFECT",
+    effect = rec.status and ("ADV_" .. rec.id) or "NO_ADDITIONAL_EFFECT",
   }
 end
 
--- A status move with a rule of its own (`run`) is an effect of the mod's.
-local function registerEffect(content, rec, fx)
-  if not rec.run then return end
+-- A status move with a rule of its own (`status`) is an effect of the
+-- mod's; Rules.lua runs the rule itself.
+local function registerEffect(content, rec)
+  if not rec.status then return end
   content.move_effects:register("ADV_" .. rec.id, {
     kind = "primary", accuracyChecked = rec.accuracyChecked == true, missText = rec.missText,
-    run = function(ctx) return rec.run(ctx, fx) or {} end,
+    run = function() return { failed = true } end,
   })
 end
 
 -- Puts the records in the registries; returns the ones refused.
-function NewMoves.register(content, set, fx)
+function NewMoves.register(content, set)
   local refused = {}
   local hasFairy = content.type_chart:get("FAIRY") ~= nil
   for _, id in ipairs(sortedIds(set)) do
     local rec = set.records[id]
-    registerEffect(content, rec, fx)
+    registerEffect(content, rec)
     local ok, err = content.moves:register(id, registryRow(rec, hasFairy))
     if not ok then refused[#refused + 1] = id .. " (" .. tostring(err) .. ")" end
   end
@@ -118,7 +119,7 @@ function NewMoves.installRows(env, set)
     local row = original(...)
     local rec = set.byNumber[tonumber(row.numId)]
     if not rec then return row end
-    row.effect = rec.run and 0 or env.EffectIds[rec.effect or "HIT"]
+    row.effect = rec.status and 0 or env.EffectIds[rec.effect or "HIT"]
     row.effectId = env.EffectIds.STATUS_SETUP[row.effect]
     row.target = TARGET[rec.target or "selected"]
     row.flags = NewMoves.flagsOf(rec)

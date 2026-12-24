@@ -1,6 +1,7 @@
 -- Advance Moves: move changes for the Gen 3 games: the physical/special
 -- split (docs/dev/split-plan.md), then Fairy, modern move data and
--- movesets (docs/dev/moves-plan.md), and new moves (docs/dev/new-moves.md).
+-- movesets (docs/dev/moves-plan.md), new moves (docs/dev/new-moves.md) and
+-- the modern held items (docs/dev/items-plan.md).
 --
 -- This file loads the modules, connects each to its option and to the
 -- engine, and gives other mods what they need through
@@ -20,6 +21,8 @@ local OPTIONS = {
   { key = "tutors", type = "toggle", label = "REUSABLE TUTORS", default = true },
   { key = "relearn", type = "toggle", label = "RELEARN", default = true },
   { key = "dexmoves", type = "toggle", label = "DEX MOVES", default = true },
+  { key = "itemdata", type = "choice", label = "ITEM DATA", default = "modern",
+    choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
 }
 
 local function report(what, list)
@@ -71,6 +74,7 @@ local function newMovesEnv(load)
     Abilities = require("src.core.game3.battle.abilities"),
     Hit = require("src.core.game3.battle.effects.hit"),
     Damage = require("src.core.game3.battle.damage"),
+    ModBattle = require("src.core.game3.battle.mod_registries"),
     Anim = require("src.core.game3.battle.anim"),
     AnimTasks = require("src.core.game3.battle.anim_tasks"),
     AnimPal = require("src.core.game3.battle.anim_pal"),
@@ -110,7 +114,7 @@ local function applyNewMoves(mod, load)
   local NewMoves = load("NewMoves")
   local set, env = NewMoves.collect(load), newMovesEnv(load)
   set.on = mod.options:get("newmoves") ~= false
-  report("new moves: refused", NewMoves.register(mod.content, set, env.Fx))
+  report("new moves: refused", NewMoves.register(mod.content, set))
   NewMoves.installRows(env, set)
   NewMoves.installTraits(env, set)
   NewMoves.installText(env, set)
@@ -249,6 +253,34 @@ local function installRelearn(mod, load)
   end)
 end
 
+-- The modern held items: their records, always (a save may hold one), and
+-- what they do in battle.  Installed before the split, whose wrappers say
+-- which move is being asked about.
+local function installItems(mod, load)
+  local Items = load("Items")
+  report("held items: refused", Items.register(mod.content))
+  local State = require("src.core.game3.battle.state")
+  local Pokemon = require("src.core.game3.pokemon")
+  load("HeldEffects").install({
+    Damage = require("src.core.game3.battle.damage"),
+    Engine = require("src.core.game3.battle.engine"),
+    Patch = load("Patch"),
+    held = function(b) return b and Items.BY_NUMBER[tonumber(b.item)] end,
+    isPhysical = function(t) return require("src.core.game3.battle.types").isPhysical(t) end,
+    canEvolve = function(species) return #Pokemon.evolutions(species) > 0 end,
+    battlers = function(st)
+      local list = {}
+      for id = 0, 3 do list[#list + 1] = State.battler(st, id) end
+      return list
+    end,
+  })
+end
+
+-- ITEM DATA: today's numbers for Sitrus Berry and the type items.
+local function installItemData(mod, load)
+  load("ItemData").install(mod.hooks, function() return mod.options:get("itemdata") ~= "original" end)
+end
+
 -- What both Pokedexes need for the moves page.
 local function movesPageEnv(mod, load, category)
   local Pokemon = require("src.core.game3.pokemon")
@@ -309,6 +341,7 @@ local function publish(mod, load, state)
   exports.MoveData = load("MoveData")
   exports.modernMoves = function() return state.moveData end
   exports.Movesets = load("Movesets")
+  exports.Items = load("Items")
   -- The Pokedex's moves page if it is open, else nil.
   exports.movesPage = function() return state.dexes[1].page or state.dexes[2].page end
   exports.movesets = function() return state.movesets end
@@ -330,6 +363,8 @@ return function(mod)
   state.newMoves = applyNewMoves(mod, load)
   state.movesets = applyMovesets(mod, load, state.newMoves)
   if state.fairy then installFairyIcon(load) end
+  installItems(mod, load)
+  installItemData(mod, load)
   installSplit(load, enabled)
   installMark(mod, load, state.category)
   installTms(mod, load)

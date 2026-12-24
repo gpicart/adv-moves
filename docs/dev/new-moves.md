@@ -51,9 +51,10 @@ So two types' PRs never touch the same file.
 2. **A rule of its own**, if no native effect does it (`Rules.lua`):
    `before(M, fx)`, `after(M, fx)`, `powerRule(attacker, defender, opts)`,
    `battlers(attacker, defender, fx)`. A status move without a native
-   effect has `run(ctx, fx)` (and `accuracyChecked`, `missText`), an effect
-   of gen1recomp's `move_effects` registry: it returns the lines to say, or
-   `{ failed = true }`. `fx` is `Fx.lua`: `stage`, `chance`, `drain`,
+   effect has `status(M, fx)`: it calls `M:attackAnimation()` once it is
+   sure to work, then acts, or returns `"fail"` for "But it failed!".
+   `accuracyChecked = true` rolls the accuracy first (`missText`:
+   `didntAffect`, `evadedAttack` or `butItFailed`). `fx` is `Fx.lua`: `stage`, `chance`, `drain`,
    `fail`, `view`. A move that needs the engine elsewhere (Trick Room's
    order, U-turn's switch) has `install(env, load)` in its record, run
    once at the start: `env.Patch.wrap` on the engine's function, in a file
@@ -90,6 +91,11 @@ So two types' PRs never touch the same file.
    A new move must not look like an old one: native scripts are parts to
    recolour, cut and mix, not to play whole one after another. Compare it
    with the moves it takes them from.
+
+   Sounds go by name (`se = "SE_M_COMET_PUNCH"`, from the engine's
+   `se_ids.lua`): the numbers differ between Hoenn's games and FireRed and
+   LeafGreen. Ruby and Sapphire lack many of Emerald's sheets: use only
+   sheets the five games have.
 
    A script is a list of steps, so a move can also write its own. The
    sheets' names are the `tag` of its `loadspritegfx` steps, in the
