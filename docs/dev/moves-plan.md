@@ -116,8 +116,15 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
      `src/MovesetData.lua` and `docs/dev/learnsets.md`.
 9. **TMs, relearner, tutors.** Reusable TMs (the TM case shows no count),
    RELEARN in the party menu (mock first), tutors without the one-time flag.
-10. **Release 1.0.0.** README, CHANGELOG, `tools/release.sh`, index
+10. **Moves page in the Pokedex** (gpicart, 2026-12-24). A page with what
+    the species learns and at what level, from the engine's lists, so it
+    is right with MOVESETS on or off. Emerald, Ruby/Sapphire and FR/LG
+    draw their Pokedex apart: mock first.
+11. **Release 1.0.0.** README, CHANGELOG, `tools/release.sh`, index
     listing, drafts on gpicart's PC; drivers on all three ROMs.
+
+Code rule (gpicart, 2026-12-24): one job per function, 40 lines at most;
+`adv_moves/tests/function_length_test.lua` checks the mod's files.
 
 PRs 5 and 7 can run in parallel; 8 needs 5 and 7; 6 and 9 need only 5.
 

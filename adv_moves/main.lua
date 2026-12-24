@@ -2,102 +2,95 @@
 -- split (docs/dev/split-plan.md), then Fairy, modern move data and
 -- movesets (docs/dev/moves-plan.md).
 --
--- This file loads the modules and gives other mods what they need through
--- `mod.find("adv_moves").exports`.
-return function(mod)
-  local src = mod.path:gsub("[/\\]", ".") .. ".src."
-  local Categories = require(src .. "Categories")
-  local Split = require(src .. "Split")
+-- This file loads the modules, connects each to its option and to the
+-- engine, and gives other mods what they need through
+-- `mod.find("adv_moves").exports`.  One function per part; `load(name)`
+-- is this mod's src/<name>.lua.
 
-  -- SPLIT: on by default, read on every call, so turning it off works on
-  -- the next hit.
-  mod.options:define({
-    { key = "split", type = "toggle", label = "SPLIT", default = true },
-    { key = "fairy", type = "toggle", label = "FAIRY", default = true },
-    { key = "movedata", type = "choice", label = "MOVE DATA", default = "modern",
-      choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
-    { key = "movesets", type = "choice", label = "MOVESETS", default = "advance",
-      choices = { { "ADVANCE", "advance" }, { "ORIGINAL", "original" } } },
+local OPTIONS = {
+  { key = "split", type = "toggle", label = "SPLIT", default = true },
+  { key = "fairy", type = "toggle", label = "FAIRY", default = true },
+  { key = "movedata", type = "choice", label = "MOVE DATA", default = "modern",
+    choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
+  { key = "movesets", type = "choice", label = "MOVESETS", default = "advance",
+    choices = { { "ADVANCE", "advance" }, { "ORIGINAL", "original" } } },
+}
+
+local function report(what, list)
+  if #list > 0 then print("[adv_moves] " .. what .. ": " .. table.concat(list, ", ")) end
+end
+
+-- FAIRY: the type, its matchups, species and moves, through the content
+-- registries; read when the game starts.  Returns whether it is on.
+local function applyFairy(mod, load)
+  if mod.options:get("fairy") == false then return false end
+  report("Fairy: not in this game's data", load("Fairy").apply(mod.content))
+  return true
+end
+
+-- MOVE DATA: modern power, accuracy, PP and type; read when the game
+-- starts.  Returns whether it is on.
+local function applyMoveData(mod, load)
+  if mod.options:get("movedata") == "original" then return false end
+  report("move data: left as they are", load("MoveData").apply(mod.content))
+  return true
+end
+
+-- MOVESETS: level-up lists from the latest games, and the TM/HM, tutor
+-- and egg moves they add; read when the game starts.  Returns whether they
+-- are on.
+local function applyMovesets(mod, load)
+  if mod.options:get("movesets") == "original" then return false end
+  local Movesets = load("Movesets")
+  local missing, tutors = Movesets.apply(mod.content, load("MovesetData"))
+  report("movesets: not in this game's data", missing)
+  local moveName = {}
+  for id, rec in mod.content.moves:each() do
+    if rec.index then moveName[rec.index] = id end
+  end
+  Movesets.install({
+    MoveLearn = require("src.core.game3.move_learn"),
+    Patch = load("Patch"),
+    tutors = tutors,
+    moveName = function(n) return moveName[n] end,
   })
-  local function enabled() return mod.options:get("split") ~= false end
+  return true
+end
 
-  -- FAIRY: the type, its matchups, species and moves, through the content
-  -- registries; read when the game starts.
-  local Fairy = require(src .. "Fairy")
-  local fairyOn = mod.options:get("fairy") ~= false
-  if fairyOn then
-    local missing = Fairy.apply(mod.content)
-    if #missing > 0 then
-      print("[adv_moves] Fairy: not in this game's data: " .. table.concat(missing, ", "))
-    end
-  end
-
-  -- MOVE DATA: modern power, accuracy, PP and type; read when the game
-  -- starts.
-  local MoveData = require(src .. "MoveData")
-  local modernMoves = mod.options:get("movedata") ~= "original"
-  if modernMoves then
-    local skipped = MoveData.apply(mod.content)
-    if #skipped > 0 then
-      print("[adv_moves] move data: left as they are: " .. table.concat(skipped, ", "))
-    end
-  end
-
-  -- MOVESETS: level-up lists from the latest games, and the TM/HM, tutor
-  -- and egg moves they add; read when the game starts.
-  local Movesets = require(src .. "Movesets")
-  local movesetsOn = mod.options:get("movesets") ~= "original"
-  if movesetsOn then
-    local missing, tutors = Movesets.apply(mod.content, require(src .. "MovesetData"))
-    if #missing > 0 then
-      print("[adv_moves] movesets: not in this game's data: " .. table.concat(missing, ", "))
-    end
-    local moveName = {}
-    for id, rec in mod.content.moves:each() do
-      if rec.index then moveName[rec.index] = id end
-    end
-    Movesets.install({
-      MoveLearn = require("src.core.game3.move_learn"),
-      Patch = require(src .. "Patch"),
-      tutors = tutors,
-      moveName = function(n) return moveName[n] end,
-    })
-  end
-
-  -- The engine's battle modules (permission engine_internals): the one
-  -- question they all ask, and the places that know which move it is about.
-  Split.install({
+-- SPLIT: the engine's battle modules (permission engine_internals): the
+-- one question they all ask, and the places that know which move it is
+-- about.
+local function installSplit(load, enabled)
+  load("Split").install({
     Types = require("src.core.game3.battle.types"),
     Damage = require("src.core.game3.battle.damage"),
     Hit = require("src.core.game3.battle.effects.hit"),
     Engine = require("src.core.game3.battle.engine"),
     Moves = require("src.core.game3.battle.moves"),
-    Categories = Categories,
-    Patch = require(src .. "Patch"),
+    Categories = load("Categories"),
+    Patch = load("Patch"),
     enabled = enabled,
   })
+end
 
-  -- The engine's move row (power and type) for a number or a name.
-  local function row(moveId)
-    local Moves = require("src.core.game3.battle.moves")
+-- category(move number or name): "physical", "special" or "status" as the
+-- battle plays it now (the type rule with SPLIT off); nil for a move the
+-- game lacks.
+local function newCategory(Categories, enabled)
+  local Moves = require("src.core.game3.battle.moves")
+  return function(moveId)
     local ok, def = pcall(Moves.get, moveId)
-    if ok and type(def) == "table" then return def end
-    return nil
+    if not ok or type(def) ~= "table" then return nil end
+    if enabled() then return Categories.of(def.numId, def.power, def.type) end
+    if (tonumber(def.power) or 0) == 0 then return "status" end
+    return Categories.byType(def.type)
   end
+end
 
-  -- The category mark in the battle move box, beside the type's name.
-  local Mark = require(src .. "Mark")
-  local function category(moveId)
-    local def = row(moveId)
-    if not def then return nil end
-    if not enabled() then
-      if (tonumber(def.power) or 0) == 0 then return "status" end
-      return Categories.byType(def.type)
-    end
-    return Categories.of(def.numId, def.power, def.type)
-  end
+-- The category mark in the battle move box, beside the type's name.
+local function installMark(load, category)
   local BattleUi = require("src.core.game3.battle.ui")
-  Mark.install({
+  load("Mark").install({
     Ui = BattleUi,
     RomText = require("src.core.game3.rom_text"),
     Types = require("src.core.game3.battle.types"),
@@ -107,26 +100,43 @@ return function(mod)
       return require(P.font.module)
     end,
     category = category,
-    Patch = require(src .. "Patch"),
+    Patch = load("Patch"),
     graphics = function() return love and love.graphics end,
   })
+end
 
+-- What other mods read.  With MOVESETS on, the new lists are the engine's
+-- own once the game starts, so mods ask the engine (Pokemon.learnset,
+-- movesAtLevel, canLearnTmIndex, eggMoves, MoveLearn.canLearnTutorMove).
+local function publish(mod, load, state)
   local exports = mod.exports or {}
   mod.exports = exports
-  exports.enabled = enabled
+  local Categories = load("Categories")
+  exports.enabled = state.enabled
+  exports.category = state.category
   exports.Categories = Categories
   exports.register = Categories.register
-  -- "physical", "special" or "status"; nil for a move the game lacks.
-  exports.category = category
-  exports.Mark = Mark
-  exports.Fairy = Fairy
-  exports.fairy = function() return fairyOn end
-  exports.MoveData = MoveData
-  exports.modernMoves = function() return modernMoves end
-  -- The new lists are the engine's own once the game starts, so other mods
-  -- ask the engine (Pokemon.learnset, movesAtLevel, canLearnTmIndex,
-  -- eggMoves, MoveLearn.canLearnTutorMove); these say whether they are on
-  -- and give the data itself.
-  exports.Movesets = Movesets
-  exports.movesets = function() return movesetsOn end
+  exports.Mark = load("Mark")
+  exports.Fairy = load("Fairy")
+  exports.fairy = function() return state.fairy end
+  exports.MoveData = load("MoveData")
+  exports.modernMoves = function() return state.moveData end
+  exports.Movesets = load("Movesets")
+  exports.movesets = function() return state.movesets end
+end
+
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local function load(name) return require(src .. name) end
+  mod.options:define(OPTIONS)
+  -- Read on every call, so turning SPLIT off works on the next hit.
+  local function enabled() return mod.options:get("split") ~= false end
+
+  local state = { enabled = enabled, category = newCategory(load("Categories"), enabled) }
+  state.fairy = applyFairy(mod, load)
+  state.moveData = applyMoveData(mod, load)
+  state.movesets = applyMovesets(mod, load)
+  installSplit(load, enabled)
+  installMark(load, state.category)
+  publish(mod, load, state)
 end

@@ -24,38 +24,36 @@
 -- SPLIT option is read on every call; off, every scope is empty.
 local Split = {}
 
--- env = { Types, Damage, Hit, Engine, Moves, Categories, Patch, enabled }
-function Split.install(env)
-  local Types, Categories = env.Types, env.Categories
-  local enabled = env.enabled or function() return true end
-  local stack = {}   -- "physical", "special" or false (no answer of ours)
-
-  -- The move's number from whatever the engine hands over: a move row
-  -- (numId), a number, or a name.
-  local function numberOf(move)
-    if type(move) == "table" then
-      if move.numId ~= nil then return tonumber(move.numId) end
-      move = move.id or move.move or move.moveId or move.num
-    end
-    if type(move) == "number" then return move end
-    if type(move) == "string" and env.Moves and env.Moves.numForName then
-      local ok, num = pcall(env.Moves.numForName, env.Moves.normalizeId and env.Moves.normalizeId(move) or move)
-      if ok then return tonumber(num) end
-    end
-    return nil
+-- The move's number from whatever the engine hands over: a move row
+-- (numId), a number, or a name.
+local function numberOf(Moves, move)
+  if type(move) == "table" then
+    if move.numId ~= nil then return tonumber(move.numId) end
+    move = move.id or move.move or move.moveId or move.num
   end
+  if type(move) == "number" then return move end
+  if type(move) == "string" and Moves and Moves.numForName then
+    local ok, num = pcall(Moves.numForName, Moves.normalizeId and Moves.normalizeId(move) or move)
+    if ok then return tonumber(num) end
+  end
+  return nil
+end
 
-  -- The category this mod answers for a move, or false.
-  local function answer(move)
+-- answer(move): the category this mod gives a move, or false.
+local function newAnswer(env)
+  local enabled = env.enabled or function() return true end
+  return function(move)
     if not enabled() then return false end
-    local num = numberOf(move)
-    local cat = num and Categories.of(num)
+    local num = numberOf(env.Moves, move)
+    local cat = num and env.Categories.of(num)
     if cat == "physical" or cat == "special" then return cat end
     return false
   end
-  Split.answer = answer
+end
 
-  local function scoped(move, fn, ...)
+-- scoped(move, fn, ...): runs fn with the move on top of `stack`.
+local function newScope(stack, answer)
+  return function(move, fn, ...)
     stack[#stack + 1] = answer(move)
     local depth = #stack
     local results = { pcall(fn, ...) }
@@ -64,23 +62,30 @@ function Split.install(env)
     if not results[1] then error(results[2], 0) end
     return unpack(results, 2, table.maxn(results))
   end
+end
 
-  local Patch = env.Patch
-  Patch.wrap(Types, "isPhysical", "adv_moves.scope", function(original, typeId)
+-- The question itself, and the calls that know which move it is about.
+local function wrapScopes(env, stack, scoped)
+  local wrap = env.Patch.wrap
+  wrap(env.Types, "isPhysical", "adv_moves.scope", function(original, typeId)
     local top = stack[#stack]
     if top then return top == "physical" end
     return original(typeId)
   end)
-  Patch.wrap(env.Damage, "calc", "adv_moves.scope", function(original, attacker, defender, moveId, opts)
+  wrap(env.Damage, "calc", "adv_moves.scope", function(original, attacker, defender, moveId, opts)
     return scoped(moveId, original, attacker, defender, moveId, opts)
   end)
-  Patch.wrap(env.Damage, "base", "adv_moves.scope", function(original, attacker, defender, move, opts)
+  wrap(env.Damage, "base", "adv_moves.scope", function(original, attacker, defender, move, opts)
     return scoped(move, original, attacker, defender, move, opts)
   end)
-  Patch.wrap(env.Engine, "resolveMove", "adv_moves.scope", function(original, user, target, moveId, ...)
+  wrap(env.Engine, "resolveMove", "adv_moves.scope", function(original, user, target, moveId, ...)
     return scoped(moveId, original, user, target, moveId, ...)
   end)
-  Patch.wrap(env.Hit, "dealDamage", "adv_moves.record", function(original, M, dmg, info)
+end
+
+-- The hit record Counter and Mirror Coat read.
+local function wrapHitRecord(env, answer, scoped)
+  env.Patch.wrap(env.Hit, "dealDamage", "adv_moves.record", function(original, M, dmg, info)
     local cat = M and answer(M.move)
     if cat then
       local own = {}
@@ -90,19 +95,31 @@ function Split.install(env)
     end
     return scoped(M and M.move, original, M, dmg, info)
   end)
-  -- What other mods and screens read about a move (Moves.get builds a new
-  -- row on every call, so changing it touches nothing else).
-  if env.Moves then
-    Patch.wrap(env.Moves, "get", "adv_moves.view", function(original, ...)
-      local row = original(...)
-      if type(row) == "table" and row.category ~= "status" then
-        local cat = answer(row)
-        if cat then row.category = cat end
-      end
-      return row
-    end)
-  end
+end
 
+-- What other mods and screens read about a move (Moves.get builds a new
+-- row on every call, so changing it touches nothing else).
+local function wrapMoveRow(env, answer)
+  if not env.Moves then return end
+  env.Patch.wrap(env.Moves, "get", "adv_moves.view", function(original, ...)
+    local row = original(...)
+    if type(row) == "table" and row.category ~= "status" then
+      local cat = answer(row)
+      if cat then row.category = cat end
+    end
+    return row
+  end)
+end
+
+-- env = { Types, Damage, Hit, Engine, Moves, Categories, Patch, enabled }
+function Split.install(env)
+  local stack = {}   -- "physical", "special" or false (no answer of ours)
+  local answer = newAnswer(env)
+  local scoped = newScope(stack, answer)
+  wrapScopes(env, stack, scoped)
+  wrapHitRecord(env, answer, scoped)
+  wrapMoveRow(env, answer)
+  Split.answer = answer
   Split.depth = function() return #stack end
   return Split
 end

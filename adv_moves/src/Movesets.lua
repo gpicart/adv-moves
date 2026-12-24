@@ -38,24 +38,45 @@ function Movesets.union(base, adds)
   return out
 end
 
+-- filter(list, key): the rows of `list` whose move (row[key], or the row
+-- itself without a key) the game has; the others go to `missing`.
+local function newFilter(content, missing)
+  return function(list, key)
+    local out = {}
+    for _, row in ipairs(list or {}) do
+      local move = key and row[key] or row
+      if content.moves:get(move) ~= nil then out[#out + 1] = row
+      else missing[#missing + 1] = move end
+    end
+    return out
+  end
+end
+
+-- The registry patch of one species: `current` is its record today.
+local function speciesPatch(current, name, data, filter)
+  local first, rest = Movesets.split(filter(data.levels[name], 2))
+  local patch = { level1Moves = first, learnset = rest }
+  if data.tm[name] then
+    patch.tmhm = Movesets.union(current.tmhm, filter(data.tm[name]))
+  end
+  if data.egg[name] then
+    patch.eggMoves = Movesets.union(current.eggMoves, filter(data.egg[name]))
+  end
+  return patch
+end
+
+local function setOf(list)
+  local set = {}
+  for _, move in ipairs(list) do set[move] = true end
+  return set
+end
+
 -- Writes the data into `content` (mod.content).  Returns the species and
 -- moves this game lacks (another mod or a hack), which are left alone, and
 -- the tutor moves each species gains, by the species' engine number.
 function Movesets.apply(content, data)
-  local missing, tutors = {}, {}
-  local function known(move)
-    if content.moves:get(move) ~= nil then return true end
-    missing[#missing + 1] = move
-    return false
-  end
-  local function only_known(list)
-    local out = {}
-    for _, move in ipairs(list or {}) do
-      if known(move) then out[#out + 1] = move end
-    end
-    return out
-  end
-  local names = {}
+  local missing, tutors, names = {}, {}, {}
+  local filter = newFilter(content, missing)
   for name in pairs(data.levels) do names[#names + 1] = name end
   table.sort(names)
   for _, name in ipairs(names) do
@@ -63,23 +84,9 @@ function Movesets.apply(content, data)
     if current == nil then
       missing[#missing + 1] = name
     else
-      local list = {}
-      for _, row in ipairs(data.levels[name]) do
-        if known(row[2]) then list[#list + 1] = row end
-      end
-      local first, rest = Movesets.split(list)
-      local patch = { level1Moves = first, learnset = rest }
-      if data.tm[name] then
-        patch.tmhm = Movesets.union(current.tmhm, only_known(data.tm[name]))
-      end
-      if data.egg[name] then
-        patch.eggMoves = Movesets.union(current.eggMoves, only_known(data.egg[name]))
-      end
-      content.pokemon:patch(name, patch)
+      content.pokemon:patch(name, speciesPatch(current, name, data, filter))
       if data.tutor[name] and current.index then
-        local set = {}
-        for _, move in ipairs(only_known(data.tutor[name])) do set[move] = true end
-        tutors[current.index] = set
+        tutors[current.index] = setOf(filter(data.tutor[name]))
       end
     end
   end
