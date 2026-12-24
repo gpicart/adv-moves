@@ -66,6 +66,7 @@ each needs an effect, an animation and a name.
 | MOVESETS | ADVANCE / ORIGINAL | ADVANCE |
 | REUSABLE TMS | on / off | on |
 | RELEARN | on / off | on |
+| DEX MOVES | on / off | on |
 
 Registry content (types, species, moves) is read when the game starts, so
 FAIRY and MOVE DATA take effect on the next start; the others at once.
@@ -125,6 +126,11 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
     the species learns and at what level, from the engine's lists, so it
     is right with MOVESETS on or off. Emerald, Ruby/Sapphire and FR/LG
     draw their Pokedex apart: mock first.
+
+    Decided with the mock: caught species only. FR/LG: a third data page,
+    and page 2's "CANCEL" reads "MOVES". Emerald: a fifth tab, MOVES,
+    before CANCEL. Ruby/Sapphire's bar already has five tabs, so START
+    opens the page and a plate says so (not seen on a ROM yet).
 11. **Release 1.0.0.** README, CHANGELOG, `tools/release.sh`, index
     listing, drafts on gpicart's PC; drivers on all three ROMs.
 
