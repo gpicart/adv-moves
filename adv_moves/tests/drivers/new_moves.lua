@@ -139,9 +139,10 @@ local function checkUse(t, rec)
   t.types(t.them, t.TYPE.WATER)
   if rec.type == "WATER" then t.types(t.them, t.TYPE.NORMAL) end
   t.use(rec.id)
+  if rec.effect == "SEMI_INVULNERABLE" then t.use(rec.id, { keep = true }) end  -- its second turn
   check(table.concat(t.lines, " "):find(rec.name, 1, true), rec.id .. ": its name in the battle text")
   t.ad:sayText("STRINGID_PKMNMOVEISDISABLED", { active = t.me, currentMove = rec.number })
-  if rec.power > 0 and rec.effect ~= "SEMI_INVULNERABLE" then check(t.damage > 0, rec.id .. ": takes HP") end
+  if rec.power > 0 then check(t.damage > 0, rec.id .. ": takes HP") end
 end
 
 local function run(game)
