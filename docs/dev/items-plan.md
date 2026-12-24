@@ -158,7 +158,7 @@ Read in the code, to be proved in its pull request:
    Knock Off. The names go to adv_challenge's thread.
 3. **Marts and bag.** ITEM SHOPS with the second clerk and the prices;
    BAG SPACE.
-4. **Icons.** A mock first, then the mod's own 24x24 drawings, in the bag,
+4. **Icons.** 24x24, after the later games' icons, in the bag,
    the marts and the PC. Until then the item shows no icon in FR/LG and
    the arrow in Emerald.
 
