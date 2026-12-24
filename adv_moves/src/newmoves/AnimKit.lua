@@ -150,15 +150,105 @@ function Kit.swap(script, from, to)
   return out
 end
 
+-- Single steps, for kit.script.  A sound comes from `where`: "user",
+-- "target" (if absent) or "both" (the middle).
+local PAN = { user = -64, target = 63, both = 0 }
+
+function Kit.task(name, args, priority)
+  return { op = "createvisualtask", task = name, priority = priority or 2, args = args or {} }
+end
+
+function Kit.sound(se, where) return { op = "playsewithpan", se = se, pan = PAN[where or "target"] } end
+function Kit.delay(frames) return { op = "delay", frames = frames } end
+function Kit.wait() return { op = "waitforvisualfinish" } end
+
+-- Steps over one of the battle's own backgrounds (the `bg` of a native
+-- script's fadetobg), moving by slide = { x, y } a frame if given.
+function Kit.background(bg, steps, slide)
+  local move = slide and { Kit.task("StartSlidingBg", { slide[1], slide[2], 0, -1 }, 5) } or {}
+  return { { op = "fadetobg", bg = bg }, { op = "waitbgfadeout" }, move, { op = "waitbgfadein" },
+    steps, Kit.wait(), { op = "restorebg" }, { op = "waitbgfadeout" },
+    { op = "setarg", argId = 7, value = -1 }, { op = "waitbgfadein" } }  -- the -1 stops the slide
+end
+
+-- The first sprite of `template` ("FallingFeather" for
+-- gFallingFeatherSpriteTemplate) in a script, its calls included.
+local function findSprite(script, template, labels, seen)
+  for _, op in ipairs(script) do
+    if op.op == "createsprite" and op.template == "g" .. template .. "SpriteTemplate" then return op end
+    local called = op.label and labels[op.label]
+    if called and not seen[called] then
+      seen[called] = true
+      local found = findSprite(called, template, labels, seen)
+      if found then return found end
+    end
+  end
+end
+
+-- A maker of steps like that sprite: maker(args, opts), args as the native
+-- ones if nil.  opts: on = "user" or "target", tag = another sheet, sub =
+-- its subpriority (lower is nearer the front).
+local ON = { user = "attacker", target = "target" }
+local function partOf(script, template, labels)
+  local native = assert(findSprite(script, template, labels, {}), "no sprite " .. template)
+  return function(args, opts)
+    local op = copy(native)
+    opts = opts or {}
+    op.args = args or op.args
+    op.animBattler = ON[opts.on] or op.animBattler
+    op.subpriority = opts.sub or op.subpriority
+    if opts.tag then op.tag, op.tag_idx = opts.tag, nil end
+    return op
+  end
+end
+
+-- Steps, lists of steps inside, in one flat list.
+local function spread(steps, out)
+  for _, step in ipairs(steps) do
+    if step.op then out[#out + 1] = step else spread(step, out) end
+  end
+  return out
+end
+
+-- A script of its own from steps (and lists of them): first loads the
+-- sheets they draw, painted with opts.colors (as kit.paint), and ends once
+-- all is drawn.  opts.behind = "user" or "target": that Pokemon goes to
+-- the background's layer meanwhile, so sprites can be see-through.
+function Kit.script(steps, opts)
+  opts = opts or {}
+  local body, loaded, out = spread(steps, {}), {}, {}
+  for _, op in ipairs(body) do
+    if op.op == "createsprite" and op.tag and not op.noGfx and not loaded[op.tag] then
+      loaded[op.tag] = true
+      out[#out + 1] = { op = "loadspritegfx", tag = op.tag }
+    end
+  end
+  out = Kit.paint(out, opts.colors or {})
+  local behind = opts.behind
+  if behind then
+    out[#out + 1] = { op = "monbg", battler = behind == "user" and "attacker" or "target" }
+    out[#out + 1] = { op = "setalpha", eva = 12, evb = 8 }
+  end
+  for _, op in ipairs(body) do out[#out + 1] = op end
+  out[#out + 1] = Kit.wait()
+  if behind then
+    out[#out + 1] = { op = "clearmonbg", battler = behind == "user" and "attacker" or "target" }
+    out[#out + 1] = { op = "blendoff" }
+  end
+  out[#out + 1] = { op = "end" }
+  return out
+end
+
 -- build(anim, native, labels): a record's `anim` as a script.
 -- native(name) gives a native move's script; both from the ROM's pack.
 -- A name is played whole, as the game plays it; kit.of(name, turn) gives
--- its steps to work with.
+-- its steps to work with, and kit.part(name, template) one of its sprites.
 function AnimKit.build(anim, native, labels)
   local function script(name) return assert(native(name), "no animation of " .. tostring(name)) end
   if type(anim) ~= "function" then return script(anim) end
   return anim(setmetatable({
     of = function(name, turn) return flatten(script(name), labels or {}, turn) end,
+    part = function(name, template) return partOf(script(name), template, labels or {}) end,
   }, { __index = Kit }))
 end
 
