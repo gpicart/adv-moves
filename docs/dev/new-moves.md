@@ -3,30 +3,18 @@
 75 moves of the later games, picked by gpicart (2026-12-24) in the spirit
 of Gleaming Crystal's: the ones that fill what a type or a role lacks.
 
-The base (this document's PR) has the engine's side, the learners of all
-75, and two moves as examples: Play Rough (a native effect) and Close
-Combat (a rule of its own). The rest are made in parallel, a few types per
-PR.
+All 75 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
+`tools/new_moves_table.sh`: run it again after changing a record.
 
-## Who touches what
+## Where things are
 
-| File | Who |
+| File | What |
 | --- | --- |
-| `src/newmoves/Ids.lua` | the base: every number is fixed; a later move goes at the end |
-| `src/NewMoves.lua`, `src/newmoves/Rules.lua`, `Fx.lua`, `AnimKit.lua`, `StandIn.lua` | the base; a shared need gets its own small PR first |
-| `src/MovesetData.lua`, `docs/dev/learnsets.md`, `tools/learnsets/newmoves.tsv` | the base: all 75 are in; a move without a record is left out |
-| `README.md`, `CHANGELOG.md`, `docs/` | the closing PR |
-| `src/newmoves/<Type>.lua`, `tests/newmoves/<Type>.lua` | that type's PR, and nothing else |
-
-So two types' PRs never touch the same file.
-
-| Group | Types | Moves left |
-| --- | --- | --- |
-| 1 | Fairy, Steel, Rock, Normal | Pixie Slap, Spirit Break, Disarming Voice, Draining Kiss, Dazzling Gleam, Moonblast; Bullet Punch, Iron Head, Mirror Shot, Flash Cannon, Gyro Ball; Stone Edge, Power Gem; Giga Impact, Shell Smash |
-| 2 | Dark, Poison, Ground, Grass | Night Slash, Sucker Punch, Snarl, Dark Pulse, Nasty Plot, Foul Play, Hone Claws; Poison Jab, Gunk Shot, Venoshock, Toxic Spikes; Bulldoze, Earth Power; Seed Bomb, Power Whip, Energy Ball |
-| 3 | Fighting, Psychic, Ghost, Dragon | Drain Punch, Vacuum Wave, Aura Sphere, Focus Blast; Psycho Cut, Zen Headbutt, Psystrike, Trick Room; Shadow Sneak, Shadow Claw, Phantom Force, Hex; Dual Chop, Dragon Pulse, Draco Meteor |
-| 4 | Flying, Bug, Electric | Brave Bird, Air Slash, Hurricane, Roost, Acrobatics; Bug Bite, X-Scissor, Bug Buzz, U-turn, Struggle Bug; Thunder Fang, Wild Charge, Discharge, Volt Switch |
-| 5 | Water, Fire, Ice | Aqua Jet, Liquidation, Aqua Tail, Wave Crash, Scald; Flame Charge, Fire Fang, Flare Blitz, Lava Plume; Ice Shard, Ice Fang, Icicle Crash, Triple Axel |
+| `src/newmoves/Ids.lua` | every number, fixed; a later move goes at the end |
+| `src/newmoves/<Type>.lua`, `tests/newmoves/<Type>.lua` | a type's records and their checks |
+| `src/newmoves/<Move>.lua`, `<Type>Anims.lua` | a long rule, or a type's animations |
+| `src/NewMoves.lua`, `src/newmoves/Rules.lua`, `Fx.lua`, `AnimKit.lua`, `StandIn.lua` | the base, shared by all |
+| `src/MovesetData.lua`, `docs/dev/learnsets.md`, `tools/learnsets/newmoves.tsv` | who learns them |
 
 ## A move, step by step
 
@@ -120,6 +108,11 @@ So two types' PRs never touch the same file.
    The first driver on the five games. `anim_gif.py` writes a GIF per move
    and a sheet of its frames: look at both on Emerald and FireRed, and
    show the **GIF** of every move for review, never a still picture.
+
+   Then in double battles, with every move at once:
+
+       VERSION=emerald tools/driver.sh adv_moves/tests/drivers/new_moves_doubles.lua
+       ADV_DOUBLE=1 ADV_ONLY=Fairy VERSION=emerald tools/driver.sh adv_moves/tests/drivers/new_moves_anim.lua
 
 ## Who learns them
 

@@ -197,7 +197,8 @@ end
 
 -- A maker of steps like that sprite: maker(args, opts), args as the native
 -- ones if nil.  opts: on = "user" or "target", tag = another sheet, sub =
--- its subpriority (lower is nearer the front).
+-- its subpriority (0 to 63, higher is nearer the front; 64 + n is n
+-- layers behind that Pokemon).
 local ON = { user = "attacker", target = "target" }
 local function partOf(script, template, labels)
   local native = assert(findSprite(script, template, labels, {}), "no sprite " .. template)
