@@ -41,13 +41,21 @@ local GEMS = {
   { sheet = "SPHERE_TO_CUBE", frame = 4, scale = 0.6, x = 15, y = -10, ray = "POISON_BUBBLE" },
 }
 
--- A movement of our own for the engine's animation player: RaiseSprite,
+-- Movements of our own for the engine's animation player: two of its own,
 -- drawn at the step's `scale`.
 function Anims.installGems(callbacks)
-  function callbacks.AdvRaiseScaled(sprite)
-    callbacks.RaiseSprite(sprite)
-    sprite.scaleX, sprite.scaleY = sprite._op.scale, sprite._op.scale
+  local function scaled(name)
+    return function(sprite)
+      callbacks[name](sprite)
+      local scale = sprite._op.scale
+      sprite.scaleX, sprite.scaleY = scale, scale
+      if sprite._g1 then -- these sprites are drawn with a GBA matrix instead
+        sprite.affineMode, sprite._matX, sprite._matY = 1, 256 / scale, 256 / scale
+      end
+    end
   end
+  callbacks.AdvRaiseScaled = scaled("RaiseSprite")
+  callbacks.AdvFlyScaled = scaled("TranslateAnimSpriteToTargetMonLocation")
 end
 
 -- One of the gems over the user, rising `dy` in `frames` frames.
@@ -62,8 +70,9 @@ end
 -- way to the target, glints among them.
 local function gemRays(kit)
   local function fly(sheet, gem, to, sub)
-    return plain(sheet, "TranslateAnimSpriteToTargetMonLocation", { gem.x, gem.y, 0, to, 11, 0 },
-      { size = 16, sub = sub })
+    local op = plain(sheet, "AdvFlyScaled", { gem.x, gem.y, 0, to, 11, 0 }, { size = 16, sub = sub })
+    op.scale = 0.75
+    return op
   end
   local rays = {}
   for n = 1, 24 do
