@@ -6,7 +6,7 @@ Sapphire, FireRed, LeafGreen): every move is physical or special by itself
 `adv_challenge` (gpicart/adv-challenge: difficulty, scaling and trainer AI for
 Gen 3) copies its engine pin and its driver as they are.
 
-Status: proposal, waiting for gpicart's OK.
+Status: approved; PR 1 (tooling and table) and PR 2 (damage, Counter, Mirror Coat) coded.
 
 ## Why
 

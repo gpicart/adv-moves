@@ -1,12 +1,32 @@
 -- Advance Split: the physical/special split for the Gen 3 games
 -- (docs/dev/split-plan.md).
 --
--- This first version only carries the move table and gives other mods each
--- move's own category through `mod.find("adv_split").exports`; the battle
--- itself is untouched until the damage pull request.
+-- This file loads the modules and gives other mods each move's own
+-- category through `mod.find("adv_split").exports`.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Categories = require(src .. "Categories")
+  local Split = require(src .. "Split")
+
+  -- SPLIT: on by default, read on every call, so turning it off works on
+  -- the next hit.
+  mod.options:define({
+    { key = "split", type = "toggle", label = "SPLIT", default = true },
+  })
+  local function enabled() return mod.options:get("split") ~= false end
+
+  -- The engine's battle modules (permission engine_internals): the one
+  -- question they all ask, and the places that know which move it is about.
+  Split.install({
+    Types = require("src.core.game3.battle.types"),
+    Damage = require("src.core.game3.battle.damage"),
+    Hit = require("src.core.game3.battle.effects.hit"),
+    Engine = require("src.core.game3.battle.engine"),
+    Moves = require("src.core.game3.battle.moves"),
+    Categories = Categories,
+    Patch = require(src .. "Patch"),
+    enabled = enabled,
+  })
 
   -- The engine's move row (power and type) for a number or a name.
   local function row(moveId)
@@ -18,12 +38,17 @@ return function(mod)
 
   local exports = mod.exports or {}
   mod.exports = exports
+  exports.enabled = enabled
   exports.Categories = Categories
   exports.register = Categories.register
   -- "physical", "special" or "status"; nil for a move the game lacks.
   exports.category = function(moveId)
     local def = row(moveId)
     if not def then return nil end
+    if not enabled() then
+      if (tonumber(def.power) or 0) == 0 then return "status" end
+      return Categories.byType(def.type)
+    end
     return Categories.of(def.numId, def.power, def.type)
   end
 end
