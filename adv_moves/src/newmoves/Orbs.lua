@@ -1,7 +1,7 @@
--- Balls of energy and darkness and bubbles of slime, painted by the mod
+-- Balls of energy, dark flames and bubbles of slime, painted by the mod
 -- pixel by pixel: the games' own sheets have only flat or shiny balls.
 -- Orbs.draw(kind) is the `draw` of a Flight.step with sprites Orbs.SIZE
--- wide: "energy", "dark" or "slime".
+-- wide: "energy", "flame" or "slime".
 local Orbs = { SIZE = 48 }
 
 local SIZE, FRAMES, EVERY = Orbs.SIZE, 4, 4  -- pictures of a ball, and frames each one stays
@@ -24,7 +24,7 @@ local function loop(x, y, tilt, wide, tall)
 end
 
 -- Each paints one pixel: x, y and r (from the middle, 1 = the rim) and the
--- turn; answers the color, 0 to 1, and how solid it is.
+-- turn; answers the color, 0 to 1, and how solid it is, or nothing.
 local PAINT = {}
 
 -- See-through green with darker patches, a white heart and loops of light.
@@ -39,12 +39,36 @@ function PAINT.energy(x, y, r, turn)
   return mix(color, { 0.97, 1, 0.9 }, light * 0.85), 0.8 + heart * 0.2
 end
 
--- Dusky violet, darker and redder in rags along the rim.
-function PAINT.dark(x, y, r, turn)
-  local rags = blotch(x, y, turn) * 0.12 + r
-  if rags > 0.86 then return { 0.2, 0.07, 0.19 }, 0.95 end
-  if rags > 0.62 then return { 0.33, 0.15, 0.32 }, 0.92 end
-  return { 0.38, 0.32, 0.45 }, 0.88
+-- The tongues of a flame: where each is rooted, how wide, and its tip.
+local TONGUES = {
+  { x = 0, wide = 0.56, tipX = 0.1, tipY = -0.98, phase = 0 },
+  { x = -0.36, wide = 0.3, tipX = -0.74, tipY = -0.34, phase = 2 },
+  { x = 0.36, wide = 0.3, tipX = 0.72, tipY = -0.5, phase = 4 },
+}
+local ROOT = 0.4  -- how far down the tongues start; under it, a round foot
+
+-- How deep in the flame (x, y) is: 0 at its edge, 1 in the middle.
+local function depthInFlame(x, y, turn)
+  local foot = 1 - math.sqrt((x / 0.62) ^ 2 + ((y - ROOT) / 0.52) ^ 2)
+  local deepest = foot
+  for _, tongue in ipairs(TONGUES) do
+    local flicker = math.sin(turn * 2 * math.pi + tongue.phase)
+    local up = (ROOT - y) / (ROOT - tongue.tipY - 0.12 * flicker)
+    if up >= 0 and up < 1 then
+      local middle = tongue.x + (tongue.tipX - tongue.x) * up ^ 2.4 + 0.12 * flicker * math.sin(up * math.pi)
+      deepest = math.max(deepest, 1 - math.abs(x - middle) / (tongue.wide * (1 - up) ^ 0.8))
+    end
+  end
+  return deepest
+end
+
+-- A little flame licking up: dusky violet, darker and redder at its edge.
+function PAINT.flame(x, y, _, turn)
+  local depth = depthInFlame(x, y, turn)
+  if depth <= 0 then return nil end
+  if depth < 0.24 then return { 0.19, 0.06, 0.18 }, 0.95 end
+  if depth < 0.62 then return { 0.38, 0.17, 0.37 }, 0.93 end
+  return { 0.44, 0.36, 0.53 }, 0.92
 end
 
 -- A bubble of slime: dark rim, teal on one side and a pink glint.
@@ -63,6 +87,7 @@ local function paintBall(kind, turn)
     local r = math.sqrt(x * x + y * y)
     if r > 1 then return 0, 0, 0, 0 end
     local color, solid = PAINT[kind](x, y, r, turn)
+    if not color then return 0, 0, 0, 0 end
     return color[1], color[2], color[3], solid
   end)
   local image = love.graphics.newImage(data)

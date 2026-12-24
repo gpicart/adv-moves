@@ -23,7 +23,7 @@ local function poisonJab(kit)
   }, { colors = { HANDS_AND_FEET = purple, IMPACT = purple }, behind = "target" })
 end
 
--- Bubbles of slime swell around the user, who hurls them all at the foe.
+-- Bubbles of slime swell and close in on the head of the user, who hurls them all at the foe.
 local function gunkShot(kit)
   local charge, shots, pops, slime = {}, {}, {}, Orbs.draw("slime")
   local function bubble(path)
@@ -34,8 +34,8 @@ local function gunkShot(kit)
     local angle = i * 2.4
     local x, y = 40 * math.cos(angle), 30 * math.sin(angle)
     charge[i] = bubble({ frames = 58 - i * 3, late = i * 3, size = { 0.08, 0.3 + i % 4 * 0.12 },
-      from = { "user", x, y + 10 }, to = { "user", x * 0.5, y * 0.5 - 6 } })
-    shots[i] = { bubble({ frames = 17, from = { "user", 12, -8 },
+      from = { "ahead", x, y + 10 }, to = { "ahead", x * 0.32, y * 0.32 + 10 } })
+    shots[i] = { bubble({ frames = 17, from = { "ahead", 12, 6 },
       to = { "target", (i * 17) % 45 - 22, (i * 11) % 37 - 18 }, size = { 0.25, 0.55 + i % 4 * 0.18 },
       arc = (i * 7) % 25 - 6 }), kit.sound("SE_M_BUBBLE3", "user"), kit.delay(2) }
     pops[i] = bubble({ frames = 22, late = i % 4 * 3, size = { 0.3, 0.12 }, alpha = { 1, 0.4 },

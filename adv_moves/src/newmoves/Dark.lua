@@ -49,11 +49,11 @@ local function snarl(kit)
   }, { colors = { NOISE_LINE = dark, METAL_SOUND_WAVES = dark } })
 end
 
--- Balls of darkness gather on the user, then burst out of it every way,
+-- Dark flames gather on the user, then burst out of it every way,
 -- wave after wave.
 local function darkPulse(kit)
-  local dusk = Orbs.draw("dark")
-  local function ball(x, y, frames, size, late, inwards)
+  local dusk = Orbs.draw("flame")
+  local function flame(x, y, frames, size, late, inwards)
     local out, here = { "user", x, y }, { "user", 0, 0 }
     return Flight.step("ORBS", Orbs.SIZE, Orbs.SIZE, { frames = frames, late = late, size = size, sub = 40, draw = dusk,
       from = inwards and out or here, to = inwards and here or out })
@@ -61,15 +61,15 @@ local function darkPulse(kit)
   local gather, waves = {}, {}
   for i = 1, 8 do
     local angle = i * 2.4
-    gather[i] = ball(44 * math.cos(angle), 36 * math.sin(angle), 14, { 0.35, 0.1 }, i * 2, true)
+    gather[i] = flame(44 * math.cos(angle), 36 * math.sin(angle), 14, { 0.5, 0.15 }, i * 2, true)
   end
   for wave = 1, 5 do
-    local balls = {}
+    local flames = {}
     for i = 1, 9 do
       local angle = (i + wave * 0.5) / 9 * 2 * math.pi
-      balls[i] = ball(160 * math.cos(angle), 130 * math.sin(angle), 28, { 0.2, 0.85 })
+      flames[i] = flame(160 * math.cos(angle), 130 * math.sin(angle), 28, { 0.3, 1 })
     end
-    waves[wave] = { balls, kit.sound("SE_M_HYPER_BEAM", "user"), kit.delay(6),
+    waves[wave] = { flames, kit.sound("SE_M_HYPER_BEAM", "user"), kit.delay(6),
       wave == 3 and kit.shake("target", 4, 24) or {} }
   end
   local dark = kit.rgb(6, 1, 10)
