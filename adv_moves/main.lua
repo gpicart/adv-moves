@@ -1,6 +1,6 @@
 -- Advance Moves: move changes for the Gen 3 games: the physical/special
 -- split (docs/dev/split-plan.md), then Fairy, modern move data and
--- movesets (docs/dev/moves-plan.md).
+-- movesets (docs/dev/moves-plan.md), and new moves (docs/dev/new-moves.md).
 --
 -- This file loads the modules, connects each to its option and to the
 -- engine, and gives other mods what they need through
@@ -15,6 +15,7 @@ local OPTIONS = {
     choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
   { key = "movesets", type = "choice", label = "MOVESETS", default = "advance",
     choices = { { "ADVANCE", "advance" }, { "ORIGINAL", "original" } } },
+  { key = "newmoves", type = "toggle", label = "NEW MOVES", default = true },
   { key = "tms", type = "toggle", label = "REUSABLE TMS", default = true },
   { key = "tutors", type = "toggle", label = "REUSABLE TUTORS", default = true },
   { key = "relearn", type = "toggle", label = "RELEARN", default = true },
@@ -59,13 +60,77 @@ local function applyMoveData(mod, load)
   return true
 end
 
+-- What the new moves need from the engine.
+local function newMovesEnv(load)
+  local Moves = require("src.core.game3.battle.moves")
+  return {
+    Patch = load("Patch"), Categories = load("Categories"),
+    Fx = load("newmoves.Fx"), AnimKit = load("newmoves.AnimKit"),
+    Moves = Moves,
+    EffectIds = require("src.core.game3.battle.effect_ids"),
+    Abilities = require("src.core.game3.battle.abilities"),
+    Hit = require("src.core.game3.battle.effects.hit"),
+    Damage = require("src.core.game3.battle.damage"),
+    Anim = require("src.core.game3.battle.anim"),
+    AnimTasks = require("src.core.game3.battle.anim_tasks"),
+    AnimPal = require("src.core.game3.battle.anim_pal"),
+    BattleText = require("src.core.game3.battle.battle_text"),
+    SummaryData = require("src.core.game3.summary_data"),
+    Kit = require("src.ui.game3.rse.scene_kit"),
+    Contest = require("src.core.game3.rse.contest"),
+    family = function() return require("src.core.game3.profile").active().family end,
+    numberOf = function(name) return Moves.numForName(name) end,
+  }
+end
+
+-- NEW MOVES off: the save's new moves turn back into Gen 3 ones.
+local function installStandIns(load, set)
+  local Moves = require("src.core.game3.battle.moves")
+  local Daycare = require("src.core.game3.daycare")
+  load("newmoves.StandIn").install({
+    Game3 = require("src.core.Game3"),
+    Patch = load("Patch"),
+    dayCare = function(session)
+      local pair, single = Daycare.stateOf(session) or {}, Daycare.route5Of(session) or {}
+      return { a = Daycare.mon(pair, 1), b = Daycare.mon(pair, 2), c = single.mon }
+    end,
+    standInOf = function(number)
+      local rec = set.byNumber[number or -1]
+      return rec and Moves.numForName(rec.standIn)
+    end,
+    ppOf = function(number) return Moves.get(number).pp end,
+  })
+end
+
+-- NEW MOVES: the later games' moves (src/NewMoves.lua).  Always there, so
+-- a save that has one works; the option says whether Pokemon learn them,
+-- and off, whether the ones already known turn back.  Read when the game
+-- starts.  Returns the moves, with `on`.
+local function applyNewMoves(mod, load)
+  local NewMoves = load("NewMoves")
+  local set, env = NewMoves.collect(load), newMovesEnv(load)
+  set.on = mod.options:get("newmoves") ~= false
+  report("new moves: refused", NewMoves.register(mod.content, set, env.Fx))
+  NewMoves.installRows(env, set)
+  NewMoves.installTraits(env, set)
+  NewMoves.installText(env, set)
+  NewMoves.installContest(env, set)
+  NewMoves.installAnimations(env, set)
+  load("newmoves.Rules").install(env, set)
+  NewMoves.installOwn(env, set, load)
+  if not set.on then installStandIns(load, set) end
+  return set
+end
+
 -- MOVESETS: level-up lists from the latest games, and the TM/HM, tutor
 -- and egg moves they add; read when the game starts.  Returns whether they
 -- are on.
-local function applyMovesets(mod, load)
+local function applyMovesets(mod, load, newMoves)
   if mod.options:get("movesets") == "original" then return false end
   local Movesets = load("Movesets")
-  local missing, tutors = Movesets.apply(mod.content, load("MovesetData"))
+  local missing, tutors = Movesets.apply(mod.content, load("MovesetData"), function(move)
+    return newMoves.numbers[move] ~= nil and not (newMoves.on and newMoves.records[move])
+  end)
   report("movesets: not in this game's data", missing)
   local moveName = {}
   for id, rec in mod.content.moves:each() do
@@ -247,6 +312,9 @@ local function publish(mod, load, state)
   -- The Pokedex's moves page if it is open, else nil.
   exports.movesPage = function() return state.dexes[1].page or state.dexes[2].page end
   exports.movesets = function() return state.movesets end
+  -- The new moves: records[id], byNumber[number]; whether Pokemon learn them.
+  exports.NewMoves = state.newMoves
+  exports.newMoves = function() return state.newMoves.on end
 end
 
 return function(mod)
@@ -259,7 +327,8 @@ return function(mod)
   local state = { enabled = enabled, category = newCategory(load("Categories"), enabled) }
   state.fairy = applyFairy(mod, load)
   state.moveData = applyMoveData(mod, load)
-  state.movesets = applyMovesets(mod, load)
+  state.newMoves = applyNewMoves(mod, load)
+  state.movesets = applyMovesets(mod, load, state.newMoves)
   if state.fairy then installFairyIcon(load) end
   installSplit(load, enabled)
   installMark(mod, load, state.category)

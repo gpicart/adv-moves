@@ -86,6 +86,10 @@ check(tutors[1] and tutors[1].U1 and not tutors[1].GONE, "tutor set by engine nu
 local miss = table.concat(missing, " ")
 check(miss:find("CCC") and miss:find("GONE"), "absent species and moves reported: " .. miss)
 
+-- A new move left out goes without a word.
+local quiet = Movesets.apply(content, fake, function(move) return move == "GONE" end)
+check(not table.concat(quiet, " "):find("GONE"), "a hidden move is not reported")
+
 -- install(): the tutor check asks the ROM first, then the new set.
 local MoveLearn = {
   tutorMove = function(t) return ({ [0] = 100, [1] = 101 })[t] end,

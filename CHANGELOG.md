@@ -12,3 +12,4 @@
 - RELEARN in the party menu opens the game's move relearner, free. RELEARN option, on by default.
 - A moves page in the Pokedex with what each caught species learns and at what level. DEX MOVES option, on by default.
 - Snorlax's level-up list is cut to 20 moves, so the relearner reaches its last ones.
+- New moves from the later games, learned by level: the base, with Play Rough and Close Combat. NEW MOVES option, on by default; off, the ones Pokemon already know turn into similar Gen 3 moves, the way to remove the mod from a save.

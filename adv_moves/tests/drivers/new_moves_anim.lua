@@ -1,0 +1,72 @@
+-- Driver: the new moves' animations, drawn (tools/driver.sh).
+--   ADV_ONLY=PLAY_ROUGH VERSION=emerald DRIVER_SPEED=1 tools/driver.sh adv_moves/tests/drivers/new_moves_anim.lua
+-- A wild battle; each new move (or only ADV_ONLY's, or a type's: Fairy)
+-- plays its animation once from the player's Pokemon, a picture every
+-- ADV_STEP frames (8): SHOT_DIR/<version>_anim_<MOVE>_<n>.png.
+-- tools/anim_sheet.py joins them into one picture per move.  Checks that
+-- the animation ends by itself.
+local U = require("tests.drivers.util")
+local version = os.getenv("ADV_DRIVER_VERSION") or "?"
+local dir = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
+local ONLY, STEP = os.getenv("ADV_ONLY") or "", tonumber(os.getenv("ADV_STEP")) or 8
+local MAX_FRAMES = 900
+
+local fails, checks = 0, 0
+local function check(cond, msg)
+  checks = checks + 1
+  if not cond then fails = fails + 1 end
+  print((cond and "PASS " or "FAIL ") .. version .. ": " .. msg)
+  return cond
+end
+
+local function openBattle(game)
+  local Runtime, Party = require("src.core.game3.runtime"), require("src.core.game3.party")
+  local Battle, Ui = require("src.core.game3.battle"), require("src.core.game3.battle.ui")
+  Party.giveMon(Runtime.getSession(), 143, 60)
+  require("src.core.game3.battle_bridge").startWild(Runtime._mod, game, { species = 143, level = 60 }, {})
+  for f = 1, 6000 do
+    if Battle.isActive() and Battle._phase == "command" and Ui._mode == "menu" then return true end
+    if f % 14 == 0 and Ui.dialogPending and Ui.dialogPending() then U.tap(game, "a") else U.wait(1) end
+  end
+  return false
+end
+
+local function play(game, rec)
+  local Anim = require("src.core.game3.battle.anim")
+  local ended = false
+  Anim.launchMove(rec.number, { attackerSide = "player", targetSide = "enemy", attackerId = 0, targetId = 1,
+    damage = 50, power = rec.power, turn = 0, onEnd = function() ended = true end })
+  local frame, shot = 0, 0
+  while Anim.busy() and frame < MAX_FRAMES do
+    if frame % STEP == 0 then
+      shot = shot + 1
+      U.still(game, ("%s/%s_anim_%s_%02d.png"):format(dir, version, rec.id, shot))
+    end
+    U.wait(1)
+    frame = frame + 1
+  end
+  check(ended or not Anim.busy(), ("%s: ends after %d frames, %d pictures"):format(rec.id, frame, shot))
+  U.wait(20)
+end
+
+local function run(game)
+  for _ = 1, 900 do
+    if game.phase == "boot" and game.boot then break end
+    U.wait(1)
+  end
+  game:_handleBootAction({ action = "new_game", name = "ADV" })
+  U.wait(240)
+  local set = game.mods.exports.adv_moves.NewMoves
+  if not check(openBattle(game), "battle open") then return end
+  for number = 355, 429 do
+    local rec = set.byNumber[number]
+    if rec and (ONLY == "" or ONLY == rec.id or ONLY:upper() == rec.type) then play(game, rec) end
+  end
+end
+
+return function(game)
+  local ok, err = pcall(run, game)
+  if not ok then check(false, "driver error: " .. tostring(err)) end
+  print(("ADV %s: %d/%d checks passed"):format(version, checks - fails, checks))
+  love.event.quit(fails == 0 and 0 or 1)
+end

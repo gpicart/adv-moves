@@ -19,8 +19,8 @@ Status: approved (gpicart, 2026-12-24); PRs 5 (Fairy), 7 (move data) and 8 (lear
 6. The Fairy type, first, since it changes move and species types that
    points 1, 4 and 5 build on.
 
-New moves from Gen 4 on (Flash Cannon, Moonblast, ...) are a later stage:
-each needs an effect, an animation and a name.
+New moves from Gen 4 on (Flash Cannon, Moonblast, ...) are stage 3, also
+before 1.0.0: docs/dev/new-moves.md.
 
 ## What the engine gives (gen1recomp v0.4.20)
 
@@ -65,6 +65,7 @@ each needs an effect, an animation and a name.
 | FAIRY | on / off | on |
 | MOVE DATA | MODERN / ORIGINAL | MODERN |
 | MOVESETS | ADVANCE / ORIGINAL | ADVANCE |
+| NEW MOVES | on / off | on (stage 3) |
 | REUSABLE TMS | on / off | on |
 | RELEARN | on / off | on |
 | DEX MOVES | on / off | on |

@@ -24,7 +24,7 @@ local function visit(proto, file, isChunk)
   end
 end
 
-local files = assert(io.popen("ls adv_moves/*.lua adv_moves/src/*.lua"))
+local files = assert(io.popen("ls adv_moves/*.lua adv_moves/src/*.lua adv_moves/src/newmoves/*.lua"))
 for file in files:lines() do visit(assert(loadfile(file)), file, true) end
 files:close()
 
