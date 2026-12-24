@@ -249,16 +249,34 @@ function Kit.script(steps, opts)
   return out
 end
 
+-- One script for each hit of a move that hits several times (Triple Axel).
+-- The engine jumps by the hit's number to a label of the pack's, so each
+-- script goes in there under a name of its own.
+local turns = 0
+local function byTurn(labels, ...)
+  local out = {}
+  for i, script in ipairs({ ... }) do
+    turns = turns + 1
+    local label = "adv_moves:" .. turns
+    labels[label] = script
+    out[i] = { op = "jumpifmoveturn", turn = i - 1, label = label }
+  end
+  out[#out + 1] = { op = "end" }
+  return out
+end
+
 -- build(anim, native, labels): a record's `anim` as a script.
 -- native(name) gives a native move's script; both from the ROM's pack.
 -- A name is played whole, as the game plays it; kit.of(name, turn) gives
--- its steps to work with, and kit.part(name, template) one of its sprites.
+-- its steps to work with, and kit.part(name, template) one of its sprites;
+-- kit.byTurn(first, second, ...) plays a script of its own for each hit.
 function AnimKit.build(anim, native, labels)
   local function script(name) return assert(native(name), "no animation of " .. tostring(name)) end
   if type(anim) ~= "function" then return script(anim) end
   return anim(setmetatable({
     of = function(name, turn) return flatten(script(name), labels or {}, turn) end,
     part = function(name, template) return partOf(script(name), template, labels or {}) end,
+    byTurn = function(...) return byTurn(labels, ...) end,
   }, { __index = Kit }))
 end
 
