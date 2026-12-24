@@ -71,6 +71,7 @@ local function newMovesEnv(load)
     Abilities = require("src.core.game3.battle.abilities"),
     Hit = require("src.core.game3.battle.effects.hit"),
     Damage = require("src.core.game3.battle.damage"),
+    ModBattle = require("src.core.game3.battle.mod_registries"),
     Anim = require("src.core.game3.battle.anim"),
     AnimTasks = require("src.core.game3.battle.anim_tasks"),
     AnimPal = require("src.core.game3.battle.anim_pal"),
@@ -110,7 +111,7 @@ local function applyNewMoves(mod, load)
   local NewMoves = load("NewMoves")
   local set, env = NewMoves.collect(load), newMovesEnv(load)
   set.on = mod.options:get("newmoves") ~= false
-  report("new moves: refused", NewMoves.register(mod.content, set, env.Fx))
+  report("new moves: refused", NewMoves.register(mod.content, set))
   NewMoves.installRows(env, set)
   NewMoves.installTraits(env, set)
   NewMoves.installText(env, set)

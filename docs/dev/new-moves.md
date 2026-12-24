@@ -51,9 +51,10 @@ So two types' PRs never touch the same file.
 2. **A rule of its own**, if no native effect does it (`Rules.lua`):
    `before(M, fx)`, `after(M, fx)`, `powerRule(attacker, defender, opts)`,
    `battlers(attacker, defender, fx)`. A status move without a native
-   effect has `run(ctx, fx)` (and `accuracyChecked`, `missText`), an effect
-   of gen1recomp's `move_effects` registry: it returns the lines to say, or
-   `{ failed = true }`. `fx` is `Fx.lua`: `stage`, `chance`, `drain`,
+   effect has `status(M, fx)`: it calls `M:attackAnimation()` once it is
+   sure to work, then acts, or returns `"fail"` for "But it failed!".
+   `accuracyChecked = true` rolls the accuracy first (`missText`:
+   `didntAffect`, `evadedAttack` or `butItFailed`). `fx` is `Fx.lua`: `stage`, `chance`, `drain`,
    `fail`, `view`. A move that needs the engine elsewhere (Trick Room's
    order, U-turn's switch) has `install(env, load)` in its record, run
    once at the start: `env.Patch.wrap` on the engine's function, in a file
