@@ -4,7 +4,7 @@ Stage 1 (docs/dev/split-plan.md, PRs 1-4) gave adv_moves the
 physical/special split and its mark. gpicart chose (2026-12-24) to hold the
 first release until this stage is in, so they ship together as 1.0.0.
 
-Status: approved (gpicart, 2026-12-24); PR 5 (Fairy) coded.
+Status: approved (gpicart, 2026-12-24); PRs 5 (Fairy) and 7 (move data) coded.
 
 ## What gpicart asked for (2026-12-24)
 

@@ -13,6 +13,8 @@ return function(mod)
   mod.options:define({
     { key = "split", type = "toggle", label = "SPLIT", default = true },
     { key = "fairy", type = "toggle", label = "FAIRY", default = true },
+    { key = "movedata", type = "choice", label = "MOVE DATA", default = "modern",
+      choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
   })
   local function enabled() return mod.options:get("split") ~= false end
 
@@ -24,6 +26,17 @@ return function(mod)
     local missing = Fairy.apply(mod.content)
     if #missing > 0 then
       print("[adv_moves] Fairy: not in this game's data: " .. table.concat(missing, ", "))
+    end
+  end
+
+  -- MOVE DATA: modern power, accuracy, PP and type; read when the game
+  -- starts.
+  local MoveData = require(src .. "MoveData")
+  local modernMoves = mod.options:get("movedata") ~= "original"
+  if modernMoves then
+    local skipped = MoveData.apply(mod.content)
+    if #skipped > 0 then
+      print("[adv_moves] move data: left as they are: " .. table.concat(skipped, ", "))
     end
   end
 
@@ -84,4 +97,6 @@ return function(mod)
   exports.Mark = Mark
   exports.Fairy = Fairy
   exports.fairy = function() return fairyOn end
+  exports.MoveData = MoveData
+  exports.modernMoves = function() return modernMoves end
 end
