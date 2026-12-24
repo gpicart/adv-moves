@@ -4,7 +4,7 @@ Stage 1 (docs/dev/split-plan.md, PRs 1-4) gave adv_moves the
 physical/special split and its mark. gpicart chose (2026-12-24) to hold the
 first release until this stage is in, so they ship together as 1.0.0.
 
-Status: approved (gpicart, 2026-12-24); PRs 5 (Fairy) and 7 (move data) coded.
+Status: approved (gpicart, 2026-12-24); PRs 5 (Fairy), 7 (move data) and 8 (learnsets) coded.
 
 ## What gpicart asked for (2026-12-24)
 
@@ -95,6 +95,25 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
    `trainerMoves(foe)` for adv_challenge (order agreed with its threads:
    adv_moves -> scaling -> written sets). Review table per species for
    gpicart.
+
+   Changed while coding (PR 8):
+   - No wraps: `learnset`, `level1Moves`, `tmhm` and `eggMoves` are fields
+     of the `pokemon` registry, and the engine reads them everywhere
+     (level-up, evolution, relearner, breeding, wild Pokemon, trainers
+     without written moves). Only the tutor check is wrapped. So
+     MOVESETS takes effect on the next start, like FAIRY.
+   - No `trainerMoves(foe)` or list exports: adv_challenge and any other
+     mod ask the engine, which already answers with the new lists;
+     `exports.movesets()` says whether they are on.
+   - One list per species for all five games: the Gen 3 ROMs share their
+     level-up levels, so the fit is to the species' own Gen 3 pace (median
+     of ROM level / new level over the moves both lists teach), not a
+     region's curve.
+   - The role pass is a rule plus the review table: an attack of the
+     species' own type that the newer list dropped stays, at its ROM
+     level (`--keep stab`, gpicart's choice over `none` and `all`). TM/HM, tutor and egg moves are
+     only added, never removed. Generator: `tools/learnsets.sh` ->
+     `src/MovesetData.lua` and `docs/dev/learnsets.md`.
 9. **TMs, relearner, tutors.** Reusable TMs (the TM case shows no count),
    RELEARN in the party menu (mock first), tutors without the one-time flag.
 10. **Release 1.0.0.** README, CHANGELOG, `tools/release.sh`, index

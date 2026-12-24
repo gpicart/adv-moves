@@ -6,3 +6,4 @@
 - The battle's move box marks each move physical, special or status, in place of "TYPE/".
 - The Fairy type with the Gen 6 chart; 18 species and 3 moves become Fairy. FAIRY option, on by default.
 - Modern power, accuracy, PP and type for 84 moves. MOVE DATA option, MODERN by default.
+- Movesets from the latest games: level-up lists at each species' Gen 3 pace (highest level 65), plus the TM/HM, tutor and egg moves the newer games add. MOVESETS option, ADVANCE by default.
