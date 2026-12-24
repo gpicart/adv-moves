@@ -1,5 +1,6 @@
 -- New Dark moves (record format: docs/dev/new-moves.md).
 local Moves = {}
+local Flight, Orbs  -- of this folder; DARK_PULSE's `install` loads them
 
 -- A step's sprite, moved the way of another one: the engine draws a
 -- template's own sheet, so to change the picture the movement is changed.
@@ -48,37 +49,34 @@ local function snarl(kit)
   }, { colors = { NOISE_LINE = dark, METAL_SOUND_WAVES = dark } })
 end
 
--- A ring that flies to the foe and widens on the way.
-local function installPulse()
-  local callbacks = require("src.core.game3.battle.anim_callbacks")
-  callbacks.AdvRingWidens = function(sprite)
-    callbacks.TranslateAnimSpriteToTargetMonLocation(sprite)
-    sprite._advAge = (sprite._advAge or 0) + 1
-    local scale = 1 + sprite._advAge * 0.07
-    sprite.scaleX, sprite.scaleY = scale, scale
-    sprite.affineMode, sprite._matX, sprite._matY = 1, 256 / scale, 256 / scale  -- the GBA's own way
-  end
-end
-
--- Darkness gathers on the user, then rolls into the foe in widening
--- waves, black and violet by turns.
+-- Balls of darkness gather on the user, then burst out of it every way,
+-- wave after wave.
 local function darkPulse(kit)
-  local gather, waves = kit.part("CALM_MIND", "ThinRingShrinking"), {}
-  local function ring(sheet)  -- no template: those of the rings shrink them
-    return { op = "createsprite", template = "", tag = sheet, callback = "AdvRingWidens",
-      animBattler = "target", subpriority = 40, w = 16, h = 32, args = { 10, 0, 0, 0, 26, 0 } }
+  local dusk = Orbs.draw("dark")
+  local function ball(x, y, frames, size, late, inwards)
+    local out, here = { "user", x, y }, { "user", 0, 0 }
+    return Flight.step("ORBS", Orbs.SIZE, Orbs.SIZE, { frames = frames, late = late, size = size, sub = 40, draw = dusk,
+      from = inwards and out or here, to = inwards and here or out })
   end
-  for i = 1, 12 do
-    waves[i] = { ring(i % 2 == 1 and "PURPLE_RING" or "GOLD_RING"),
-      i % 4 == 1 and kit.sound("SE_M_HYPER_BEAM", "user") or {},
-      i == 7 and kit.shake("target", 3, 24) or {}, kit.delay(3) }
+  local gather, waves = {}, {}
+  for i = 1, 8 do
+    local angle = i * 2.4
+    gather[i] = ball(44 * math.cos(angle), 36 * math.sin(angle), 14, { 0.35, 0.1 }, i * 2, true)
+  end
+  for wave = 1, 5 do
+    local balls = {}
+    for i = 1, 9 do
+      local angle = (i + wave * 0.5) / 9 * 2 * math.pi
+      balls[i] = ball(160 * math.cos(angle), 130 * math.sin(angle), 28, { 0.2, 0.85 })
+    end
+    waves[wave] = { balls, kit.sound("SE_M_HYPER_BEAM", "user"), kit.delay(6),
+      wave == 3 and kit.shake("target", 4, 24) or {} }
   end
   local dark = kit.rgb(6, 1, 10)
   return kit.script(kit.background(1, {
-    gather({ 0, 0, 0, 0 }), kit.sound("SE_M_PSYBEAM", "user"),
-    kit.flash(dark, { on = "user", speed = 5, strength = 12 })[1], kit.delay(24),
-    waves, kit.flash(dark, { speed = 3, times = 2, strength = 13 })[1],
-  }), { colors = { PURPLE_RING = dark, GOLD_RING = kit.rgb(15, 3, 24), THIN_RING = dark } })
+    kit.sound("SE_M_PSYBEAM", "user"), gather, kit.flash(dark, { on = "user", speed = 5, strength = 12 })[1],
+    kit.delay(28), waves, kit.flash(dark, { speed = 3, times = 2, strength = 13 })[1],
+  }))
 end
 
 -- The user sways from side to side, and a little devil comes out of it.
@@ -135,7 +133,7 @@ end
 local function honeClaws(kit)
   local claw, glint = kit.part("METAL_CLAW", "ClawSlash"), kit.part("SCARY_FACE", "EyeSparkle")
   local function swipe(side)  -- 0 falls to the right, 1 to the left
-    return { moved(claw({ 0, -6, side }, { sub = 40 }), "AdvClawOnUser"),
+    return { moved(claw({ 0, 12, side }, { sub = 40 }), "AdvClawOnUser"),
       kit.sound("SE_M_RAZOR_WIND", "user"), kit.shake("user", 2, 4) }
   end
   return kit.script({
@@ -195,7 +193,10 @@ Moves.DARK_PULSE = {
   description = "A wave of dark thoughts. The foe may flinch.",
   standIn = "CRUNCH",
   anim = darkPulse,
-  install = installPulse,
+  install = function(_, load)
+    Flight, Orbs = load("newmoves.Flight"), load("newmoves.Orbs")
+    Flight.install()
+  end,
 }
 
 Moves.NASTY_PLOT = {
