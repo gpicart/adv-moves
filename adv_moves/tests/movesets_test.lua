@@ -17,7 +17,7 @@ end
 local count = 0
 for name, list in pairs(data.levels) do
   count = count + 1
-  check(#list > 0, name .. ": a level-up list")
+  check(#list > 0 and #list <= 20, name .. ": 1 to 20 rows, what the relearner reads")
   local last, seen = 1, {}
   for _, row in ipairs(list) do
     check(type(row[1]) == "number" and row[1] >= 1 and row[1] <= 65,

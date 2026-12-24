@@ -14,6 +14,9 @@ local OPTIONS = {
     choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
   { key = "movesets", type = "choice", label = "MOVESETS", default = "advance",
     choices = { { "ADVANCE", "advance" }, { "ORIGINAL", "original" } } },
+  { key = "tms", type = "toggle", label = "REUSABLE TMS", default = true },
+  { key = "tutors", type = "toggle", label = "REUSABLE TUTORS", default = true },
+  { key = "relearn", type = "toggle", label = "RELEARN", default = true },
 }
 
 local function report(what, list)
@@ -105,6 +108,61 @@ local function installMark(load, category)
   })
 end
 
+-- A toggle option, read on every call.
+local function toggle(mod, key)
+  return function() return mod.options:get(key) ~= false end
+end
+
+-- REUSABLE TMS: a TM stays in the bag after it teaches.
+local function installTms(mod, load)
+  load("Teaching").installTms({
+    QuestLog = require("src.core.game3.quest_log_recorder"),
+    Bag = require("src.core.game3.bag"),
+    ItemsData = require("src.core.game3.items_data"),
+    Patch = load("Patch"),
+    on = toggle(mod, "tms"),
+  })
+end
+
+-- REUSABLE TUTORS: the flag of a tutor that already taught reads unset.
+local function installTutors(mod, load)
+  local Teaching = load("Teaching")
+  local Constants = require("src.core.game3.constants")
+  local Profile = require("src.core.game3.profile")
+  local byGame = {}
+  Teaching.installTutors({
+    Flags = require("src.core.game3.scripting.flags"),
+    Patch = load("Patch"),
+    on = toggle(mod, "tutors"),
+    flags = function()
+      local id = Profile.active().id
+      byGame[id] = byGame[id] or Teaching.tutorFlags(Constants.of(id).flags.byName)
+      return byGame[id]
+    end,
+  })
+end
+
+-- RELEARN: the game's own move relearner from the party menu.
+local function installRelearn(mod, load)
+  local Teaching = load("Teaching")
+  local env = {
+    MoveLearn = require("src.core.game3.move_learn"),
+    on = toggle(mod, "relearn"),
+    current = function()
+      local PartyMenu = require("src.ui.game3.party_menu")
+      return PartyMenu._party and PartyMenu._party[PartyMenu.cursor]
+    end,
+    open = function(mon)
+      local session = require("src.core.game3.runtime").getSession()
+      local id = require("src.core.game3.profile").active().id
+      require(Teaching.SCREEN[id]).show(mon, { session = session })
+    end,
+  }
+  mod.hooks:wrap("ui.party.submenu", function(next, game, rows, mon, ctx)
+    return Teaching.relearnRows(env, next(game, rows, mon, ctx), ctx)
+  end)
+end
+
 -- What other mods read.  With MOVESETS on, the new lists are the engine's
 -- own once the game starts, so mods ask the engine (Pokemon.learnset,
 -- movesAtLevel, canLearnTmIndex, eggMoves, MoveLearn.canLearnTutorMove).
@@ -138,5 +196,8 @@ return function(mod)
   state.movesets = applyMovesets(mod, load)
   installSplit(load, enabled)
   installMark(load, state.category)
+  installTms(mod, load)
+  installTutors(mod, load)
+  installRelearn(mod, load)
   publish(mod, load, state)
 end

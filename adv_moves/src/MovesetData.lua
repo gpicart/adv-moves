@@ -809,12 +809,12 @@ return {
       {59, "HYPER_BEAM"},
     },
     SNORLAX = { -- 143, SV
-      {1, "TACKLE"}, {1, "SWALLOW"}, {1, "SCREECH"}, {1, "DEFENSE_CURL"},
-      {1, "METRONOME"}, {1, "LICK"}, {1, "RECYCLE"}, {1, "STOCKPILE"},
-      {1, "FLAIL"}, {1, "COVET"}, {1, "BLOCK"}, {15, "YAWN"},
-      {19, "HEADBUTT"}, {21, "BITE"}, {26, "SNORE"}, {26, "SLEEP_TALK"},
-      {26, "REST"}, {31, "CRUNCH"}, {36, "BODY_SLAM"}, {46, "AMNESIA"},
-      {51, "HYPER_BEAM"}, {62, "BELLY_DRUM"},
+      {1, "SCREECH"}, {1, "DEFENSE_CURL"}, {1, "METRONOME"}, {1, "LICK"},
+      {1, "RECYCLE"}, {1, "STOCKPILE"}, {1, "FLAIL"}, {1, "COVET"},
+      {1, "BLOCK"}, {15, "YAWN"}, {19, "HEADBUTT"}, {21, "BITE"},
+      {26, "SNORE"}, {26, "SLEEP_TALK"}, {26, "REST"}, {31, "CRUNCH"},
+      {36, "BODY_SLAM"}, {46, "AMNESIA"}, {51, "HYPER_BEAM"},
+      {62, "BELLY_DRUM"},
     },
     ARTICUNO = { -- 144, SV
       {1, "GUST"}, {1, "MIST"}, {6, "POWDER_SNOW"}, {12, "REFLECT"},
