@@ -17,4 +17,5 @@
 - The bag's pockets have no limit of places. BAG SPACE option, UNLIMITED by default.
 - Snorlax's level-up list is cut to 20 moves, so the relearner reaches its last ones.
 - 75 new moves from the later games, learned by level, each with its own effect and animation ([list](docs/new-moves.md)). NEW MOVES option, on by default; off, the ones Pokemon already know turn into similar Gen 3 moves, the way to remove the mod from a save.
+- 49 TMs (TM51 to TM99) for the new moves, sold in the gym towns' marts and in the department stores of Lilycove and Celadon, by badges; five tutors in purple teach 13 more, for free ([where](docs/new-moves.md)). NEW MOVES option.
 - With SPLIT on, a physical Fire move (Fire Punch, Flare Blitz) thaws a frozen target too; the game only looked at its special type.

@@ -139,6 +139,14 @@ local function categoryLabel(mod, load)
   end
 end
 
+-- { move id = { species number = true } }: who a TM or a tutor teaches.
+local function learnersOf(mod, load)
+  return load("Machines").learners(load("TeachData"), function(name)
+    local rec = mod.content.pokemon:get(name)
+    return rec and rec.index
+  end)
+end
+
 -- The TMs of the new moves (src/Machines.lua): always there, as a save may
 -- hold one; with NEW MOVES off no Pokemon can learn them.
 local function installMachines(mod, load, newMoves)
@@ -148,10 +156,6 @@ local function installMachines(mod, load, newMoves)
   report("TMs: refused", Machines.register(mod.content, set, {
     pocket = frlg and "TM_CASE" or "TM_HM", category = categoryLabel(mod, load),
   }))
-  local function speciesNumber(name)
-    local rec = mod.content.pokemon:get(name)
-    return rec and rec.index
-  end
   local env = {
     ItemsData = ItemsData,
     Pokemon = require("src.core.game3.pokemon"),
@@ -161,7 +165,7 @@ local function installMachines(mod, load, newMoves)
     Case = require("src.ui.game3.tm_case_chrome"),
     Patch = load("Patch"),
     PSYCHIC = load("Categories").TYPE_ID.PSYCHIC,
-    learners = Machines.learners(load("TeachData"), speciesNumber),
+    learners = learnersOf(mod, load),
     on = function() return newMoves.on end,
   }
   Machines.install(env, set)
@@ -353,16 +357,23 @@ local function installItemData(mod, load)
   load("ItemData").install(mod.hooks, function() return mod.options:get("itemdata") ~= "original" end)
 end
 
+-- Whether the player has the game's badge `n` (1 to 8).
+local function hasBadge(n)
+  local store = require("src.core.game3.scripting.space").getStore()
+  return store ~= nil and require("src.core.game3.scripting.flags").getFlag(store, nil, 0x81F + n) == true
+end
+
 -- How many of the game's eight badges the player has.
 local function badgeCount()
-  local store = require("src.core.game3.scripting.space").getStore()
-  if not store then return 0 end
-  local Flags, count = require("src.core.game3.scripting.flags"), 0
-  for id = 0x820, 0x827 do
-    if Flags.getFlag(store, nil, id) then count = count + 1 end
+  local count = 0
+  for n = 1, 8 do
+    if hasBadge(n) then count = count + 1 end
   end
   return count
 end
+
+local function currentMap() return require("src.core.game3.objects")._mapId end
+local function scriptBundle() return require("src.core.game3.scripting.space").bundle end
 
 -- ITEM SHOPS: the second clerk and the old items' prices; read when the
 -- game starts.
@@ -376,7 +387,7 @@ local function installShops(mod, load, fairy)
     Objects = require("src.core.game3.objects"),
     Patch = load("Patch"),
     CELL = 16,
-    bundle = function() return require("src.core.game3.scripting.space").bundle end,
+    bundle = scriptBundle,
     badges = badgeCount,
     playerAt = function(x, y)
       local Player = require("src.core.game3.player")
@@ -384,6 +395,51 @@ local function installShops(mod, load, fairy)
     end,
     stock = Shops.stock(ours, fairy),
   }, mod.events)
+end
+
+-- The new TMs in the marts; after installShops, whose list it leaves alone.
+local function installTmShops(load, state)
+  local ItemsData, Pokemon = require("src.core.game3.items_data"), require("src.core.game3.pokemon")
+  load("TmShops").install({
+    Marts = require("src.core.game3.marts"),
+    Patch = load("Patch"),
+    set = state.machines,
+    skip = load("Shops").KEY,
+    on = function() return state.newMoves.on end,
+    badges = badgeCount, hasBadge = hasBadge, currentMap = currentMap,
+    isTm = function(id) return ItemsData.isTm(id) end,
+    powerOf = function(id)
+      return tonumber(require("src.core.game3.battle.moves").get(Pokemon.moveFromTmItem(id)).power) or 0
+    end,
+  })
+end
+
+-- The tutors of the new moves.  With NEW MOVES off nobody is there.
+local function installNewTutors(mod, load, newMoves)
+  local Tutors, Patch = load("Tutors"), load("Patch")
+  local set = Tutors.collect(newMoves.records)
+  local look = Tutors.LOOK[require("src.core.game3.profile").active().family == "frlg" and "frlg" or "rse"]
+  Tutors.installMoves({
+    MoveLearn = require("src.core.game3.move_learn"), Patch = Patch,
+    learners = learnersOf(mod, load), on = function() return newMoves.on end,
+  }, set)
+  if not newMoves.on then return set end
+  local env = {
+    Objects = require("src.core.game3.objects"),
+    OwSprites = require("src.core.game3.ow_sprites"),
+    Space = require("src.core.game3.scripting.space"),
+    Natives = require("src.core.game3.scripting.natives"),
+    Choice = require("src.ui.game3.choice"),
+    PartyMenu = require("src.ui.game3.party_menu"),
+    Patch = Patch, look = look,
+    toText = require("src.core.game3.scripting.text_ir").fromAscii,
+    bundle = scriptBundle, badges = badgeCount, currentMap = currentMap,
+    session = function() return require("src.core.game3.runtime").getSession() end,
+    closeMessage = function() require("src.ui.game3.message").close() end,
+  }
+  Tutors.installLook(env, look)
+  Tutors.install(env, set, mod.events)
+  return set
 end
 
 -- BAG SPACE: pockets without a limit; read when the game starts.
@@ -479,6 +535,10 @@ local function publish(mod, load, state)
   -- The new TMs: [item number] = { tm, id, move, badge }.  Who learns one:
   -- Pokemon.canLearnTmItem(species, item number).
   exports.machines = state.machines
+  -- The new tutor moves: [number] = { id, move, tutor, badges }.  Who
+  -- learns one: MoveLearn.canLearnTutorMove(species, number).
+  exports.tutorMoves = state.tutorMoves
+  exports.Tutors = load("Tutors")
 end
 
 return function(mod)
@@ -498,6 +558,8 @@ return function(mod)
   installItems(mod, load)
   installItemData(mod, load)
   installShops(mod, load, state.fairy)
+  installTmShops(load, state)
+  state.tutorMoves = installNewTutors(mod, load, state.newMoves)
   installItemIcons(load)
   installBagSpace(mod, load)
   installSplit(load, enabled)

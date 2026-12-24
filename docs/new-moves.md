@@ -7,6 +7,38 @@ from the game's pieces.
 
 The effect is the text the game shows. "Without the mod" is the Gen 3 move
 it turns into with NEW MOVES off, also the one contests treat it as.
+
+## Where they are taught
+
+49 TMs and 13 tutor moves; the rest are learned by level only. Every
+species that learns the move by TM or tutor in a later game learns it here.
+
+A town's mart sells its TMs, at the end of the clerk's list, once its
+leader is beaten. The TMs of the fifth to seventh towns also need five
+badges, and those of the last one eight, whichever they are. The department
+stores of Lilycove and Celadon sell every TM up to the number of badges.
+
+| Badge | Hoenn / Kanto | TMs |
+| --- | --- | --- |
+| 1 | Rustboro / Pewter | 51 Bulldoze, 52 Hone Claws, 53 Struggle Bug |
+| 2 | Slateport / Cerulean | 54 Disarming Voice, 55 Draining Kiss, 56 Roost |
+| 3 | Mauville / Vermilion | 57 Flame Charge, 58 Snarl |
+| 4 | Lavaridge / Celadon | 59 Toxic Spikes, 60 Trick Room |
+| 5 | Petalburg / Fuchsia | 61 Venoshock, 62 Poison Jab, 63 Hex, 64 Shadow Claw, 65 Fire Fang, 66 Ice Fang, 67 Thunder Fang, 68 U-turn |
+| 6 | Fortree / Saffron | 69 Air Slash, 70 X-Scissor, 71 Zen Headbutt, 72 Drain Punch, 73 Night Slash, 74 Volt Switch, 75 Iron Head, 76 Gyro Ball |
+| 7 | Mossdeep / Cinnabar | 77 Scald, 78 Discharge, 79 Power Gem, 80 Flash Cannon, 81 Dark Pulse, 82 Dazzling Gleam, 83 Nasty Plot |
+| 8 | Sootopolis / Viridian | 84 Play Rough, 85 Close Combat, 86 Focus Blast, 87 Brave Bird, 88 Hurricane, 89 Bug Buzz, 90 Gunk Shot, 91 Earth Power, 92 Stone Edge, 93 Dragon Pulse, 94 Flare Blitz, 95 Liquidation, 96 Wild Charge, 97 Energy Ball, 98 Giga Impact, 99 Acrobatics |
+
+Tutors wear purple, teach for free and as often as asked:
+
+| Hoenn / Kanto | There from | Moves |
+| --- | --- | --- |
+| Verdanturf / Lavender | the start | Bug Bite, Vacuum Wave |
+| Lilycove / Fuchsia | 5 badges | Sucker Punch, Psycho Cut, Dual Chop |
+| Fortree / Saffron | 5 badges | Seed Bomb, Aura Sphere |
+| Sootopolis / Viridian | 8 badges | Aqua Tail, Foul Play, Power Whip |
+| Ever Grande's League / Indigo Plateau | 8 badges | Phantom Force, Triple Axel, Draco Meteor |
+
 Made by `tools/new_moves_table.sh`.
 
 ## Normal
