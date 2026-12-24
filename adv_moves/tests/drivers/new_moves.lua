@@ -74,7 +74,7 @@ local function newBench(st, ad)
     local get = Moves.get
     Moves.get = function(...)
       local row = get(...)
-      row.secondaryChance = opts.chance or row.secondaryChance
+      row.secondaryChance = opts.chance == 0 and -1 or opts.chance or row.secondaryChance  -- the roll is 0 to 99 <= it
       if opts.accuracy then row.accuracy = opts.accuracy elseif not opts.roll then row.accuracy = 100 end
       return row
     end
@@ -101,7 +101,12 @@ local function newBench(st, ad)
   function t.hp(who) return ad:hp(who) end
   function t.fainted(who) return ad:isFainted(who) end
   function t.types(who, a, b) who.type1, who.type2 = a, b or a end
-  function t.plain() t.me.ability, t.them.ability = ILLUMINATE, ILLUMINATE end
+  -- Before a move's checks: no ability in the way, and no turn left over
+  -- from another move's (a plan, who has moved).
+  function t.plain()
+    t.me.ability, t.them.ability = ILLUMINATE, ILLUMINATE
+    t.me.expMovedThisTurn, t.them.expMovedThisTurn, st.turnActions = nil, nil, nil
+  end
   return t
 end
 
