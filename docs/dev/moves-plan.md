@@ -133,7 +133,7 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
     before CANCEL. Ruby/Sapphire: the same tab, after SIZE, with the four
     tabs moved closer together. START opens the page in all three.
 11. **Release 1.0.0.** README, CHANGELOG, `tools/release.sh`, index
-    listing, drafts on gpicart's PC; drivers on all three ROMs.
+    listing, drafts on gpicart's PC; drivers on the five ROMs.
 
 Code rule (gpicart, 2026-12-24): one job per function, 40 lines at most;
 `adv_moves/tests/function_length_test.lua` checks the mod's files.
