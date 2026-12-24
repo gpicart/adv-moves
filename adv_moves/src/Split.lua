@@ -83,7 +83,10 @@ local function wrapScopes(env, stack, scoped)
   end)
 end
 
--- The hit record Counter and Mirror Coat read.
+-- The hit record Counter and Mirror Coat read.  A Fire hit thaws a frozen
+-- target through M.specialHit, which only a special hit sets (Fire was
+-- always special), so a physical one sets it here; the engine checks the
+-- type itself.  Not when a Substitute took the hit.
 local function wrapHitRecord(env, answer, scoped)
   env.Patch.wrap(env.Hit, "dealDamage", "adv_moves.record", function(original, M, dmg, info)
     local cat = M and answer(M.move)
@@ -93,7 +96,9 @@ local function wrapHitRecord(env, answer, scoped)
       own.physical = cat == "physical"
       info = own
     end
-    return scoped(M and M.move, original, M, dmg, info)
+    local dealt = scoped(M and M.move, original, M, dmg, info)
+    if cat == "physical" and M.hitSubstitute ~= M.target then M.specialHit = true end
+    return dealt
   end)
 end
 

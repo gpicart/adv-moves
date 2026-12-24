@@ -115,8 +115,9 @@ local function hit(num, info)
   }
   local M = { adapter = ad, user = { side = "player", id = 0 }, target = victim, move = ROWS[num],
     anim = { hits = {} }, st = {} }
+  victim.substituteHP = info and info.substitute
   Hit.dealDamage(M, 30, info)
-  return victim
+  return victim, M
 end
 local v = hit(242)
 check(v.lastPhysicalDamageTaken == 30 and v.lastSpecialDamageTaken == nil, "Crunch is a physical hit: Counter")
@@ -124,6 +125,13 @@ v = hit(247)
 check(v.lastSpecialDamageTaken == 30 and v.lastPhysicalDamageTaken == nil, "Shadow Ball is a special hit: Mirror Coat")
 v = hit(242, { physical = false })
 check(v.lastPhysicalDamageTaken == 30, "a type answer worked out before the call is replaced")
+
+-- A frozen target thaws with M.specialHit and a Fire move (the engine's own
+-- check): a physical hit counts too, one a Substitute took does not.
+local function thaws(...) return select(2, hit(...)).specialHit == true end
+check(thaws(242) and thaws(247), "a hit of either category can thaw")
+check(not thaws(242, { substitute = 50 }), "not through a Substitute")
+
 on = false
 v = hit(242)
 check(v.lastSpecialDamageTaken == 30, "SPLIT off: Crunch is special again")
