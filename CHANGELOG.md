@@ -7,3 +7,6 @@
 - The Fairy type with the Gen 6 chart; 18 species and 3 moves become Fairy. FAIRY option, on by default.
 - Modern power, accuracy, PP and type for 84 moves. MOVE DATA option, MODERN by default.
 - Movesets from the latest games: level-up lists at each species' Gen 3 pace (highest level 65), plus the TM/HM, tutor and egg moves the newer games add. MOVESETS option, ADVANCE by default.
+- TMs are not used up and one-time tutors teach again. REUSABLE TMS and REUSABLE TUTORS options, on by default.
+- RELEARN in the party menu opens the game's move relearner, free. RELEARN option, on by default.
+- Snorlax's level-up list is cut to 20 moves, so the relearner reaches its last ones.

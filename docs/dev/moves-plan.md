@@ -116,6 +116,11 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
      `src/MovesetData.lua` and `docs/dev/learnsets.md`.
 9. **TMs, relearner, tutors.** Reusable TMs (the TM case shows no count),
    RELEARN in the party menu (mock first), tutors without the one-time flag.
+
+   Changed while coding: the TM count stays on screen (it tells how many
+   can be sold); a tutor's flag is still saved and only reads as unset, so
+   the option can be turned off; tutors get their own option, REUSABLE
+   TUTORS.
 10. **Moves page in the Pokedex** (gpicart, 2026-12-24). A page with what
     the species learns and at what level, from the engine's lists, so it
     is right with MOVESETS on or off. Emerald, Ruby/Sapphire and FR/LG

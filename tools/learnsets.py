@@ -21,7 +21,9 @@ Rules (docs/dev/moves-plan.md, PR 8):
      pace of all. A move learned "on evolution" (level 0) is learned at
      the evolution level.
   3. Nothing is learned after level 65.
-  4. --keep: what happens to a move the ROM's list has and the new one
+  4. At most 20 moves, what the engine's move relearner reads: the first
+     level 1 moves give way.
+  5. --keep: what happens to a move the ROM's list has and the new one
      dropped (often for a Gen 4+ move Gen 3 lacks). "stab" (default) keeps
      the damaging moves of the species' own type, at the ROM's level;
      "none" keeps nothing; "all" keeps every one.
@@ -33,6 +35,7 @@ import os
 
 NEWEST = [27, 26, 25, 22, 21, 20, 23]  # SV (+DLC), SwSh (+DLC), BDSP
 MAX_LEVEL = 65
+MAX_ROWS = 20  # MAX_LEVEL_UP_MOVES in the engine's move_learn.lua
 PACE_MIN = 0.8
 PACE_MAX = 2.0
 LAST_MOVE = 354
@@ -189,7 +192,8 @@ def build(rom, names, info, newest, evo_level, mode):
             moves.append((min(level, MAX_LEVEL), level, move))
         moves.sort(key=lambda m: (m[0], m[1]))
         row["pace"] = k
-        row["moves"] = [(lv, m) for lv, _, m in moves]
+        # The relearner reads 20 rows: the oldest level 1 moves give way.
+        row["moves"] = [(lv, m) for lv, _, m in moves][-MAX_ROWS:]
     return out
 
 

@@ -6,7 +6,7 @@ list comes from, the level-up moves it gains and loses against the
 ROM, the new list, and the moves it gains by TM/HM, tutor and egg
 (it never loses any of those).
 
-Totals: level-up +1173 / -369 moves; TM/HM +359, tutor +209, egg +344.
+Totals: level-up +1172 / -370 moves; TM/HM +359, tutor +209, egg +344.
 
 | # | Species | From | Level-up adds | Level-up drops | New level-up list | TM/HM adds | Tutor adds | Egg adds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Totals: level-up +1173 / -369 moves; TM/HM +359, tutor +209, egg +344.
 | 140 | Kabuto | SwSh | Leech Life, Protect | Endure, Mega Drain | 1 Absorb, 1 Harden, 5 Scratch, 10 Sand Attack, 20 Leer, 25 Mud Shot, 30 Ancientpower, 41 Protect, 45 Leech Life, 55 Metal Sound | - | - | Mega Drain, Take Down |
 | 141 | Kabutops | SwSh | Leech Life, Protect | Endure, Mega Drain | 1 Slash, 1 Scratch, 1 Sand Attack, 1 Absorb, 1 Harden, 20 Leer, 24 Mud Shot, 29 Ancientpower, 42 Protect, 48 Leech Life, 61 Metal Sound | - | - | - |
 | 142 | Aerodactyl | SwSh | Crunch, Roar, Rock Slide | - | 1 Bite, 1 Ancientpower, 5 Supersonic, 11 Wing Attack, 16 Scary Face, 22 Rock Slide, 27 Roar, 32 Crunch, 43 Take Down, 54 Agility, 59 Hyper Beam | - | - | - |
-| 143 | Snorlax | SV | Bite, Crunch, Flail, Lick, Metronome, Recycle, Screech, Sleep Talk, Stockpile, Swallow | Rollout | 1 Tackle, 1 Swallow, 1 Screech, 1 Defense Curl, 1 Metronome, 1 Lick, 1 Recycle, 1 Stockpile, 1 Flail, 1 Covet, 1 Block, 15 Yawn, 19 Headbutt, 21 Bite, 26 Snore, 26 Sleep Talk, 26 Rest, 31 Crunch, 36 Body Slam, 46 Amnesia, 51 Hyper Beam, 62 Belly Drum | Dig | - | - |
+| 143 | Snorlax | SV | Bite, Crunch, Flail, Lick, Metronome, Recycle, Screech, Sleep Talk, Stockpile | Rollout, Tackle | 1 Screech, 1 Defense Curl, 1 Metronome, 1 Lick, 1 Recycle, 1 Stockpile, 1 Flail, 1 Covet, 1 Block, 15 Yawn, 19 Headbutt, 21 Bite, 26 Snore, 26 Sleep Talk, 26 Rest, 31 Crunch, 36 Body Slam, 46 Amnesia, 51 Hyper Beam, 62 Belly Drum | Dig | - | - |
 | 144 | Articuno | SV | Ancientpower, Haze | Mind Reader | 1 Gust, 1 Mist, 6 Powder Snow, 12 Reflect, 24 Agility, 30 Ancientpower, 55 Ice Beam, 65 Haze, 65 Blizzard, 65 Sheer Cold | Light Screen | - | - |
 | 145 | Zapdos | SV | Ancientpower, Rain Dance, Zap Cannon | - | 1 Peck, 1 Thunder Wave, 7 Thundershock, 15 Light Screen, 29 Agility, 37 Ancientpower, 44 Charge, 52 Drill Peck, 65 Rain Dance, 65 Thunder, 65 Detect, 65 Zap Cannon | - | - | - |
 | 146 | Moltres | SV | Ancientpower, Gust, Leer, Overheat, Sunny Day | - | 1 Gust, 1 Leer, 6 Ember, 12 Safeguard, 13 Fire Spin, 19 Wing Attack, 25 Agility, 31 Ancientpower, 49 Flamethrower, 56 Heat Wave, 62 Sunny Day, 65 Endure, 65 Overheat, 65 Sky Attack | Solarbeam | - | - |
