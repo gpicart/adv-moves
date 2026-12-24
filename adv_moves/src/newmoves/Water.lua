@@ -144,13 +144,13 @@ Moves.SCALD = {
   anim = function(kit)
     local puff, red = kit.part("OCTAZOOKA", "OctazookaSmoke"), kit.rgb(31, 6, 2)
     local steam = {}
-    local spots = { { -14, 8 }, { 12, 2 }, { -4, -8 }, { 18, -12 }, { -18, -14 }, { 4, -20 }, { -8, -26 }, { 14, -30 } }
+    local spots = { { -4, 2 }, { 5, 0 }, { -8, -5 }, { 8, -7 }, { 0, -10 }, { -10, -14 }, { 10, -16 }, { 0, -20 } }
     for i, at in ipairs(spots) do
       steam[i] = { puff({ at[1], at[2], 1, 0 }), kit.delay(4) }
     end
     return kit.script({
       kit.sound("SE_M_HYDRO_PUMP", "user"), shapes.jet(64), kit.delay(13),
-      kit.shake("target", 2, 24), kit.task("BlendBattleAnimPal", { 4, 2, 0, 9, red }, 10), spray(kit, "target", 16),
+      kit.shake("target", 2, 24), kit.task("BlendBattleAnimPal", { 4, 2, 0, 9, red }, 10), shapes.splash(kit, 17),
       kit.sound("SE_M_FLAME_WHEEL2"), steam, kit.task("BlendBattleAnimPal", { 4, 2, 9, 0, red }, 10),
     }, { colors = { GRAY_SMOKE = kit.rgb(28, 29, 31) } })
   end,

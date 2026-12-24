@@ -5,7 +5,7 @@
 -- callback of its own that draws itself.
 local WaterShapes = {}
 
-local JET, TAIL = "AdvMovesWaterJet", "AdvMovesWaterTail"
+local JET, TAIL, DROP = "AdvMovesWaterJet", "AdvMovesWaterTail", "AdvMovesWaterDrop"
 local FLIGHT, ARC = 14, 16     -- a jet's frames to the target, and its rise
 local LENGTH = 66              -- the tail's, in pixels
 local PIVOT = { 40, 24 }       -- from the target to where the tail comes out
@@ -89,7 +89,7 @@ function WaterShapes.jetAt(frame, length, dx, dy)
     local ends = 1
     if front < far then ends = math.min((front - d) / 7 + 0.35, ends) end
     if tail > 0 then ends = math.min((d - tail) / 7 + 0.35, ends) end
-    return (4.5 + 4 * d / far) * ends
+    return (3.5 + 3 * d / far) * ends
   end
   return WaterShapes.pixels(at, tail, front, half, frame * speed)
 end
@@ -136,6 +136,14 @@ function WaterShapes.install()
   callbacks[TAIL] = drawn(sprites, function(s, frame)
     return WaterShapes.tailAt(frame, s._vm.isReversed and -1 or 1)
   end)
+  callbacks[DROP] = function(s)
+    local own = s._advDrop or { frame = 0, x = s.x, y = s.y, way = s._vm.isReversed and -1 or 1 }
+    s._advDrop, own.frame = own, own.frame + 1
+    if own.frame > 18 then return sprites.release(s) end
+    s.x = own.x + s._op.speed[1] * own.way * own.frame
+    s.y = own.y + s._op.speed[2] * own.frame + 0.13 * own.frame ^ 2  -- and it falls
+    s.hFlip = s._op.speed[1] * own.way < 0
+  end
 end
 
 local function step(name, who, x, frames)
@@ -147,5 +155,19 @@ function WaterShapes.tail() return step(TAIL, "target", 0) end
 
 -- `frames`: how long the user keeps it up.
 function WaterShapes.jet(frames) return step(JET, "attacker", 16, frames) end
+
+-- Drops that jump out of where the jet lands, most of them back towards the
+-- user, for `count` steps of 3 frames.
+local SPEEDS = { { -1.9, -1.6 }, { 1.3, -2.1 }, { -0.8, -2.6 }, { -2.3, -0.5 }, { 1.9, -1.1 }, { 0.4, -2.8 },
+  { -1.4, 0.3 } }
+function WaterShapes.splash(kit, count)
+  local out = {}
+  for i = 0, count * 2 - 1 do
+    local drop = { op = "createsprite", template = "", callback = DROP, tag = "SWEAT_BEAD", animBattler = "target",
+      subpriority = 9, w = 8, h = 8, args = { 0, 0 }, speed = SPEEDS[i % #SPEEDS + 1] }
+    out[i + 1] = { drop, i % 2 == 1 and kit.delay(2) or {} }
+  end
+  return out
+end
 
 return WaterShapes
