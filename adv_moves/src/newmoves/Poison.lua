@@ -3,13 +3,6 @@ local Moves = {}
 
 local PURPLE = { 22, 4, 26 }
 
--- A step's sprite, moved the way of another one: the engine draws a
--- template's own sheet, so to change the picture the movement is changed.
-local function moved(step, callback)
-  step.callback = callback
-  return step
-end
-
 -- One hard purple stab, and the poison it leaves.
 local function poisonJab(kit)
   local jab, splat = kit.part("KARATE_CHOP", "KarateChop"), kit.part("POUND", "BasicHitSplat")
