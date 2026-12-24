@@ -1,52 +1,47 @@
 -- New Ghost moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 
--- A still picture of `sheet`, `w` by `h`, moved by the engine's `callback`.
-local function piece(kit, sheet, w, h, callback, args)
-  local op = kit.part("SUPERPOWER", "SuperpowerFireball")(args, { tag = sheet })
-  op.template, op.w, op.h, op.callback = "", w, h, callback or op.callback  -- a template would bring its own sheet
-  return op
-end
+local Flight  -- Flight.lua, which SHADOW_SNEAK's `install` loads
 
 -- A splat `x`, `y` pixels from the target's middle; size 0 (big) to 3.
 local function splat(kit, x, y, size)
   return kit.part("POUND", "BasicHitSplat")({ x, y, 1, size }, { on = "target" })
 end
 
--- The user melts away; its shadow slides over the ground and strikes from below.
+-- A shadow slides over to the target, rises behind it in its own shape
+-- and strikes.
 local function shadowSneak(kit)
-  local plume = kit.part("DRAGON_RAGE", "DragonRageFirePlume")
-  local shadow = {}
-  for i = 1, 7 do
-    shadow[i] = { piece(kit, "BLACK_SMOKE", 32, 16, "TranslateAnimSpriteToTargetMonLocation",
-      { 0, 26, 0, 26, 18, 0 }), kit.delay(3) }
+  local function shadow(frames, from, to, size, alpha, layer)
+    return Flight.step("BLACK_SMOKE", 32, 16, { mon = "target", frames = frames, from = from, to = to, size = size,
+      alpha = alpha, sub = layer })
   end
+  local behind, over = { "target", 0, 6 }, { "target", 8, -10 }
   return kit.script({
-    kit.sound("SE_M_FAINT_ATTACK", "user"), kit.task("AttackerFadeToInvisible", { 1 }, 5), kit.wait(),
-    { op = "invisible", battler = "attacker" },
-    { op = "setalpha", eva = 12, evb = 8 },  -- the fade leaves it at 0
-    shadow, kit.delay(8),
-    kit.sound("SE_M_NIGHTMARE"), plume({ 1, 0, 14 }), plume({ 1, -14, 18 }), plume({ 1, 14, 18 }), kit.delay(6),
-    splat(kit, 0, 4, 1), kit.sound("SE_M_COMET_PUNCH"), kit.shake("target", 4, 10), kit.wait(),
-    kit.task("InitAttackerFadeFromInvisible", {}, 5), kit.wait(),
-    kit.task("AttackerFadeFromInvisible", { 1 }, 5),
-  }, { behind = "user", colors = { FIRE_PLUME = kit.rgb(10, 4, 18),
-    IMPACT = kit.rgb(16, 8, 24) } })
+    kit.sound("SE_M_FAINT_ATTACK", "user"), kit.task("BlendBattleAnimPal", { 1, 1, 0, 7, kit.rgb(4, 0, 8) }, 10),
+    Flight.step("BLACK_SMOKE", 32, 16, { mon = "user", flat = 0.3, frames = 26, from = { "user", 0, 26 },
+      to = { "target", 0, 24 }, alpha = { 0.8, 0.8 }, sub = 66 }), kit.delay(25),
+    kit.sound("SE_M_NIGHTMARE"), shadow(22, behind, over, { 0.9, 1.35 }, { 0.2, 0.75 }, 66), kit.delay(23),
+    shadow(16, over, over, { 1.35, 1.4 }, { 0.75, 0.8 }, 66), kit.delay(17),
+    shadow(7, over, { "target", 0, 0 }, { 1.4, 1 }, { 0.8, 0.5 }, 5), kit.delay(6),
+    splat(kit, 0, 0, 0), kit.sound("SE_M_COMET_PUNCH"), kit.shake("target", 5, 10), kit.wait(),
+    kit.task("BlendBattleAnimPal", { 1, 1, 7, 0, kit.rgb(4, 0, 8) }, 10),
+  }, { colors = { IMPACT = kit.rgb(16, 8, 24) } })
 end
 
--- In the dark, two rakes of violet claws and a great swipe.
+-- Only the claws: three marks of shadow at once, and three back.
 local function shadowClaw(kit)
-  local rake = kit.part("CRUSH_CLAW", "ClawSlash")
-  local swipe = kit.part("REVENGE", "RevengeBigScratch")
+  local function rake(side)
+    local marks = { kit.sound("SE_M_SCRATCH") }
+    for i = -1, 1 do
+      marks[#marks + 1] = Flight.step("CLAW_SLASH", 32, 32, { frames = 17, from = { "target", i * 16, i * side * 5 },
+        size = { 1.5, 1.5 }, cells = { 0, 4 }, flip = side < 0, sub = 5 })
+    end
+    return { marks, kit.delay(8), kit.shake("target", 4, 6), kit.delay(10) }
+  end
   return kit.script({
-    kit.background(1, {
-      kit.sound("SE_M_FAINT_ATTACK", "user"), kit.lunge(5, 5), kit.delay(5),
-      kit.sound("SE_M_SCRATCH"), rake({ -12, -12, 0 }), rake({ 6, -4, 0 }), kit.delay(8),
-      kit.sound("SE_M_SCRATCH"), rake({ 12, -12, 1 }), rake({ -6, -4, 1 }), kit.delay(10),
-      kit.sound("SE_M_RAZOR_WIND"), swipe({ 0, 0, 1 }, { tag = "PURPLE_SWIPE" }), kit.shake("target", 5, 12),
-      kit.flash(kit.rgb(14, 4, 24), { speed = 2 })[1],
-    }),
-  }, { behind = "target", colors = { CLAW_SLASH = kit.rgb(18, 6, 30), PURPLE_SWIPE = kit.rgb(10, 4, 20) } })
+    kit.task("BlendBattleAnimPal", { 1, 1, 0, 9, 0 }, 10), kit.delay(8),
+    rake(1), rake(-1), kit.wait(), kit.task("BlendBattleAnimPal", { 1, 1, 9, 0, 0 }, 10),
+  }, { colors = { CLAW_SLASH = kit.rgb(18, 6, 30) } })
 end
 
 -- Violet will-o'-wisps close on the target, and an evil eye opens over it.
@@ -74,6 +69,10 @@ Moves.SHADOW_SNEAK = {
   category = "physical", contact = true, priority = 1,
   description = "Strikes from the foe's shadow. Always goes first.",
   standIn = "SHADOW_PUNCH",
+  install = function(_, load)
+    Flight = load("newmoves.Flight")
+    Flight.install()
+  end,
   anim = shadowSneak,
 }
 

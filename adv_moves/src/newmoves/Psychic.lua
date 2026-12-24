@@ -1,12 +1,7 @@
 -- New Psychic moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 
--- A still picture of `sheet`, `w` by `h`, moved by the engine's `callback`.
-local function piece(kit, sheet, w, h, callback, args)
-  local op = kit.part("SUPERPOWER", "SuperpowerFireball")(args, { tag = sheet })
-  op.template, op.w, op.h, op.callback = "", w, h, callback or op.callback  -- a template would bring its own sheet
-  return op
-end
+local Flight, Walls  -- Flight.lua and TrickRoomWalls.lua, which `install` loads
 
 -- Steps with the background darkened.
 local function dimmed(kit, steps)
@@ -19,24 +14,23 @@ local function mindscape(kit, steps)
   return kit.background(3, { kit.task("SetPsychicBackground", {}, 5), steps })
 end
 
--- Pink blades of thought spin across and cut twice.
+-- A great pink slash of thought across the target, and one back.
 local function psychoCut(kit)
-  local blade = kit.part("AEROBLAST", "AirWaveCrescent")
-  local cut = kit.part("CUT", "CuttingSlice")
-  local blades = {}
-  for i, y in ipairs({ -18, 12, -4, 20, -12 }) do
-    blades[i] = { kit.sound("SE_M_RAZOR_WIND2", "user"), blade({ 12, y, 0, math.floor(y / 2), 14, i % 4, 0 }),
-      kit.delay(5) }
+  local function slash(side)
+    return { kit.sound("SE_M_CUT"),
+      Flight.step("CUT", 32, 32, { frames = 8, from = { "target", 20 * side, -20 }, to = { "target", 0, 0 },
+        size = { 2.4, 2.8 }, cells = { 0, 3 }, flip = side < 0, sub = 5 }), kit.delay(7),
+      Flight.step("CUT", 32, 32, { frames = 14, from = { "target", 0, 0 }, size = { 2.8, 3 }, cell = 3,
+        flip = side < 0, sub = 5 }), kit.shake("target", 4, 6),
+      kit.flash(kit.rgb(31, 12, 28), { speed = 1 })[1], kit.delay(9) }
   end
   return kit.script({
-    kit.flash(kit.rgb(31, 12, 28), { on = "user", speed = 1, times = 2 })[1], kit.wait(),
     mindscape(kit, {
-      blades, kit.delay(4),
-      kit.sound("SE_M_CUT"), cut({ 40, -32, 0 }), kit.delay(6),
-      kit.sound("SE_M_CUT"), cut({ 40, -32, 1 }), kit.shake("target", 4, 12),
-      kit.flash(kit.rgb(31, 12, 28), { speed = 2 })[1],
+      kit.sound("SE_M_PSYBEAM", "user"),
+      kit.flash(kit.rgb(31, 12, 28), { on = "user", speed = 1, times = 2 })[1],
+      kit.wait(), kit.lunge(4, 5), kit.delay(4), slash(1), slash(-1),
     }),
-  }, { behind = "target", colors = { AIR_WAVE_2 = kit.rgb(31, 10, 26), CUT = kit.rgb(31, 12, 28) } })
+  }, { colors = { CUT = kit.rgb(31, 8, 26) } })
 end
 
 -- The mind narrows in rings on the user, who then rams the target.
@@ -56,45 +50,40 @@ local function zenHeadbutt(kit)
   }), { behind = "target", colors = { THIN_RING = kit.rgb(12, 20, 31), IMPACT = kit.rgb(18, 24, 31) } })
 end
 
--- Violet orbs curve in from every side and a sphere bursts on the target.
+-- Violet stones circle the target and then all crash into its middle.
+local STONES = 8
 local function psystrike(kit)
-  local sphere = kit.part("TAIL_GLOW", "TailGlowOrb")
   local wave = kit.part("HEAL_BELL", "BlendThinRingExpanding")
-  local orbs = {}
-  for i, arc in ipairs({ 44, -44, 26, -26, 56, -56, 14, -14, 36, -36 }) do
-    orbs[i] = { piece(kit, "RED_BALL", 32, 32, "ThrowProjectile", { 12, 0, 0, 0, 26, arc }),
-      i % 2 == 1 and kit.sound("SE_M_PSYBEAM", "user") or {}, kit.delay(4) }
+  local function ring(frames, size, orbit)
+    local out = {}
+    for i = 1, STONES do
+      local path = { frames = frames, from = { "target", 0, 0 }, size = size, spin = 0.5, sub = 5,
+        orbit = { orbit[1], orbit[2], i / STONES + orbit[3], orbit[4], orbit[5] } }
+      out[i] = Flight.step("ICE_CHUNK", 32, 32, path)
+    end
+    return out
   end
-  local burst = sphere({ 0, 0, 1, 0 }, { tag = "ROUND_SHADOW", on = "target" })
-  burst.callback = "BlendThinRing"
-  return kit.script({
-    mindscape(kit, {
-      orbs, kit.delay(12), kit.sound("SE_M_PSYBEAM2"), burst, kit.shake("target", 3, 30),
-      kit.task("ScaleMonAndRestore", { -4, -4, 12, 1, 0 }, 5), kit.wait(),
-      kit.sound("SE_M_SELF_DESTRUCT"), wave({ 0, 0, 1, 1 }), kit.delay(5), wave({ 0, 0, 1, 1 }),
-      kit.task("ScaleMonAndRestore", { 8, -6, 10, 1, 0 }, 5),
-      kit.flash(kit.rgb(26, 8, 31), { speed = 2, times = 2 })[1],
-    }),
-  }, { behind = "target", colors = { RED_BALL = kit.rgb(24, 8, 31), ROUND_SHADOW = kit.rgb(24, 6, 31),
-    THIN_RING = kit.rgb(28, 14, 31) } })
+  return kit.script(dimmed(kit, {
+    kit.sound("SE_M_PSYBEAM", "user"), kit.flash(kit.rgb(26, 8, 31), { on = "user", speed = 1 })[1],
+    ring(16, { 0.1, 0.7 }, { 46, 36, 0, 0.25 }), kit.delay(17),
+    kit.sound("SE_M_PSYBEAM2"), ring(40, { 0.7, 0.8 }, { 46, 36, 0.25, 1 }), kit.shake("target", 1, 18),
+    kit.delay(40),
+    ring(9, { 0.8, 0.6 }, { 46, 36, 1.25, 0.1, 0 }), kit.delay(9),
+    kit.sound("SE_M_SELF_DESTRUCT"), kit.shake("target", 5, 12), wave({ 0, 0, 1, 1 }),
+    kit.flash(kit.rgb(26, 8, 31), { speed = 2, times = 2 })[1], kit.delay(5), wave({ 0, 0, 1, 1 }),
+  }), { behind = "target", colors = { ICE_CHUNK = kit.rgb(26, 10, 31), THIN_RING = kit.rgb(28, 14, 31) } })
 end
 
--- Panes of light open out of both Pokemon while the room sways.
+-- Walls close in around the battle, and the room they make rocks.
 local function trickRoom(kit)
-  local pane = kit.part("HEAL_BELL", "BlendThinRingExpanding")
-  local function open(who, sheet) return pane({ 0, 0, who, 0 }, { tag = sheet }) end
-  local panes = {}
-  for i = 1, 4 do
-    local sheet = i % 2 == 1 and "BLUE_LIGHT_WALL" or "RED_LIGHT_WALL"
-    panes[i] = { kit.sound("SE_M_TELEPORT", "both"), open(0, sheet), open(1, sheet), kit.delay(18) }
-  end
   return kit.script({
-    mindscape(kit, {
-      kit.task("SwayMon", { 0, 14, 1024, 3, 0 }, 5), kit.task("SwayMon", { 0, -14, 1024, 3, 1 }, 5), panes,
-      kit.sound("SE_M_DETECT", "both"),
-      kit.flash(kit.rgb(31, 20, 31), { on = "all", speed = 2 })[1],
-    }),
-  }, { behind = "user", colors = { BLUE_LIGHT_WALL = kit.rgb(14, 10, 31), RED_LIGHT_WALL = kit.rgb(31, 10, 24) } })
+    kit.task("BlendBattleAnimPal", { 1, 1, 0, 11, kit.rgb(6, 2, 12) }, 10),
+    kit.sound("SE_M_TELEPORT", "both"), Walls.step(), kit.delay(Walls.CLOSE),
+    kit.sound("SE_M_PSYBEAM2", "both"),
+    kit.task("SwayMon", { 0, 10, 1024, 2, 0 }, 5), kit.task("SwayMon", { 0, -10, 1024, 2, 1 }, 5),
+    kit.delay(Walls.ROCK), kit.sound("SE_M_DETECT", "both"), kit.wait(),
+    kit.task("BlendBattleAnimPal", { 1, 1, 11, 0, kit.rgb(6, 2, 12) }, 10),
+  })
 end
 
 Moves.PSYCHO_CUT = {
@@ -103,6 +92,10 @@ Moves.PSYCHO_CUT = {
   effect = "HIGH_CRITICAL",
   description = "Blades of psychic power. High critical-hit ratio.",
   standIn = "PSYBEAM",
+  install = function(_, load)
+    Flight = load("newmoves.Flight")
+    Flight.install()
+  end,
   anim = psychoCut,
 }
 
@@ -148,6 +141,8 @@ Moves.TRICK_ROOM = {
   install = function(env, load)
     TrickRoom = load("newmoves.TrickRoom")
     TrickRoom.install(env, Moves.TRICK_ROOM.number)
+    Walls = load("newmoves.TrickRoomWalls")
+    Walls.install()
   end,
   status = function(M) return TrickRoom.use(M) end,
   anim = trickRoom,

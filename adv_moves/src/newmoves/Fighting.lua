@@ -1,6 +1,8 @@
 -- New Fighting moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 
+local Flight  -- Flight.lua, which AURA_SPHERE's `install` loads
+
 -- A still picture of `sheet`, `w` by `h`, moved by the engine's `callback`.
 local function piece(kit, sheet, w, h, callback, args)
   local op = kit.part("SUPERPOWER", "SuperpowerFireball")(args, { tag = sheet })
@@ -19,15 +21,14 @@ local function splat(kit, x, y, size)
   return kit.part("POUND", "BasicHitSplat")({ x, y, 1, size }, { on = "target" })
 end
 
--- `count` orbs of light drawn into the user from all around, one every
--- `gap` frames.
-local function gather(kit, count, gap)
+-- `count` sparks of sheet `tag` drawn in to where the user holds its ball.
+local function gather(kit, tag, hold, count, gap)
   local out = {}
   for i = 1, count do
     local angle = i * 2.4
-    out[#out + 1] = piece(kit, "BLUE_ORB", 8, 8, "PowerAbsorptionOrb",
-      { math.floor(44 * math.cos(angle)), math.floor(40 * math.sin(angle)), 14 })
-    out[#out + 1] = kit.delay(gap)
+    out[i] = { Flight.step(tag, 8, 8, { frames = 13, to = hold, sub = 3, size = { 1.5, 0.6 },
+      from = { hold[1], hold[2] + math.floor(46 * math.cos(angle)), hold[3] + math.floor(40 * math.sin(angle)) } }),
+      kit.delay(gap) }
   end
   return out
 end
@@ -74,43 +75,61 @@ local function vacuumWave(kit)
     AIR_WAVE_2 = kit.rgb(20, 26, 31), BLUE_RING = kit.rgb(24, 28, 31) } })
 end
 
--- Blue light gathers in the user's hands and flies off as a sphere.
+-- A blue sphere grows between the user's hands, and a push sends it off
+-- with a tail of light.
 local function auraSphere(kit)
-  local glow = kit.part("TAIL_GLOW", "TailGlowOrb")
-  local trail = kit.part("SCREECH", "ScreechRing")
+  local hold, target = { "ahead", 28, -10 }, { "target", 0, 0 }
   local burst = kit.part("HEAL_BELL", "BlendThinRingExpanding")
+  local function ball(frames, size, to, alpha, late)
+    return Flight.step("RED_BALL", 32, 32, { frames = frames, from = hold, to = to, size = size,
+      alpha = alpha, late = late, sub = 5 })
+  end
+  local function glow(frames, size, to)
+    return Flight.step("ROUND_WHITE_HALO", 64, 64, { frames = frames, from = hold, to = to, size = size,
+      alpha = { 0.8, 0.8 }, sub = 4 })
+  end
+  local tail = {}
+  for i = 1, 9 do tail[i] = ball(15, { 0.95 - i * 0.07, 0.8 - i * 0.07 }, target, { 0.8, 0.5 }, i) end
   return kit.script(dimmed(kit, {
-    kit.sound("SE_M_CHARGE", "user"), glow({ 0 }, { tag = "ROUND_SHADOW", sub = 40 }),
-    gather(kit, 20, 2), kit.sound("SE_M_CHARGE", "user"),
-    gather(kit, 12, 2), kit.wait(),
-    kit.sound("SE_M_HYPER_BEAM", "user"), piece(kit, "RED_BALL", 32, 32, nil, { 0 }), kit.delay(3),
-    trail({ 10, 0, 0, 0, 14, 0 }), kit.delay(4), trail({ 10, 0, 0, 0, 14, 0 }), kit.delay(9),
+    kit.sound("SE_M_CHARGE", "user"), glow(84, { 0.1, 0.85 }), ball(84, { 0.1, 1.1 }),
+    gather(kit, "BLUE_ORB", hold, 20, 2), kit.shake("user", 1, 6), kit.wait(),
+    kit.sound("SE_M_HYPER_BEAM", "user"), kit.lunge(4, 4),
+    glow(15, { 1, 1 }, target), ball(15, { 1.2, 1.2 }, target), tail, kit.delay(6),
     kit.sound("SE_M_SELF_DESTRUCT"), burst({ 0, 0, 1, 1 }), kit.shake("target", 5, 14),
     kit.flash(kit.rgb(8, 18, 31), { speed = 2, times = 2 })[1], kit.delay(6), burst({ 0, 0, 1, 1 }),
-  }), { behind = "target", colors = {
-    RED_BALL = kit.rgb(4, 14, 31), ROUND_SHADOW = kit.rgb(4, 14, 31),
-    PURPLE_RING = kit.rgb(8, 22, 31), THIN_RING = kit.rgb(8, 22, 31) } })
+  }), { behind = "target", colors = { RED_BALL = kit.rgb(4, 14, 31), THIN_RING = kit.rgb(8, 22, 31) } })
 end
 
--- Flames of will around the user, then a huge orange ball that bursts.
-local function focusBlast(kit)
+-- The user strains in flames of will while a huge ball grows before it...
+local function chargeUp(kit, hold)
   local flame = kit.part("ENDURE", "EndureEnergy")
-  local swell = kit.part("CHARGE", "GrowingChargeOrb")
-  local blast = kit.part("EXPLOSION", "Explosion")
-  local flames, blasts = {}, {}
-  for i = 0, 9 do
-    flames[#flames + 1] = { flame({ 0, (i * 19) % 53 - 26, (i * 11) % 29 - 6, 2 }), kit.delay(5) }
+  local flames = {}
+  for i = 0, 7 do
+    flames[i + 1] = { flame({ 0, (i * 19) % 53 - 26, (i * 11) % 29 - 6, 2 }),
+      gather(kit, "RED_ORB_2", hold, 3, 2) }
   end
+  return { kit.sound("SE_M_DRAGON_RAGE", "user"), kit.shake("user", 1, 44),
+    kit.task("BlendColorCycle", { 2, 4, 3, 0, 9, kit.rgb(31, 18, 0) }),
+    Flight.step("MOON", 64, 64, { frames = 120, from = hold, size = { 0.08, 0.8 }, sub = 5 }),
+    flames, kit.sound("SE_M_CHARGE", "user"), kit.wait() }
+end
+
+-- ...and hurls it: it falls on the target and blows up.
+local function focusBlast(kit)
+  local hold = { "ahead", 34, -8 }
+  local blast = kit.part("EXPLOSION", "Explosion")
+  local blasts = {}
   for i, at in ipairs({ { 0, 0 }, { 20, -18 }, { -20, 12 }, { -16, -20 }, { 18, 16 } }) do
     blasts[i] = { blast({ at[1], at[2], 1, 1 }, { on = "target" }), kit.sound("SE_M_SELF_DESTRUCT"), kit.delay(5) }
   end
   return kit.script(dimmed(kit, {
-    kit.sound("SE_M_DRAGON_RAGE", "user"), swell({ 0 }, { tag = "MOON" }), kit.shake("user", 1, 40), flames,
-    kit.delay(40), kit.sound("SE_M_HYPER_BEAM2", "user"), kit.wait(),
-    piece(kit, "MOON", 64, 64, nil, { 0 }), kit.lunge(4, 4), kit.delay(14),
+    chargeUp(kit, hold),
+    kit.sound("SE_M_HYPER_BEAM2", "user"), kit.lunge(5, 5),
+    Flight.step("MOON", 64, 64, { frames = 17, from = hold, to = { "target", 0, 0 }, size = { 0.8, 0.9 },
+      arc = 10, spin = 0.5, sub = 5 }), kit.delay(17),
     kit.task("ShakeBattleTerrain", { 3, 0, 14, 1 }), kit.shake("target", 6, 18), blasts,
     kit.flash(kit.rgb(31, 24, 10), { speed = 2, times = 2 })[1],
-  }), { behind = "target", colors = { MOON = kit.rgb(31, 11, 0) } })
+  }), { behind = "target", colors = { MOON = kit.rgb(31, 11, 0), RED_ORB_2 = kit.rgb(31, 18, 0) } })
 end
 
 -- The example of a move with a rule of its own: the user's two defenses
@@ -161,6 +180,10 @@ Moves.AURA_SPHERE = {
   effect = "ALWAYS_HIT",
   description = "A blast of aura power that never misses.",
   standIn = "BRICK_BREAK",
+  install = function(_, load)
+    Flight = load("newmoves.Flight")
+    Flight.install()
+  end,
   anim = auraSphere,
 }
 
