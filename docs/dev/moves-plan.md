@@ -1,0 +1,110 @@
+# adv_moves: plan, stage 2 (Fairy, move data, movesets, TMs, tutors)
+
+Stage 1 (docs/dev/split-plan.md, PRs 1-4) gave adv_moves the
+physical/special split and its mark. gpicart chose (2026-12-24) to hold the
+first release until this stage is in, so they ship together as 1.0.0.
+
+Status: proposed.
+
+## What gpicart asked for (2026-12-24)
+
+1. New learnsets: each Pokemon learns what later games give it, among the
+   354 moves Gen 3 has, at levels that fit the game's progression.
+2. Reusable TMs.
+3. A move relearner from the party menu, and tutors that teach more than once.
+4. Move numbers (power, accuracy, PP, type) as in the later games.
+5. Trainers that use the ROM's default moves learn from the new lists;
+   written sets stay with adv_challenge's difficulty, which checks them
+   against the team and the scaling.
+6. The Fairy type, first, since it changes move and species types that
+   points 1, 4 and 5 build on.
+
+New moves from Gen 4 on (Flash Cannon, Moonblast, ...) are a later stage:
+each needs an effect, an animation and a name.
+
+## What the engine gives (gen1recomp v0.4.20)
+
+- Types: the `type_chart` registry is the public path. A record with a new
+  id gets a custom index (18..255) and a name; `"A>B"` records with a
+  `multiplier` make the chart (`src/core/game3/progression.lua`
+  prepareTypes -> `Types.useOverlay`). So Fairy is index 18, not the
+  "???" slot 9, and needs no engine patch. The chart is replaced whole: the
+  mod writes every native matchup plus Fairy's.
+- Species and moves: the `pokemon` and `moves` registries take the
+  canonical record shape on api 3 (docs/mod-api-gen3-compat.md); a record
+  keyed by a native name changes that species or move (types, power,
+  accuracy, PP).
+- Learnsets, TM/HM lists, egg moves: `src/core/game3/pokemon.lua`
+  (`learnset`, `movesAtLevel`, the TM/HM check, `eggMoves`) read tables
+  loaded from the ROM; the relearner (`move_learn.lua`), level-up
+  (`battle/learn_move.lua`), breeding and the trainers' default moves all
+  ask these functions. The mod wraps them (engine_internals).
+- TMs: `src/core/game3/item_use.lua` `ItemUse.useTm` consumes a TM after
+  teaching it; one wrap keeps it.
+- Relearner: both menus have a move relearner screen
+  (`src/ui/game3/move_relearner.lua`, `src/ui/game3/rse/move_relearner.lua`)
+  run by the cart's script NPC; the party menu gets a RELEARN row through
+  `ui.party.submenu`.
+- Tutors are cart scripts with one-time flags (Emerald's move tutors, FR/LG's
+  Two Island / Cape Brink tutors): to be read per game in that PR.
+- Type icons: the summary screens draw types from an icon sheet
+  (`src/ui/game3/rse/summary_menu.lua` drawTypeIcon; FR/LG summary_chrome,
+  pokedex_chrome, tm_case). In the Emerald summary, sheet slots 18+ are
+  the contest categories (COOL...), so Fairy's icon must be the mod's own
+  drawing at the icon's place, never sheet slot 18.
+- Another mod, klx1204's types_mod_gen1recomp (not in the index), also adds
+  Fairy and reusable TMs to Gen 3. adv_moves lists it in `conflicts`.
+  Nothing of it is read or copied.
+
+## Options (MODS > Advance Moves)
+
+| Row | Values | Default |
+| --- | --- | --- |
+| SPLIT | on / off | on (stage 1) |
+| FAIRY | on / off | on |
+| MOVE DATA | MODERN / ORIGINAL | MODERN |
+| MOVESETS | ADVANCE / ORIGINAL | ADVANCE |
+| REUSABLE TMS | on / off | on |
+| RELEARN | on / off | on |
+
+Registry content (types, species, moves) is read when the game starts, so
+FAIRY and MOVE DATA take effect on the next start; the others at once.
+
+## PRs
+
+5. **Fairy type.** `type_chart`: FAIRY (index 18, special) and the Gen 6
+   chart (Fairy's matchups, and Steel no longer resisting Ghost and Dark).
+   Species that became Fairy (Clefairy and Jigglypuff lines, Togepi line,
+   Snubbull line, Mr. Mime, Marill line, Azurill, Ralts line, Mawile) and
+   moves (Charm, Sweet Kiss, Moonlight) through the registries. The
+   battle's move box shows FAIRY (text). Unit tests on the chart; driver:
+   a Fairy move vs a Dragon, Clefairy's types, the option off.
+6. **Fairy icons.** Mock first (gpicart's rule): the FAIRY type icon in
+   the Emerald and FR/LG summaries, the Pokedex and the TM case, the
+   mod's own pixels at the native icons' size.
+7. **Move data.** Power, accuracy, PP and type of the 354 moves as in the
+   latest games where they differ, only types Gen 3 has (Fairy from PR 5).
+   Effects stay the cart's. A table in the repo (number, field, old, new)
+   for review, checked by a test against the ROM's values.
+8. **Learnsets.** The latest games' level-up lists filtered to Gen 3
+   moves, levels fitted to each region's badge curve (Hoenn for R/S/E,
+   Kanto for FR/LG), highest learn level 65, then a hand pass by role (as
+   Gleaming's Crystal lists). Also TM/HM compatibility, tutor lists and egg
+   moves from the same source. Wraps of the engine functions above, and
+   exports `learnset`, `machineMoves`, `tutorMoves`, `eggMoves`,
+   `trainerMoves(foe)` for adv_challenge (order agreed with its threads:
+   adv_moves -> scaling -> written sets). Review table per species for
+   gpicart.
+9. **TMs, relearner, tutors.** Reusable TMs (the TM case shows no count),
+   RELEARN in the party menu (mock first), tutors without the one-time flag.
+10. **Release 1.0.0.** README, CHANGELOG, `tools/release.sh`, index
+    listing, drafts on gpicart's PC; drivers on all three ROMs.
+
+PRs 5 and 7 can run in parallel; 8 needs 5 and 7; 6 and 9 need only 5.
+
+## Open points for gpicart
+
+- The Gen 6 Steel change (Ghost and Dark hit Steel neutrally) comes with
+  "the Gen 6 chart"; recommended yes.
+- Emerald's tutors in FR/LG (and the other way round): recommended no
+  (places and scripts are per game); every tutor reusable instead.
