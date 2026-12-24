@@ -12,7 +12,7 @@
   "priority": 100,
   "dependencies": [],
   "optional_dependencies": [],
-  "conflicts": [],
+  "conflicts": ["types_mod_gen1recomp"],
   "permissions": ["engine_internals"],
   "description": "Changes to moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). First, the physical/special split: every move is physical or special by itself, not by its type, as in the later games. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }
