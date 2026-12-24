@@ -16,4 +16,5 @@
 - A second clerk in every town mart from three badges sells held items and the rarer Poke Balls. ITEM SHOPS option, on by default.
 - The bag's pockets have no limit of places. BAG SPACE option, UNLIMITED by default.
 - Snorlax's level-up list is cut to 20 moves, so the relearner reaches its last ones.
-- New moves from the later games, learned by level: the base, with Play Rough and Close Combat. NEW MOVES option, on by default; off, the ones Pokemon already know turn into similar Gen 3 moves, the way to remove the mod from a save.
+- 75 new moves from the later games, learned by level, each with its own effect and animation ([list](docs/new-moves.md)). NEW MOVES option, on by default; off, the ones Pokemon already know turn into similar Gen 3 moves, the way to remove the mod from a save.
+- With SPLIT on, a physical Fire move (Fire Punch, Flare Blitz) thaws a frozen target too; the game only looked at its special type.
