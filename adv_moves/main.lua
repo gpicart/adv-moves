@@ -37,7 +37,6 @@ end
 local function installFairyIcon(load)
   local Rse, Rs = require("src.ui.game3.rse.summary_menu"), require("src.ui.game3.rs.summary_menu")
   local env = {
-    Pixels = load("Pixels"),
     Patch = load("Patch"),
     graphics = function() return love and love.graphics end,
     Badges = { require("src.ui.game3.summary_chrome"), require("src.ui.game3.pokedex_chrome") },

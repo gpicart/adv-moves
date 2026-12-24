@@ -1,6 +1,7 @@
 -- The FAIRY icon (src/FairyIcon.lua): its rows, and which calls get it, on
 -- stand-in modules.  The real screens: tests/drivers/fairy_icon.lua.
 package.path = "./?.lua;" .. package.path
+local Pixels = require("adv_moves.src.Pixels")
 local FairyIcon = require("adv_moves.src.FairyIcon")
 local Patch = require("adv_moves.src.Patch")
 
@@ -26,8 +27,8 @@ end
 local function testBadges()
   local native, drawn = {}, 0
   local chrome = { drawTypeBadge = function(id) native[#native + 1] = id end }
-  FairyIcon.installBadges({ Badges = { chrome }, Patch = Patch, graphics = function() end,
-    Pixels = { draw = function() drawn = drawn + 1 end } })
+  Pixels.draw = function() drawn = drawn + 1 end
+  FairyIcon.installBadges({ Badges = { chrome }, Patch = Patch, graphics = function() end })
   chrome.drawTypeBadge(18, 0, 0)
   chrome.drawTypeBadge("FAIRY", 0, 0)
   check(drawn == 2 and #native == 0, "FAIRY by number and by name")
@@ -44,7 +45,7 @@ local function testSheets()
   local Kit = { image = function() return sheet end }
   local summary = { draw = function() got = Kit.image("rse/summary/move_types.png") end }
   FairyIcon.installSheets({ Kit = Kit, Patch = Patch, graphics = function() return G end,
-    Pixels = { draw = function() end }, Summaries = { { module = summary, contest = function() return contest end } } })
+    Summaries = { { module = summary, contest = function() return contest end } } })
   summary.draw()
   check(got == copy, "the summary draws from the copy with FAIRY")
   contest = true

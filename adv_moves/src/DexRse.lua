@@ -3,9 +3,21 @@
 -- AREA CRY SIZE in Ruby and Sapphire.  MOVES is one more, after SIZE, so
 -- the page can be seen from there (gpicart, 2026-12-24); START opens it
 -- too.  Only for owned species, as SIZE.
+local Pixels = require((...):gsub("DexRse$", "Pixels"))
+
 local DexRse = {}
 
 DexRse.EDGE = 4  -- columns of a tab's end, kept as they are
+
+-- MOVES in the shape of Ruby and Sapphire's own tab letters, which no font
+-- of the game has at this width.  (Emerald's are its normal font.)
+DexRse.LETTERS = {
+  { "#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#", "#...#", "#...#" },
+  { ".##.", "#..#", "#..#", "#..#", "#..#", "#..#", "#..#", "#..#", ".##." },
+  { "#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", ".#.#.", ".#.#.", "..#.." },
+  { "####", "#...", "#...", "#...", "###.", "#...", "#...", "#...", "####" },
+  { ".##.", "#..#", "#...", "#...", ".##.", "...#", "...#", "#..#", ".##." },
+}
 
 -- The cart's tabs are `w` px wide, one every `step` px from `x`, `tiles`
 -- wide in its tile map.  Five fit from `to` on, one every `pitch`, when
@@ -16,14 +28,13 @@ DexRse.EDGE = 4  -- columns of a tab's end, kept as they are
 DexRse.BARS = {
   emerald = { x = 12, step = 56, w = 48, tiles = 28, trim = 2, to = 6, pitch = 46,
     place = { [0] = 0, [1] = 1, [2] = 2, [3] = 4 }, moves = 3, before = 2, blank = 1,
-    text = {}, textY = 1,
     ink = {
       [false] = { fg = { 0, 0, 0, 1 }, shadow = { 8 / 255, 90 / 255, 132 / 255, 1 } },
       [true] = { fg = { 0, 0, 0, 1 }, shadow = { 49 / 255, 140 / 255, 1, 1 } },
     } },
   rs = { x = 12, step = 40, w = 32, tiles = 20, trim = 0, to = 8, pitch = 34, keep = 176,
     place = { [0] = 0, [1] = 1, [2] = 2, [3] = 3 }, moves = 4, before = 3, blank = 2,
-    text = { small = true }, textY = -3,
+    letters = DexRse.LETTERS,
     ink = {
       [false] = { fg = { 0, 0, 0, 1 }, shadow = { 58 / 255, 107 / 255, 0, 1 } },
       [true] = { fg = { 0, 0, 0, 1 }, shadow = { 123 / 255, 173 / 255, 0, 1 } },
@@ -81,6 +92,19 @@ local function copy(G, img, cut, stretch)
   G.draw(img, G.newQuad(cut[1], 0, cut[2], h, w, h), cut[3], 0, 0, stretch or 1, 1)
 end
 
+-- "MOVES" in the middle of a tab `width` wide at `x`.
+local function drawWord(env, G, bar, ink, x, width)
+  if not bar.letters then
+    local font, opts = env.font(), { colors = ink }
+    return font.draw("MOVES", x + math.floor((width - font.measure("MOVES", opts) + 1) / 2), 1, opts)
+  end
+  local w = Pixels.width(bar.letters)
+  local grid = Pixels.grid(w, #bar.letters[1] + 1)
+  Pixels.stamp(grid, bar.letters, 1, 1)
+  local function rgb(c) return { c[1] * 255, c[2] * 255, c[3] * 255 } end
+  Pixels.draw(G, Pixels.rows(grid), { w = rgb(ink.fg), s = rgb(ink.shadow) }, x + math.floor((width - w + 1) / 2), 4)
+end
+
 -- An empty tab, a tab's two ends and one plain column stretched between,
 -- with the word on it.
 local function drawMovesTab(env, G, bar, img, lit)
@@ -88,9 +112,7 @@ local function drawMovesTab(env, G, bar, img, lit)
   copy(G, img, cuts[1])
   copy(G, img, { cuts[1][1] + DexRse.EDGE, 1, cuts[2][3] }, cuts[2][2])
   copy(G, img, cuts[3])
-  local font, opts = env.font(), { colors = bar.ink[lit], small = bar.text.small }
-  local width = cuts[3][3] + cuts[3][2] - cuts[1][3]
-  font.draw("MOVES", cuts[1][3] + math.floor((width - font.measure("MOVES", opts) + 1) / 2), bar.textY, opts)
+  drawWord(env, G, bar, bar.ink[lit], cuts[1][3], cuts[3][3] + cuts[3][2] - cuts[1][3])
 end
 
 -- The five-tab bar as one image; `lit` is the place (0-4) of the tab on.
