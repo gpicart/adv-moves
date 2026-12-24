@@ -26,7 +26,7 @@ local TYPES = { "NORMAL", "FIRE", "WATER", "ELECTRIC", "GRASS", "ICE", "FIGHTING
   "PSYCHIC", "BUG", "ROCK", "GHOST", "DRAGON", "DARK", "STEEL", "FAIRY" }
 local FIELDS = { id = 1, number = 1, name = 1, type = 1, power = 1, accuracy = 1, pp = 1, category = 1, contact = 1,
   sound = 1, effect = 1, chance = 1, priority = 1, target = 1, flags = 1, description = 1, standIn = 1, anim = 1,
-  before = 1, after = 1, powerRule = 1, battlers = 1, run = 1, accuracyChecked = 1, missText = 1,
+  before = 1, after = 1, powerRule = 1, battlers = 1, status = 1, accuracyChecked = 1, missText = 1,
   install = 1 }
 local isType = {}
 for _, name in ipairs(TYPES) do isType[name] = true end
@@ -49,7 +49,7 @@ local function checkRecord(id, rec)
   want(rec.target == nil or NewMoves.TARGET[rec.target], "target")
   want(type(rec.standIn) == "string" and not Ids.NUMBER[rec.standIn], "stand-in is a Gen 3 move")
   want(type(rec.anim) == "string" or type(rec.anim) == "function", "animation")
-  want(not rec.run or rec.power == 0, "`run` is for status moves")
+  want(not rec.status or rec.power == 0, "`status` is for status moves")
   for game, box in pairs(NewMoves.LINES) do
     local lines = NewMoves.wrapText(rec.description or "", box.width)
     want(#lines >= 1 and #lines <= box.lines, ("description: %d lines in %s"):format(#lines, game))
@@ -66,6 +66,28 @@ check(NewMoves.flagsOf({ power = 40, contact = true }) == 1 + 2 + 16 + 32, "a pl
 check(NewMoves.flagsOf({ power = 40, effect = "BURN_HIT" }) == 2 + 16, "no King's Rock with an effect")
 check(NewMoves.flagsOf({ power = 0, target = "user" }) == 8, "a move on the user")
 check(NewMoves.flagsOf({ power = 40, flags = { protect = false } }) == 16 + 32, "a flag taken out")
+
+-- A status move's rule: its animation first and only once.
+local function runStatus(status)
+  local log = {}
+  local M = setmetatable({ move = { numId = 1 }, adapter = { sayFail = function() log[#log + 1] = "fail" end } },
+    { __index = { attackAnimation = function() log[#log + 1] = "anim" end } })
+  local engine = { runPrimary = function(m, record)
+    if not record.run().failed then m:attackAnimation() end
+    return true
+  end }
+  local env = { Hit = {}, Damage = {}, ModBattle = engine, Fx = { stage = function() log[#log + 1] = "stage" end },
+    Patch = { wrap = function(owner, name, _, fn)
+      local original = owner[name]
+      owner[name] = function(...) return fn(original, ...) end
+    end } }
+  load("newmoves.Rules").install(env, { byNumber = { { status = status } } })
+  check(engine.runPrimary(M, {}) and rawget(M, "attackAnimation") == nil, "the engine's move is left as it was")
+  return table.concat(log, " ")
+end
+check(runStatus(function(M, fx) M:attackAnimation(); fx.stage() end) == "anim stage", "animation, then the stages")
+check(runStatus(function(_, fx) fx.stage() end) == "stage anim", "the engine plays an animation the rule left out")
+check(runStatus(function() return "fail" end) == "fail", "a status move that fails")
 
 -- The animation kit, on a small pack.
 local pack = {
