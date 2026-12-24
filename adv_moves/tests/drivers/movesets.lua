@@ -54,8 +54,17 @@ return function(game)
     local function num(name) return Moves.numForName(name) end
 
     local species, tms, eggs, tutors = 0, 0, 0, 0
-    for name, list in pairs(data.levels) do
-      local sp = index[name]
+    -- A new move not made yet, or NEW MOVES off, is left out of the lists.
+    local newMoves = exports.NewMoves
+    local function made(list)
+      local out = {}
+      for _, row in ipairs(list) do
+        if not newMoves.numbers[row[2]] or (newMoves.on and newMoves.records[row[2]]) then out[#out + 1] = row end
+      end
+      return out
+    end
+    for name, all in pairs(data.levels) do
+      local sp, list = index[name], made(all)
       if check(sp ~= nil, name .. ": species in this game") then
         species = species + 1
         -- The level-up list, in order.

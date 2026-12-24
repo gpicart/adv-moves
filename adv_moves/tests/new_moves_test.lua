@@ -1,0 +1,129 @@
+-- NEW MOVES' records (src/newmoves/<Type>.lua) against the format of
+-- docs/dev/new-moves.md, and the pure parts: numbers, flags, text, the
+-- animation kit and the way back to Gen 3 moves.  The battle itself is the
+-- driver's job (tests/drivers/new_moves.lua).
+local ENGINE = os.getenv("ENGINE") or ".upstream"
+package.path = "./?.lua;" .. ENGINE .. "/?.lua;" .. package.path
+local function load(name) return require("adv_moves.src." .. name) end
+local NewMoves, Ids = load("NewMoves"), load("newmoves.Ids")
+local AnimKit, StandIn = load("newmoves.AnimKit"), load("newmoves.StandIn")
+local EffectIds = require("src.core.game3.battle.effect_ids")
+local set = NewMoves.collect(load)
+
+local failures, checks = 0, 0
+local function check(ok, msg)
+  checks = checks + 1
+  if not ok then failures = failures + 1; print("FAIL " .. msg) end
+end
+
+-- The numbers, which saves keep: the ends and one in the middle pinned.
+check(#Ids.LIST == 75, "75 moves: " .. #Ids.LIST)
+check(Ids.NUMBER.PIXIE_SLAP == 355 and Ids.NUMBER.DRACO_METEOR == 397 and Ids.NUMBER.TRICK_ROOM == 429,
+  "fixed numbers: " .. tostring(Ids.NUMBER.DRACO_METEOR))
+
+-- Every record.
+local TYPES = { "NORMAL", "FIRE", "WATER", "ELECTRIC", "GRASS", "ICE", "FIGHTING", "POISON", "GROUND", "FLYING",
+  "PSYCHIC", "BUG", "ROCK", "GHOST", "DRAGON", "DARK", "STEEL", "FAIRY" }
+local FIELDS = { id = 1, number = 1, name = 1, type = 1, power = 1, accuracy = 1, pp = 1, category = 1, contact = 1,
+  sound = 1, effect = 1, chance = 1, priority = 1, target = 1, flags = 1, description = 1, standIn = 1, anim = 1,
+  before = 1, after = 1, powerRule = 1, battlers = 1, run = 1, accuracyChecked = 1, missText = 1,
+  install = 1 }
+local isType = {}
+for _, name in ipairs(TYPES) do isType[name] = true end
+local function integer(v, low, high) return type(v) == "number" and v % 1 == 0 and v >= low and v <= high end
+local function checkRecord(id, rec)
+  local function want(ok, what) check(ok, id .. ": " .. what) end
+  for field in pairs(rec) do want(FIELDS[field], "unknown field " .. field) end
+  want(type(rec.name) == "string" and #rec.name <= 12 and rec.name == rec.name:upper(),
+    "name in capitals, 12 letters at most")
+  want(isType[rec.type], "type")
+  want(integer(rec.power, 0, 250), "power")
+  want(integer(rec.accuracy, 0, 100), "accuracy")
+  want(rec.accuracy > 0 or rec.effect == "ALWAYS_HIT" or rec.power == 0, "accuracy 0 needs ALWAYS_HIT")
+  want(integer(rec.pp, 1, 40) and rec.pp % 5 == 0, "PP")
+  want(integer(rec.priority or 0, -7, 5), "priority")
+  want(rec.category == (rec.power == 0 and "status" or rec.category)
+    and (rec.category == "physical" or rec.category == "special" or rec.category == "status"), "category")
+  want(rec.power > 0 or not rec.contact, "a status move makes no contact")
+  want(rec.effect == nil or type(EffectIds[rec.effect]) == "number", "native effect " .. tostring(rec.effect))
+  want(rec.target == nil or NewMoves.TARGET[rec.target], "target")
+  want(type(rec.standIn) == "string" and not Ids.NUMBER[rec.standIn], "stand-in is a Gen 3 move")
+  want(type(rec.anim) == "string" or type(rec.anim) == "function", "animation")
+  want(not rec.run or rec.power == 0, "`run` is for status moves")
+  for game, box in pairs(NewMoves.LINES) do
+    local lines = NewMoves.wrapText(rec.description or "", box.width)
+    want(#lines >= 1 and #lines <= box.lines, ("description: %d lines in %s"):format(#lines, game))
+    for _, line in ipairs(lines) do want(#line <= box.width, "description: " .. line) end
+  end
+end
+local count = 0
+for id, rec in pairs(set.records) do count = count + 1; checkRecord(id, rec) end
+check(count >= 2, "records found: " .. count)
+
+-- Flags: the native ones of a contact attack (Tackle's 51 with King's
+-- Rock) and of a move on the user.
+check(NewMoves.flagsOf({ power = 40, contact = true }) == 1 + 2 + 16 + 32, "a plain contact attack")
+check(NewMoves.flagsOf({ power = 40, effect = "BURN_HIT" }) == 2 + 16, "no King's Rock with an effect")
+check(NewMoves.flagsOf({ power = 0, target = "user" }) == 8, "a move on the user")
+check(NewMoves.flagsOf({ power = 40, flags = { protect = false } }) == 16 + 32, "a flag taken out")
+
+-- The animation kit, on a small pack.
+local pack = {
+  A = { { op = "loadspritegfx", tag = "X" }, { op = "choosetwoturnanim", label1 = 1, label2 = 2 }, { op = "end" } },
+  B = { { op = "delay", frames = 3 }, { op = "end" } },
+  J = { { op = "jumpifmoveturn", turn = 1, label = 1 }, { op = "end" } },
+}
+local labels = {
+  [1] = { { op = "playsewithpan", se = 1 }, { op = "goto", label = 3 } },
+  [2] = { { op = "playsewithpan", se = 2 }, { op = "goto", label = 3 } },
+  [3] = { { op = "clearmonbg" }, { op = "end" } },
+}
+local function native(name) return pack[name] end
+local function ops(script)
+  local out = {}
+  for _, op in ipairs(script) do out[#out + 1] = op.op .. (op.se or "") end
+  return table.concat(out, " ")
+end
+check(AnimKit.build("A", native, labels) == pack.A, "a name plays the native script")
+local joined = AnimKit.build(function(kit)
+  return kit.join(kit.paint(kit.of("A"), { X = kit.rgb(31, 0, 0) }), kit.of("B"))
+end, native, labels)
+check(ops(joined) == "loadspritegfx createvisualtask playsewithpan1 clearmonbg waitforvisualfinish delay "
+  .. "waitforvisualfinish end", "joined and painted: " .. ops(joined))
+local second = AnimKit.build(function(kit) return kit.of("A", 1) end, native, labels)
+check(ops(second):find("playsewithpan2", 1, true), "the second version of a two-turn animation")
+check(not pcall(AnimKit.build, function(kit) return kit.join(kit.of("J")) end, native, labels),
+  "a script with a jump that depends on the battle is not joined")
+local swapped = AnimKit.build(function(kit) return kit.swap(kit.of("A"), "X", "Y") end, native, labels)
+check(swapped[1].tag == "Y" and pack.A[1].tag == "X", "a sheet swapped, on a copy")
+
+local PINK = 31 + 16 * 32 + 24 * 1024
+local flurry = AnimKit.build(function(kit)
+  return kit.flurry({ { x = 1, y = 2, part = "fist" }, { x = 0, y = 0, part = "kick" } }, { flash = PINK })
+end, native, labels)
+local fists = 0
+for _, op in ipairs(flurry) do if op.tag == "HANDS_AND_FEET" and op.op == "createsprite" then fists = fists + 1 end end
+check(fists == 2 and flurry[#flurry].op == "end", "a flurry lands every blow and ends")
+
+check(AnimKit.shade(0, PINK) == 0 and AnimKit.shade(32767, PINK) == 32767, "black and white stay")
+check(AnimKit.shade(31, PINK) == PINK, "a pure red turns into the colour")
+
+-- Back to Gen 3 moves.
+local standIn = { [357] = 36, [368] = 276 }
+local function standInOf(n) return standIn[n or -1] end
+local function ppOf() return 5 end
+local mon = { moves = { 357, 33, 368 }, pp = { 9, 30, 2 }, maxPp = { 10, 35, 5 } }
+check(StandIn.convert(mon, standInOf, ppOf) == 2, "two moves turned back")
+check(mon.moves[1] == 36 and mon.moves[2] == 33 and mon.moves[3] == 276, "each to its stand-in")
+check(mon.pp[1] == 5 and mon.maxPp[1] == 5 and mon.pp[3] == 2, "PP within the stand-in's")
+local twice = { moves = { 357, 36, 33 }, pp = { 9, 20, 30 }, maxPp = { 10, 20, 35 } }
+StandIn.convert(twice, standInOf, ppOf)
+check(twice.moves[1] == 36 and twice.moves[2] == 33 and twice.moves[3] == nil and twice.pp[1] == 20,
+  "a stand-in it already knows: the slot goes")
+local seen = 0
+StandIn.eachMon({ party = { { moves = {} } }, storage = { boxes = { { mons = { [4] = { moves = {} } } } } } },
+  { a = { moves = {} } }, function() seen = seen + 1 end)
+check(seen == 3, "party, boxes and Day-Care: " .. seen)
+
+print(("%d/%d checks passed"):format(checks - failures, checks))
+os.exit(failures == 0 and 0 or 1)

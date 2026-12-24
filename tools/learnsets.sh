@@ -15,7 +15,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 mkdir -p "$POKEAPI_DIR"
-for f in pokemon_moves; do
+for f in pokemon_moves moves; do
   if [ ! -s "$POKEAPI_DIR/$f.csv" ]; then
     curl -fsSL -o "$POKEAPI_DIR/$f.csv" \
       "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/$f.csv"
@@ -35,5 +35,6 @@ done
 
 python3 -I tools/learnsets.py --pokeapi "$POKEAPI_DIR" \
   --dump "$WORK/emerald.tsv" "$WORK/firered.tsv" \
+  --new-ids adv_moves/src/newmoves/Ids.lua --new-rows tools/learnsets/newmoves.tsv \
   --out adv_moves/src/MovesetData.lua --report docs/dev/learnsets.md "$@"
 echo "learnsets.sh: wrote adv_moves/src/MovesetData.lua and docs/dev/learnsets.md"

@@ -1,5 +1,6 @@
 -- MOVESETS ADVANCE (plan stage 2, PR 8): what each species learns, from
--- the latest games, among the moves the Gen 3 games have.
+-- the latest games, among the moves the Gen 3 games have and the new ones
+-- of NEW MOVES.
 --
 -- The data is generated (src/MovesetData.lua, by tools/learnsets.py):
 --   levels: the whole level-up list of a species, {{level, MOVE}, ...},
@@ -39,14 +40,18 @@ function Movesets.union(base, adds)
 end
 
 -- filter(list, key): the rows of `list` whose move (row[key], or the row
--- itself without a key) the game has; the others go to `missing`.
-local function newFilter(content, missing)
+-- itself without a key) the game has; the others go to `missing`.  A move
+-- hidden(move) says true for is left out without a word: a new move not
+-- made yet, or all of them with NEW MOVES off.
+local function newFilter(content, missing, hidden)
   return function(list, key)
     local out = {}
     for _, row in ipairs(list or {}) do
       local move = key and row[key] or row
+      if hidden(move) then goto continue end
       if content.moves:get(move) ~= nil then out[#out + 1] = row
       else missing[#missing + 1] = move end
+      ::continue::
     end
     return out
   end
@@ -74,9 +79,10 @@ end
 -- Writes the data into `content` (mod.content).  Returns the species and
 -- moves this game lacks (another mod or a hack), which are left alone, and
 -- the tutor moves each species gains, by the species' engine number.
-function Movesets.apply(content, data)
+-- hidden(move): the new moves to leave out (none without it).
+function Movesets.apply(content, data, hidden)
   local missing, tutors, names = {}, {}, {}
-  local filter = newFilter(content, missing)
+  local filter = newFilter(content, missing, hidden or function() return false end)
   for name in pairs(data.levels) do names[#names + 1] = name end
   table.sort(names)
   for _, name in ipairs(names) do

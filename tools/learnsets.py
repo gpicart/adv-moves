@@ -2,9 +2,10 @@
 """Build adv_moves' level-up lists from the later games (MOVESETS ADVANCE).
 
 Inputs:
-  --pokeapi DIR   PokeAPI CSVs (pokemon_moves.csv, moves.csv,
-                  pokemon_stats.csv, pokemon_types.csv), from
+  --pokeapi DIR   PokeAPI CSVs (pokemon_moves.csv, moves.csv), from
                   https://github.com/PokeAPI/pokeapi data/v2/csv
+  --new-ids FILE  adv_moves/src/newmoves/Ids.lua, the new moves
+  --new-rows FILE tools/learnsets/newmoves.tsv, who else learns them
   --dump FILE...  what tools/learnsets/adv_dump prints on each ROM, Emerald
                   first, then FireRed (tools/learnsets.sh runs it)
 Outputs:
@@ -14,24 +15,27 @@ Outputs:
 Rules (docs/dev/moves-plan.md, PR 8):
   1. The list is the newest game that has the species: Scarlet/Violet, else
      Sword/Shield, else Brilliant Diamond/Shining Pearl. Only moves 1-354
-     (the moves the Gen 3 games have) are kept.
+     (the moves the Gen 3 games have) and adv_moves' new moves are kept.
   2. Levels follow the Gen 3 pace of the species: the new level times the
      median of ROM level / new level over the moves both lists teach
      (between 0.8 and 2). A species with no shared move takes the median
      pace of all. A move learned "on evolution" (level 0) is learned at
      the evolution level.
   3. Nothing is learned after level 65.
-  4. At most 20 moves, what the engine's move relearner reads: the first
-     level 1 moves give way.
+  4. At most 20 moves, what the engine's move relearner reads: the weakest
+     old moves of the lowest levels give way.
   5. --keep: what happens to a move the ROM's list has and the new one
      dropped (often for a Gen 4+ move Gen 3 lacks). "stab" (default) keeps
      the damaging moves of the species' own type, at the ROM's level;
      "none" keeps nothing; "all" keeps every one.
+  6. A strong new move is not learned early: NEW_FLOOR gives the lowest
+     level by power (a move learned on evolving keeps its level).
 """
 import argparse
 import csv
 import collections
 import os
+import re
 
 NEWEST = [27, 26, 25, 22, 21, 20, 23]  # SV (+DLC), SwSh (+DLC), BDSP
 MAX_LEVEL = 65
@@ -39,6 +43,7 @@ MAX_ROWS = 20  # MAX_LEVEL_UP_MOVES in the engine's move_learn.lua
 PACE_MIN = 0.8
 PACE_MAX = 2.0
 LAST_MOVE = 354
+NEW_FLOOR = [(120, 45), (100, 38), (90, 32), (80, 28)]  # power, level
 
 
 def read_csv(path):
@@ -78,6 +83,31 @@ def read_dump(path):
                     "eggs": eggs.split(), "tutors": tutors.split(),
                 }
     return rom, names, info
+
+
+def read_new_moves(ids_path, moves_csv):
+    """name -> {"id": PokeAPI id or None, "power"} of the new moves."""
+    with open(ids_path) as f:
+        body = f.read().split("Ids.LIST = {")[1].split("\n}")[0]
+    known = {r["identifier"].upper().replace("-", "_"): r for r in moves_csv}
+    out = {}
+    for name in re.findall(r'"(\w+)"', body):
+        row = known.get(name, {})
+        out[name] = {"id": int(row["id"]) if row else None,
+                     "power": int(row.get("power") or 0)}
+    return out
+
+
+def read_new_rows(path):
+    """species name -> {move: level}."""
+    out = collections.defaultdict(dict)
+    with open(path) as f:
+        for line in f:
+            if line.strip() and not line.startswith("#"):
+                name, level, move, _ = line.rstrip("\n").split("\t")
+                level = min(int(level), out[name].get(move, MAX_LEVEL))
+                out[name][move] = level
+    return out
 
 
 LEVEL_UP, EGG, TUTOR, MACHINE = 1, 2, 3, 4
@@ -154,46 +184,76 @@ def kept(row, best, info, mode):
     return out
 
 
-def build(rom, names, info, newest, evo_level, mode):
-    out, paces = {}, {}
+def newest_moves(rows, names, new_by_id, evo):
+    """{move: level in the newest game} of the moves this mod's games have."""
+    best = {}
+    for level, move in rows:
+        name = new_by_id.get(move) if move > LAST_MOVE else names.get(move)
+        if not name:
+            continue
+        level = level or evo or 1
+        if name not in best or level < best[name]:
+            best[name] = level
+    return best
+
+
+def floor_of(power):
+    return next((lv for least, lv in NEW_FLOOR if power >= least), 1)
+
+
+def fitted(best, k, evo, new):
+    """[(level, level in the newest game, move)] at the species' pace."""
+    moves = []
+    for move, level in best.items():
+        fit = level if level <= 1 or level == evo else round(level * k)
+        if move in new and level != evo:
+            fit = max(fit, floor_of(new[move]["power"]))
+        moves.append((min(max(fit, 1), MAX_LEVEL), level, move))
+    return moves
+
+
+def trimmed(moves, info):
+    """At most MAX_ROWS rows, in level order.  Among the old moves of the
+    lowest half, the weakest go first, then the earliest."""
+    moves = sorted(moves, key=lambda m: (m[0], m[1]))
+    while len(moves) > MAX_ROWS:
+        half = [m for m in moves[:len(moves) // 2] if m[2] in info]
+        moves.remove(min(half, key=lambda m: (info[m[2]]["power"] >= 60, m[0],
+                                              moves.index(m))))
+    return moves
+
+
+def rom_levels(row):
+    levels = {}
+    for level, move in row["learnset"]:
+        levels.setdefault(move, level)
+    for move in row["first"]:
+        levels.setdefault(move, 1)
+    return levels
+
+
+def build(rom, names, info, newest, evo_level, mode, new, new_rows):
+    new_by_id = {data["id"]: name for name, data in new.items()}
+    lists, paces = {}, {}
     for dex in sorted(rom):
-        row = rom[dex]
         group, methods = newest[dex]
-        best = {}
-        for level, move in methods[LEVEL_UP]:
-            if move > LAST_MOVE or move not in names:
-                continue
-            if level == 0:
-                level = evo_level.get(dex, 1)
-            name = names[move]
-            if name not in best or level < best[name]:
-                best[name] = level
-        rom_level = {}
-        for level, move in row["learnset"]:
-            rom_level.setdefault(move, level)
-        for move in row["first"]:
-            rom_level.setdefault(move, 1)
-        paces[dex] = pace(best, rom_level)
-        out[dex] = {"name": row["name"], "group": group, "best": best,
-                    "kept": kept(row, best, info, mode)}
-    known = [k for k in paces.values() if k]
-    default = median(known)
-    for dex, row in out.items():
+        lists[dex] = newest_moves(methods[LEVEL_UP], names, new_by_id,
+                                  evo_level.get(dex))
+        paces[dex] = pace(lists[dex], rom_levels(rom[dex]))
+    default = median([k for k in paces.values() if k])
+    out = {}
+    for dex, best in lists.items():
+        row, evo = rom[dex], evo_level.get(dex)
         k = paces[dex] or default
-        evo = evo_level.get(dex)
-        moves = []
-        for move, level in row.pop("best").items():
-            if level <= 1 or level == evo:
-                new = level
-            else:
-                new = round(level * k)
-            moves.append((min(max(new, 1), MAX_LEVEL), level, move))
-        for move, level in row.pop("kept").items():
+        moves = fitted(best, k, evo, new)
+        for move, level in kept(row, best, info, mode).items():
             moves.append((min(level, MAX_LEVEL), level, move))
-        moves.sort(key=lambda m: (m[0], m[1]))
-        row["pace"] = k
-        # The relearner reads 20 rows: the oldest level 1 moves give way.
-        row["moves"] = [(lv, m) for lv, _, m in moves][-MAX_ROWS:]
+        extra = {m: lv for m, lv in new_rows.get(row["name"], {}).items()
+                 if m not in best}
+        moves += fitted(extra, 1, evo, new)
+        moves = trimmed(moves, info)
+        out[dex] = {"name": row["name"], "group": newest[dex][0], "pace": k,
+                    "moves": [(lv, m) for lv, _, m in moves]}
     return out
 
 
@@ -281,7 +341,7 @@ def pretty(move):
     return move.replace("_", " ").title()
 
 
-def write_report(path, rom, data, teach):
+def write_report(path, rom, data, teach, new_ids):
     lines = [
         "# MOVESETS ADVANCE: what each species learns",
         "",
@@ -289,7 +349,8 @@ def write_report(path, rom, data, teach):
         "docs/dev/moves-plan.md, PR 8). Per species: the game the level-up",
         "list comes from, the level-up moves it gains and loses against the",
         "ROM, the new list, and the moves it gains by TM/HM, tutor and egg",
-        "(it never loses any of those).",
+        "(it never loses any of those). Moves of the later games (NEW MOVES)",
+        "are in bold.",
         "",
     ]
     totals = collections.Counter()
@@ -303,9 +364,12 @@ def write_report(path, rom, data, teach):
         for key in ("tm", "tutor", "egg"):
             totals[key] += len(teach[dex][key])
 
+        def show(move):
+            return "**%s**" % pretty(move) if move in new_ids else pretty(move)
+
         def names(moves):
-            return ", ".join(pretty(m) for m in sorted(moves)) or "-"
-        full = ", ".join("%d %s" % (lv, pretty(m)) for lv, m in row["moves"])
+            return ", ".join(show(m) for m in sorted(moves)) or "-"
+        full = ", ".join("%d %s" % (lv, show(m)) for lv, m in row["moves"])
         rows.append("| %d | %s | %s | %s | %s | %s | %s | %s | %s |" % (
             dex, row["name"].title(), GROUP_NAME[row["group"]],
             names(new - old), names(old - new), full,
@@ -329,6 +393,8 @@ def main():
     ap.add_argument("--pokeapi", required=True)
     ap.add_argument("--dump", required=True, nargs="+",
                     help="adv_dump output, Emerald first, then FR/LG")
+    ap.add_argument("--new-ids", required=True)
+    ap.add_argument("--new-rows", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--report")
     ap.add_argument("--keep", choices=["stab", "none", "all"], default="stab")
@@ -337,11 +403,14 @@ def main():
     rom, names, info = dumps[0]
     newest = newest_lists(read_csv(os.path.join(args.pokeapi,
                                                 "pokemon_moves.csv")))
-    data = build(rom, names, info, newest, evolution_levels(rom), args.keep)
+    new = read_new_moves(args.new_ids, read_csv(
+        os.path.join(args.pokeapi, "moves.csv")))
+    data = build(rom, names, info, newest, evolution_levels(rom), args.keep,
+                 new, read_new_rows(args.new_rows))
     teach = teachables([d[0] for d in dumps], names, newest)
     write_lua(args.out, data, teach)
     if args.report:
-        write_report(args.report, rom, data, teach)
+        write_report(args.report, rom, data, teach, set(new))
 
 
 if __name__ == "__main__":
