@@ -1,6 +1,6 @@
 -- New Dark moves (record format: docs/dev/new-moves.md).
 local Moves = {}
-local Flight, Orbs  -- of this folder; DARK_PULSE's `install` loads them
+local Flight, DarkBeam  -- of this folder; DARK_PULSE's `install` loads them
 
 -- A step's sprite, moved the way of another one: the engine draws a
 -- template's own sheet, so to change the picture the movement is changed.
@@ -49,34 +49,24 @@ local function snarl(kit)
   }, { colors = { NOISE_LINE = dark, METAL_SOUND_WAVES = dark } })
 end
 
--- Dark flames gather on the user, then burst out of it every way,
--- wave after wave.
+-- The dark closes in, a violet spark swells before the user's mouth, and
+-- a ray wound in dark loops shoots out of it.
 local function darkPulse(kit)
-  local dusk = Orbs.draw("flame")
-  local function flame(x, y, frames, size, late, inwards)
-    local out, here = { "user", x, y }, { "user", 0, 0 }
-    return Flight.step("ORBS", Orbs.SIZE, Orbs.SIZE, { frames = frames, late = late, size = size, sub = 40, draw = dusk,
-      from = inwards and out or here, to = inwards and here or out })
+  local mouth, dusk = { "ahead", 20, 4 }, kit.rgb(3, 1, 9)
+  local function sky(from, to) return kit.task("BlendBattleAnimPal", { 1, 1, from, to, dusk }, 10) end
+  local function shot(tag, size, path)
+    path.from, path.sub = mouth, 40
+    return Flight.step(tag, size, size, path)
   end
-  local gather, waves = {}, {}
-  for i = 1, 8 do
-    local angle = i * 2.4
-    gather[i] = flame(44 * math.cos(angle), 36 * math.sin(angle), 14, { 0.5, 0.15 }, i * 2, true)
-  end
-  for wave = 1, 5 do
-    local flames = {}
-    for i = 1, 9 do
-      local angle = (i + wave * 0.5) / 9 * 2 * math.pi
-      flames[i] = flame(160 * math.cos(angle), 130 * math.sin(angle), 28, { 0.3, 1 })
-    end
-    waves[wave] = { flames, kit.sound("SE_M_HYPER_BEAM", "user"), kit.delay(6),
-      wave == 3 and kit.shake("target", 4, 24) or {} }
-  end
-  local dark = kit.rgb(6, 1, 10)
-  return kit.script(kit.background(1, {
-    kit.sound("SE_M_PSYBEAM", "user"), gather, kit.flash(dark, { on = "user", speed = 5, strength = 12 })[1],
-    kit.delay(28), waves, kit.flash(dark, { speed = 3, times = 2, strength = 13 })[1],
-  }))
+  local violet = kit.rgb(26, 8, 31)
+  return kit.script({
+    sky(0, 11), kit.sound("SE_M_PSYBEAM", "user"), kit.wait(),
+    shot("RED_BALL", 32, { frames = 24, size = { 0.1, 0.6 } }), kit.shake("user", 1, 10), kit.wait(),
+    kit.sound("SE_M_HYPER_BEAM", "user"), kit.lunge(3, 3),
+    shot("ORBS", 8, { frames = 70, to = { "target", 0, 0 }, draw = DarkBeam.draw }), kit.delay(8),
+    kit.shake("target", 4, 26), kit.flash(violet, { speed = 4, times = 3, strength = 11 })[1],
+    kit.delay(20), kit.sound("SE_M_HYPER_BEAM", "user"), kit.wait(), sky(11, 0),
+  }, { colors = { RED_BALL = violet } })
 end
 
 -- The user sways from side to side, and a little devil comes out of it.
@@ -194,7 +184,7 @@ Moves.DARK_PULSE = {
   standIn = "CRUNCH",
   anim = darkPulse,
   install = function(_, load)
-    Flight, Orbs = load("newmoves.Flight"), load("newmoves.Orbs")
+    Flight, DarkBeam = load("newmoves.Flight"), load("newmoves.DarkBeam")
     Flight.install()
   end,
 }
