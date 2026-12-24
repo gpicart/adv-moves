@@ -5,6 +5,7 @@
 - The physical/special split in battle for Emerald, Ruby, Sapphire, FireRed and LeafGreen: the damage formula, Reflect and Light Screen, burn, stat stages, the stat items, the type-boosting items, Counter, Mirror Coat and Hustle follow each move's own category. 54 moves change. SPLIT option, on by default.
 - The battle's move box marks each move physical, special or status, in place of "TYPE/".
 - The Fairy type with the Gen 6 chart; 18 species and 3 moves become Fairy. FAIRY option, on by default.
+- A FAIRY icon in the summary, the Pokedex, the TM case and the move relearner; FireRed and LeafGreen's Pokedex no longer stops on a Fairy species.
 - Modern power, accuracy, PP and type for 84 moves. MOVE DATA option, MODERN by default.
 - Movesets from the latest games: level-up lists at each species' Gen 3 pace (highest level 65), plus the TM/HM, tutor and egg moves the newer games add. MOVESETS option, ADVANCE by default.
 - TMs are not used up and one-time tutors teach again. REUSABLE TMS and REUSABLE TUTORS options, on by default.

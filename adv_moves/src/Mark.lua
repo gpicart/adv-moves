@@ -12,6 +12,8 @@
 -- width, so the type's name stays where the game puts it, and the mark is
 -- drawn in that blank.  Ruby and Sapphire print no label: there the name
 -- moves right by a mark's width and the mark goes before it.
+local Pixels = require((...):gsub("Mark$", "Pixels"))
+
 local Mark = {}
 
 Mark.W, Mark.H = 16, 8
@@ -74,21 +76,11 @@ function Mark.blank(px)
 end
 
 -- Draws `category`'s mark with its top-left at (x, y), through `G`
--- (love.graphics): one 1x1 rectangle per pixel.  false for no category.
+-- (love.graphics).  false for no category.
 function Mark.draw(G, category, x, y)
   local rows = Mark.MARKS[category]
   if not rows then return false end
-  local r0, g0, b0, a0 = G.getColor()
-  for row, line in ipairs(rows) do
-    for col = 1, #line do
-      local c = Mark.COLORS[line:sub(col, col)]
-      if c then
-        G.setColor(c[1] / 255, c[2] / 255, c[3] / 255, 1)
-        G.rectangle("fill", x + col - 1, y + row - 1, 1, 1)
-      end
-    end
-  end
-  G.setColor(r0, g0, b0, a0)
+  Pixels.draw(G, rows, Mark.COLORS, x, y)
   return true
 end
 

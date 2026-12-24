@@ -32,6 +32,25 @@ local function applyFairy(mod, load)
   return true
 end
 
+-- FAIRY's icon, wherever a screen shows a type as a picture.
+local function installFairyIcon(load)
+  local Rse, Rs = require("src.ui.game3.rse.summary_menu"), require("src.ui.game3.rs.summary_menu")
+  local env = {
+    Pixels = load("Pixels"),
+    Patch = load("Patch"),
+    graphics = function() return love and love.graphics end,
+    Badges = { require("src.ui.game3.summary_chrome"), require("src.ui.game3.pokedex_chrome") },
+    Kit = require("src.ui.game3.rse.scene_kit"),
+    Summaries = {
+      { module = Rse, contest = function() return Rse.page() == Rse.PAGE.CONTEST_MOVES end },
+      { module = Rs, contest = function() return Rs._page == 3 end },
+    },
+  }
+  local FairyIcon = load("FairyIcon")
+  FairyIcon.installBadges(env)
+  FairyIcon.installSheets(env)
+end
+
 -- MOVE DATA: modern power, accuracy, PP and type; read when the game
 -- starts.  Returns whether it is on.
 local function applyMoveData(mod, load)
@@ -239,6 +258,7 @@ return function(mod)
   state.fairy = applyFairy(mod, load)
   state.moveData = applyMoveData(mod, load)
   state.movesets = applyMovesets(mod, load)
+  if state.fairy then installFairyIcon(load) end
   installSplit(load, enabled)
   installMark(load, state.category)
   installTms(mod, load)
