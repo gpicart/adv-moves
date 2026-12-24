@@ -23,6 +23,9 @@ local OPTIONS = {
   { key = "dexmoves", type = "toggle", label = "DEX MOVES", default = true },
   { key = "itemdata", type = "choice", label = "ITEM DATA", default = "modern",
     choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
+  { key = "itemshops", type = "toggle", label = "ITEM SHOPS", default = true },
+  { key = "bagspace", type = "choice", label = "BAG SPACE", default = "unlimited",
+    choices = { { "UNLIMITED", "unlimited" }, { "ORIGINAL", "original" } } },
 }
 
 local function report(what, list)
@@ -310,6 +313,45 @@ local function installItemData(mod, load)
   load("ItemData").install(mod.hooks, function() return mod.options:get("itemdata") ~= "original" end)
 end
 
+-- How many of the game's eight badges the player has.
+local function badgeCount()
+  local store = require("src.core.game3.scripting.space").getStore()
+  if not store then return 0 end
+  local Flags, count = require("src.core.game3.scripting.flags"), 0
+  for id = 0x820, 0x827 do
+    if Flags.getFlag(store, nil, id) then count = count + 1 end
+  end
+  return count
+end
+
+-- ITEM SHOPS: the second clerk and the old items' prices; read when the
+-- game starts.
+local function installShops(mod, load, fairy)
+  if mod.options:get("itemshops") == false then return end
+  local Shops, ours = load("Shops"), {}
+  for _, row in ipairs(load("Items").ROWS) do ours[#ours + 1] = row[2] end
+  report("item shops: not in this game's data", Shops.setPrices(mod.content))
+  Shops.install({
+    Marts = require("src.core.game3.marts"),
+    Objects = require("src.core.game3.objects"),
+    Patch = load("Patch"),
+    CELL = 16,
+    bundle = function() return require("src.core.game3.scripting.space").bundle end,
+    badges = badgeCount,
+    playerAt = function(x, y)
+      local Player = require("src.core.game3.player")
+      return Player.cellX == x and Player.cellY == y
+    end,
+    stock = Shops.stock(ours, fairy),
+  }, mod.events)
+end
+
+-- BAG SPACE: pockets without a limit; read when the game starts.
+local function installBagSpace(mod, load)
+  if mod.options:get("bagspace") == "original" then return end
+  load("BagSpace").install(require("src.core.game3.items_data"), load("Patch"))
+end
+
 -- What both Pokedexes need for the moves page.
 local function movesPageEnv(mod, load, category)
   local Pokemon = require("src.core.game3.pokemon")
@@ -371,6 +413,7 @@ local function publish(mod, load, state)
   exports.modernMoves = function() return state.moveData end
   exports.Movesets = load("Movesets")
   exports.Items = load("Items")
+  exports.Shops = load("Shops")
   -- The Pokedex's moves page if it is open, else nil.
   exports.movesPage = function() return state.dexes[1].page or state.dexes[2].page end
   exports.movesets = function() return state.movesets end
@@ -394,6 +437,8 @@ return function(mod)
   if state.fairy then installFairyIcon(load) end
   installItems(mod, load)
   installItemData(mod, load)
+  installShops(mod, load, state.fairy)
+  installBagSpace(mod, load)
   installSplit(load, enabled)
   installMark(mod, load, state.category)
   installTms(mod, load)
