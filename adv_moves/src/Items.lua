@@ -18,7 +18,8 @@ Items.ROWS = {
   { "ASSAULT_VEST", 707, "ASSAULT VEST", 4000, "Raises SP. DEF, but\nblocks the use of\nstatus moves." },
   { "FOCUS_SASH", 708, "FOCUS SASH", 4000, "At full HP, endures\none hit that would\nmake it faint." },
   { "ROCKY_HELMET", 709, "ROCKY HELMET", 4000, "Hurts the attacker\nthat makes direct\ncontact." },
-  { "FAIRY_FEATHER", 710, "FAIRY FEATHER", 1000, "A hold item that\nraises the power of\nFAIRY-type moves." },
+  -- One word, as SILVERPOWDER: FireRed's marts cut a name at 12 letters.
+  { "FAIRYFEATHER", 710, "FAIRYFEATHER", 1000, "A hold item that\nraises the power of\nFAIRY-type moves." },
 }
 
 -- The registry id of an item number, or nil when it is not one of ours.
