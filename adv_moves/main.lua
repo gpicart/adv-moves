@@ -129,6 +129,46 @@ local function applyNewMoves(mod, load)
   return set
 end
 
+-- What a TM's description calls the move: its category with SPLIT on, its
+-- type's with it off.  Read when the game starts.
+local function categoryLabel(mod, load)
+  local Categories, split = load("Categories"), mod.options:get("split") ~= false
+  return function(rec)
+    if split or rec.power == 0 then return rec.category end
+    return Categories.byType(Categories.TYPE_ID[rec.type] or Categories.TYPE_ID.PSYCHIC)
+  end
+end
+
+-- The TMs of the new moves (src/Machines.lua): always there, as a save may
+-- hold one; with NEW MOVES off no Pokemon can learn them.
+local function installMachines(mod, load, newMoves)
+  local Machines, ItemsData = load("Machines"), require("src.core.game3.items_data")
+  local set = Machines.collect(newMoves.records)
+  local frlg = require("src.core.game3.profile").active().family == "frlg"
+  report("TMs: refused", Machines.register(mod.content, set, {
+    pocket = frlg and "TM_CASE" or "TM_HM", category = categoryLabel(mod, load),
+  }))
+  local function speciesNumber(name)
+    local rec = mod.content.pokemon:get(name)
+    return rec and rec.index
+  end
+  local env = {
+    ItemsData = ItemsData,
+    Pokemon = require("src.core.game3.pokemon"),
+    Breeding = require("src.core.game3.breeding"),
+    Kanto = require("src.ui.game3.bag_chrome"),
+    Hoenn = require("src.ui.game3.rse.bag_chrome"),
+    Case = require("src.ui.game3.tm_case_chrome"),
+    Patch = load("Patch"),
+    PSYCHIC = load("Categories").TYPE_ID.PSYCHIC,
+    learners = Machines.learners(load("TeachData"), speciesNumber),
+    on = function() return newMoves.on end,
+  }
+  Machines.install(env, set)
+  Machines.installPictures(env, set)
+  return set
+end
+
 -- MOVESETS: level-up lists from the latest games, and the TM/HM, tutor
 -- and egg moves they add; read when the game starts.  Returns whether they
 -- are on.
@@ -348,8 +388,12 @@ end
 
 -- BAG SPACE: pockets without a limit; read when the game starts.
 local function installBagSpace(mod, load)
-  if mod.options:get("bagspace") == "original" then return end
-  load("BagSpace").install(require("src.core.game3.items_data"), load("Patch"))
+  local BagSpace, ItemsData = load("BagSpace"), require("src.core.game3.items_data")
+  if mod.options:get("bagspace") == "original" then
+    BagSpace.installTms(ItemsData, load("Patch"), #load("Machines").ROWS)
+  else
+    BagSpace.install(ItemsData, load("Patch"))
+  end
 end
 
 -- The new items' pictures.
@@ -432,6 +476,9 @@ local function publish(mod, load, state)
   -- The new moves: records[id], byNumber[number]; whether Pokemon learn them.
   exports.NewMoves = state.newMoves
   exports.newMoves = function() return state.newMoves.on end
+  -- The new TMs: [item number] = { tm, id, move, badge }.  Who learns one:
+  -- Pokemon.canLearnTmItem(species, item number).
+  exports.machines = state.machines
 end
 
 return function(mod)
@@ -446,6 +493,7 @@ return function(mod)
   state.moveData = applyMoveData(mod, load)
   state.newMoves = applyNewMoves(mod, load)
   state.movesets = applyMovesets(mod, load, state.newMoves)
+  state.machines = installMachines(mod, load, state.newMoves)
   if state.fairy then installFairyIcon(load) end
   installItems(mod, load)
   installItemData(mod, load)
