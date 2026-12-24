@@ -10,66 +10,61 @@ local function moved(step, callback)
   return step
 end
 
--- Three quick purple stabs, and the poison that comes out of the last.
+-- One hard purple stab, and the poison it leaves.
 local function poisonJab(kit)
   local jab, splat = kit.part("KARATE_CHOP", "KarateChop"), kit.part("POUND", "BasicHitSplat")
   local drop, bubble = kit.part("SLUDGE_BOMB", "SludgeBombHitParticle"), kit.part("SLUDGE", "PoisonBubble")
-  local on = { on = "target" }
-  local function stab(y, sound)
-    return { jab({ -34, y + 6, 0, y, 4, 1, 0, 1 }, on), kit.delay(4), splat({ 0, y, 1, 2 }, on),
-      kit.sound(sound), kit.delay(4) }
-  end
-  local spill = {}
+  local on, spill = { on = "target" }, {}
   for i, to in ipairs({ { 34, 16 }, { -30, 24 }, { 26, -26 }, { -36, -14 }, { 2, 34 } }) do
     spill[i] = drop({ to[1], to[2], 18 }, on)
   end
   local purple = kit.rgb(unpack(PURPLE))
   return kit.script({
-    kit.lunge(5, 5), kit.delay(4), stab(-14, "SE_M_COMET_PUNCH"), stab(10, "SE_M_COMET_PUNCH"),
-    stab(-2, "SE_M_HORN_ATTACK"), kit.shake("target", 4, 10), spill,
+    kit.sound("SE_M_JUMP_KICK", "user"), kit.lunge(6, 6), kit.delay(5),
+    jab({ -46, 14, 0, 0, 8, 1, 0, 1 }, on), kit.delay(8),
+    splat({ 0, 0, 1, 0 }, on), kit.sound("SE_M_HORN_ATTACK"), kit.shake("target", 5, 12), spill,
     kit.flash(purple, { speed = 3, times = 2 })[1], kit.delay(12),
     bubble({ 12, 8, 0 }), kit.sound("SE_M_TOXIC"), kit.delay(6), bubble({ -14, 0, 0 }), kit.sound("SE_M_TOXIC"),
   }, { colors = { HANDS_AND_FEET = purple, IMPACT = purple }, behind = "target" })
 end
 
--- Lumps of filth, thrown hard, that burst on the foe.
+-- One great ball of filth that bursts on the foe.
 local function gunkShot(kit)
-  local lump, drip = kit.part("ROCK_BLAST", "RockBlastRock"), kit.part("SLUDGE", "SludgeProjectile")
-  local burst, drop = kit.part("SELFDESTRUCT", "Explosion"), kit.part("SLUDGE_BOMB", "SludgeBombHitParticle")
-  local on, throws, bursts = { on = "target" }, {}, {}
-  for i, y in ipairs({ 0, -14, 12, -4 }) do
-    throws[i] = { lump({ 16, y, 0, y, 14, 257 }), drip({ 20, 0, 26, 0 }),
-      kit.sound("SE_M_SWAGGER", "user"), kit.delay(5) }
-  end
+  local shot, burst = kit.part("SUPERPOWER", "SuperpowerFireball"), kit.part("SELFDESTRUCT", "Explosion")
+  local drop, on, bursts = kit.part("SLUDGE_BOMB", "SludgeBombHitParticle"), { on = "target" }, {}
   for i, at in ipairs({ { 0, 0 }, { -18, 12 }, { 16, -14 } }) do
     bursts[i] = { burst({ at[1], at[2], 1, 1 }, on), drop({ at[1] * 2 + 30, 30, 20 }, on),
-      drop({ at[1] * 2 - 30, -30, 20 }, on), kit.sound("SE_M_SELF_DESTRUCT"), kit.delay(6) }
+      drop({ at[1] * 2 - 30, -30, 20 }, on), kit.sound("SE_M_SELF_DESTRUCT"), kit.delay(4) }
   end
   local purple = kit.rgb(unpack(PURPLE))
   return kit.script({
-    kit.shake("user", 2, 10), kit.sound("SE_M_TAKE_DOWN", "user"), kit.delay(16),
-    throws, kit.delay(6), kit.shake("target", 6, 16),
+    kit.shake("user", 2, 14), kit.sound("SE_M_TAKE_DOWN", "user"), kit.delay(22),
+    shot({ 0 }), kit.sound("SE_M_SWAGGER", "user"), kit.delay(16), kit.shake("target", 6, 16),
     kit.flash(purple, { speed = 4, times = 2, strength = 12 })[1], bursts,
-  }, { colors = { ROCKS = kit.rgb(16, 8, 20), EXPLOSION = purple } })
+  }, { colors = { METEOR = kit.rgb(18, 4, 22), EXPLOSION = purple } })
 end
 
--- A straight jet of venom, and the shock of it all over the foe.
+-- A violet shock on the foe, and then the venom that seeps out of it.
 local function venoshock(kit)
-  local jet, spark = kit.part("SLUDGE", "SludgeProjectile"), kit.part("CHARGE", "ElectricPuff")
-  local drop, shots, sparks = kit.part("ACID", "AcidPoisonDroplet"), {}, {}
-  for i = 1, 7 do
-    shots[i] = { moved(jet({ 12, 0, 0, (i % 3 - 1) * 8, 14, 0 }), "TranslateAnimSpriteToTargetMonLocation"),
-      kit.sound("SE_M_BUBBLE3", "user"), kit.delay(3) }
+  local orb, arc = kit.part("THUNDERBOLT", "ThunderboltOrb"), kit.part("THUNDERBOLT", "SparkElectricityFlashing")
+  local drop, bubble = kit.part("ACID", "AcidPoisonDroplet"), kit.part("SLUDGE", "PoisonBubble")
+  local arcs, drops, violet = {}, {}, kit.rgb(22, 5, 30)
+  local function bolt(x, y)
+    return { kit.task("ElectricBolt", { x, y, 0 }, 5), kit.sound("SE_M_THUNDERBOLT"), kit.delay(7) }
   end
-  for i, at in ipairs({ { 18, -10 }, { -18, 8 }, { 6, 18 }, { -8, -20 }, { 22, 10 }, { -24, -6 } }) do
-    sparks[i] = { spark({ 1, at[1], at[2] }), drop({ at[1], -20, 0, 15, 40 }),
-      kit.sound("SE_M_THUNDER_WAVE"), kit.delay(5) }
+  for i = 0, 3 do arcs[i + 1] = arc({ 0, 0, 32, 44, i * 64, 40, i % 3, -32765 }) end
+  for i, x in ipairs({ 18, -18, 4, -8, 24, -26 }) do
+    drops[i] = { drop({ x, -20, 0, 15, 44 }), kit.sound("SE_M_BUBBLE"), kit.delay(5) }
   end
-  local violet = kit.rgb(25, 8, 31)
-  return kit.script({
-    shots, kit.delay(8), kit.flash(violet, { speed = 2, times = 4, strength = 12 })[1],
-    kit.shake("target", 3, 30), sparks,
-  }, { colors = { ELECTRICITY = violet } })
+  return kit.paint(kit.script({
+    { op = "loadspritegfx", tag = "SPARK" }, kit.task("BlendBattleAnimPal", { 1, 0, 0, 8, 0 }, 10), kit.wait(),
+    bolt(18, -52), bolt(-18, -52), bolt(0, -60),
+    orb({ 44, 0, 0, 3 }), arcs, kit.sound("SE_M_THUNDERBOLT2"), kit.shake("target", 3, 40),
+    kit.flash(violet, { speed = 3, times = 5, strength = 12 })[1], kit.wait(),
+    drops, bubble({ 12, 8, 0 }), kit.sound("SE_M_TOXIC"), kit.delay(6),
+    bubble({ -14, 0, 0 }), kit.sound("SE_M_TOXIC"), kit.wait(),
+    kit.task("BlendBattleAnimPal", { 1, 0, 8, 0, 0 }, 10),
+  }, { colors = { SHOCK_3 = violet, SPARK_2 = violet } }), { SPARK = violet })
 end
 
 -- Purple barbs land around the foe, and poison wells up where they fall.

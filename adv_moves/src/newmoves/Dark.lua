@@ -48,64 +48,100 @@ local function snarl(kit)
   }, { colors = { NOISE_LINE = dark, METAL_SOUND_WAVES = dark } })
 end
 
--- Darkness gathers on the user, then rolls into the foe: black balls in
--- widening rings.
-local function darkPulse(kit)
-  local gather, ring = kit.part("CALM_MIND", "ThinRingShrinking"), kit.part("HYPER_VOICE", "HyperVoiceRing")
-  local ball, waves = kit.part("SHADOW_BALL", "ShadowBall"), {}
-  for i = 1, 5 do
-    waves[i] = { ring({ 20, 0, 0, 0, 0, 0, 1 }),
-      moved(ball({ 12, 0, 0, 0, 26, 0 }), "TranslateAnimSpriteToTargetMonLocation"),
-      kit.sound("SE_M_HYPER_BEAM", "user"), i == 3 and kit.shake("target", 3, 24) or {}, kit.delay(7) }
+-- A ring that flies to the foe and widens on the way.
+local function installPulse()
+  local callbacks = require("src.core.game3.battle.anim_callbacks")
+  callbacks.AdvRingWidens = function(sprite)
+    callbacks.TranslateAnimSpriteToTargetMonLocation(sprite)
+    sprite._advAge = (sprite._advAge or 0) + 1
+    local scale = 1 + sprite._advAge * 0.07
+    sprite.scaleX, sprite.scaleY = scale, scale
+    sprite.affineMode, sprite._matX, sprite._matY = 1, 256 / scale, 256 / scale  -- the GBA's own way
   end
-  local dark = kit.rgb(10, 2, 16)
+end
+
+-- Darkness gathers on the user, then rolls into the foe in widening
+-- waves, black and violet by turns.
+local function darkPulse(kit)
+  local gather, waves = kit.part("CALM_MIND", "ThinRingShrinking"), {}
+  local function ring(sheet)  -- no template: those of the rings shrink them
+    return { op = "createsprite", template = "", tag = sheet, callback = "AdvRingWidens",
+      animBattler = "target", subpriority = 40, w = 16, h = 32, args = { 10, 0, 0, 0, 26, 0 } }
+  end
+  for i = 1, 12 do
+    waves[i] = { ring(i % 2 == 1 and "PURPLE_RING" or "GOLD_RING"),
+      i % 4 == 1 and kit.sound("SE_M_HYPER_BEAM", "user") or {},
+      i == 7 and kit.shake("target", 3, 24) or {}, kit.delay(3) }
+  end
+  local dark = kit.rgb(6, 1, 10)
   return kit.script(kit.background(1, {
     gather({ 0, 0, 0, 0 }), kit.sound("SE_M_PSYBEAM", "user"),
     kit.flash(dark, { on = "user", speed = 5, strength = 12 })[1], kit.delay(24),
     waves, kit.flash(dark, { speed = 3, times = 2, strength = 13 })[1],
-  }), { colors = { SHADOW_BALL = dark, THIN_RING = dark } })
+  }), { colors = { PURPLE_RING = dark, GOLD_RING = kit.rgb(15, 3, 24), THIN_RING = dark } })
 end
 
--- A cloud over its head with a little devil in it, and a glint in its eyes.
+-- The user sways from side to side, and a little devil comes out of it.
 local function nastyPlot(kit)
-  local cloud, devil = kit.part("TAUNT", "ThoughtBubble"), kit.part("LOVELY_KISS", "Devil")
-  local glint, violet = kit.part("SCARY_FACE", "EyeSparkle"), kit.rgb(18, 6, 26)
+  local devil, glint = kit.part("LOVELY_KISS", "Devil"), kit.part("SCARY_FACE", "EyeSparkle")
+  local violet = kit.rgb(18, 6, 26)
   return kit.script(kit.background(1, {
-    cloud({ 0, 60 }), kit.sound("SE_M_METRONOME", "user"), kit.delay(14),
-    moved(devil({ 44, -14, -26, 44, 0 }, { on = "user", sub = 0 }), "RaiseSprite"),
-    kit.sound("SE_M_NIGHTMARE", "user"), kit.delay(40),
+    kit.task("SwayMon", { 0, 10, 1536, 4, 0 }), kit.sound("SE_M_NIGHTMARE", "user"), kit.delay(16),
+    moved(devil({ 0, -14, -18, 60, 0 }, { on = "user", sub = 40 }), "RaiseSprite"), kit.delay(34),
     kit.sound("SE_M_NIGHTMARE", "user"), kit.wait(),
     glint({ -10, -8 }), glint({ 10, -8 }), kit.sound("SE_M_LEER", "user"),
     kit.flash(violet, { on = "user", speed = 3, times = 2, strength = 10 })[1],
-  }), { colors = { THOUGHT_BUBBLE = kit.rgb(22, 12, 28), DEVIL = violet } })
+  }), { colors = { DEVIL = violet } })
 end
 
--- Dark hands take the foe and pull it in; its own strength throws it back.
+-- The user pulls the foe off its feet, turns it over in the air and
+-- slams it down with its own weight.
 local function foulPlay(kit)
-  local hand, splat = kit.part("KARATE_CHOP", "KarateChop"), kit.part("POUND", "BasicHitSplat")
   local slide, home = kit.part("SLAM", "SlideMonToOffset"), kit.part("SLAM", "SlideMonToOriginalPos")
-  local grab = { on = "target", tag = "PURPLE_HAND_OUTLINE" }
-  local dark = kit.rgb(16, 4, 24)
+  local splat, dust = kit.part("POUND", "BasicHitSplat"), kit.part("OCTAZOOKA", "OctazookaSmoke")
+  local dark = kit.rgb(14, 4, 22)
   return kit.script(kit.background(1, {
-    hand({ -40, 4, -14, 4, 12, 1, 0, 0 }, grab), hand({ 40, 4, 14, 4, 12, 1, 0, 0 }, grab),
-    kit.sound("SE_M_VITAL_THROW"), kit.delay(14), kit.shake("target", 2, 12), kit.sound("SE_M_BIND"),
-    slide({ 1, 24, 6, 0, 8 }), kit.flash(dark, { speed = 2, strength = 11 })[1], kit.delay(16),
-    slide({ 1, -20, 0, 0, 3 }), splat({ 0, 0, 1, 0 }, { on = "target" }), kit.sound("SE_M_MEGA_KICK2"),
-    kit.delay(6), kit.shake("target", 5, 10), kit.wait(), home({ 1, 0, 5 }),
-  }), { colors = { IMPACT = dark }, behind = "target" })
+    slide({ 0, 22, 0, 0, 4 }), kit.sound("SE_M_VITAL_THROW", "user"), kit.delay(6),
+    slide({ 1, 22, 4, 0, 5 }), kit.sound("SE_M_BIND"), kit.delay(10),
+    slide({ 1, 8, -30, 0, 8 }), kit.task("RotateMonSpriteToSide", { 16, 4096, 1, 2 }),
+    kit.sound("SE_M_SKY_UPPERCUT"), kit.delay(16),
+    slide({ 1, 0, 10, 0, 4 }), kit.delay(4),
+    splat({ 0, 10, 1, 0 }, { on = "target" }), dust({ -26, 24, 1, 0 }), dust({ 26, 24, 1, 0 }),
+    kit.sound("SE_M_MEGA_KICK2"), kit.task("HorizontalShake", { 5, 6, 14 }, 5),
+    kit.flash(dark, { speed = 2, times = 2, strength = 11 })[1], kit.delay(16),
+    home({ 0, 0, 6 }), home({ 1, 0, 6 }),
+  }), { colors = { IMPACT = dark, GRAY_SMOKE = dark } })
 end
 
--- Three claws rake the air by the user, twice, and catch the light.
+-- The engine's claw always falls on the target; this one, on the user
+-- and larger.
+local function installClaw()
+  local callbacks = require("src.core.game3.battle.anim_callbacks")
+  local P = require("src.core.game3.battle.anim_port.g1_pret")
+  callbacks.AdvClawOnUser = function(sprite)
+    if not sprite._advPlaced then
+      sprite._advPlaced = true
+      local vm, args = sprite._vm, sprite._op.args
+      local user, target = P.atk(vm), P.tgt(vm)
+      sprite._args = { args[1] + P.coord(vm, user, P.X_2) - P.coord(vm, target, P.X_2),
+        args[2] + P.coord(vm, user, P.Y_PIC_OFFSET) - P.coord(vm, target, P.Y_PIC_OFFSET), args[3] }
+    end
+    callbacks.ClawSlash(sprite)
+    sprite.scaleX, sprite.scaleY = 1.6, 1.6
+  end
+end
+
+-- Two claws cross in an X over the user, twice, and it catches the light.
 local function honeClaws(kit)
   local claw, glint = kit.part("METAL_CLAW", "ClawSlash"), kit.part("SCARY_FACE", "EyeSparkle")
-  local function rake(y)
-    local marks = {}
-    for i, x in ipairs({ 2, 15, 28 }) do marks[i] = moved(claw({ 0, x, y }, { on = "user" }), "SlashSlice") end
-    return { marks, kit.sound("SE_M_RAZOR_WIND", "user"), kit.shake("user", 2, 6), kit.delay(20) }
+  local function swipe(side)  -- 0 falls to the right, 1 to the left
+    return { moved(claw({ 0, -6, side }, { sub = 40 }), "AdvClawOnUser"),
+      kit.sound("SE_M_RAZOR_WIND", "user"), kit.shake("user", 2, 4) }
   end
   return kit.script({
-    rake(-14), rake(-4), kit.wait(),
-    glint({ 4, -18 }), glint({ 24, -4 }), kit.sound("SE_M_HARDEN", "user"),
+    swipe(0), kit.delay(6), swipe(1), kit.wait(), kit.delay(6),
+    swipe(0), swipe(1), kit.sound("SE_M_CUT", "user"), kit.wait(),
+    glint({ -12, -14 }), glint({ 12, -14 }), kit.sound("SE_M_HARDEN", "user"),
     kit.task("MetallicShine", { 0, 0, 0 }, 5),
   }, { colors = { CLAW_SLASH = kit.rgb(18, 10, 28) } })
 end
@@ -159,6 +195,7 @@ Moves.DARK_PULSE = {
   description = "A wave of dark thoughts. The foe may flinch.",
   standIn = "CRUNCH",
   anim = darkPulse,
+  install = installPulse,
 }
 
 Moves.NASTY_PLOT = {
@@ -204,6 +241,7 @@ Moves.HONE_CLAWS = {
   description = "Sharpens its claws. Ups ATTACK and accuracy.",
   standIn = "SHARPEN",
   anim = honeClaws,
+  install = installClaw,
 }
 
 return Moves
