@@ -126,7 +126,7 @@ local function wrapDraw(env, state)
   end
   env.Patch.wrap(env.Ui, "draw", "adv_moves.mark", function(original, ...)
     state.now = nil
-    local mv = Mark.cursorMove(env.Ui)
+    local mv = env.on() and Mark.cursorMove(env.Ui)
     local cat = mv and env.category(mv)
     if cat and env.graphics() then
       state.now = { category = cat, layout = env.Chrome.layout() }
@@ -164,7 +164,7 @@ end
 
 -- env: Ui (battle ui), RomText, Types, Chrome (battle_chrome), font()
 -- (the battle's text module, for measuring), category(move) -> category or
--- nil, Patch, graphics() -> love.graphics or nil.
+-- nil, on() (asked every frame), Patch, graphics() -> love.graphics or nil.
 function Mark.install(env)
   local state = {}
   wrapDraw(env, state)

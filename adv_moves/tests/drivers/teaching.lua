@@ -77,7 +77,8 @@ local function testTutors()
     if Flags.getFlag(store, nil, id) then unread = false end
     if store.flags[id] ~= true then kept = false end
   end
-  local want = version == "emerald" and 10 or 19
+  -- Ruby and Sapphire have no tutor that teaches once.
+  local want = ({ emerald = 10, firered = 19, leafgreen = 19 })[version] or 0
   check(n == want, ("%d tutor flags (%d)"):format(want, n))
   check(unread, "a tutor that taught offers again")
   check(kept, "the save keeps the tutors' flags")

@@ -56,29 +56,31 @@ local function testHints()
   check(DexFrlg.pageLabel("GRASSLAND") == "GRASSLAND", "other headers stay")
 end
 
--- Walks the bar with one key, as DexRse.move and the cart do together.
-local function walk(tab, selected, key)
-  local new, pass = DexRse.move(tab, selected, key)
-  if new == nil then new, pass = false, true end
-  if pass then selected = math.max(0, math.min(3, selected + (key == "right" and 1 or -1))) end
-  return new, selected
+-- The places seen pressing `key` five times, as DexRse.move and the cart
+-- play it together, from `tab`, `selected`.
+local function walk(bar, tab, selected, key)
+  local seen = {}
+  for _ = 1, 5 do
+    seen[#seen + 1] = tab and "MOVES" or selected
+    local new, pass = DexRse.move(bar, tab, selected, key)
+    if new == nil then new, pass = false, true end
+    if pass then selected = math.max(0, math.min(3, selected + (key == "right" and 1 or -1))) end
+    tab = new
+  end
+  return table.concat(seen, " ")
 end
 
 local function testTabs()
-  local tab, sel, seen = false, 0, {}
-  for _ = 1, 5 do
-    seen[#seen + 1] = tab and "MOVES" or sel
-    tab, sel = walk(tab, sel, "right")
+  local E, R = DexRse.BARS.emerald, DexRse.BARS.rs
+  check(walk(E, false, 0, "right") == "0 1 2 MOVES 3", "Emerald: AREA CRY SIZE MOVES CANCEL")
+  check(walk(E, false, 3, "left") == "3 MOVES 2 1 0", "Emerald: back the same way")
+  check(walk(R, false, 1, "right") == "1 2 3 MOVES MOVES", "Ruby/Sapphire: MOVES is the last")
+  check(walk(R, true, 3, "left") == "MOVES 3 2 1 0", "Ruby/Sapphire: back to SIZE")
+  for name, limit in pairs({ emerald = 240, rs = 184 }) do
+    local bar = DexRse.BARS[name]
+    local last = DexRse.tabCuts(bar, 3, 4)[3]
+    check(last[3] + last[2] <= limit, name .. ": five tabs fit")
   end
-  check(table.concat(seen, " ") == "0 1 2 MOVES 3", "right: AREA CRY SIZE MOVES CANCEL")
-  seen = {}
-  for _ = 1, 5 do
-    seen[#seen + 1] = tab and "MOVES" or sel
-    tab, sel = walk(tab, sel, "left")
-  end
-  check(table.concat(seen, " ") == "3 MOVES 2 1 0", "left: back the same way")
-  local last = DexRse.tabCuts(3, 4)[3]
-  check(last[3] + last[2] <= 240, "five tabs fit the screen")
 end
 
 testRows()

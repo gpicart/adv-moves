@@ -69,10 +69,12 @@ local measured
 local Font = { measure = function(text, opts) measured = opts; return #text * 4 + 2 end }
 local CATS = { [247] = "special", [242] = "physical", [95] = "status" }
 local draws
+local on = true
 Mark.install({
   Ui = Ui, RomText = RomText, Types = Types, Chrome = Chrome,
   font = function() return Font end,
   category = function(mv) return CATS[mv] end,
+  on = function() return on end,
   Patch = Patch,
   graphics = function() return G end,
 })
@@ -113,6 +115,10 @@ layout = "rs"; frame()
 check(seen.label == "TYPE/", "Ruby/Sapphire: label untouched")
 check(seen.name == Mark.blank(Mark.W + Mark.GAP) .. "GHOST", "Ruby/Sapphire: name moved right")
 check(#draws == 1 and draws[1].x == Mark.RS.x, "Ruby/Sapphire: mark before the name")
+
+on = false; frame()
+check(seen.name == "GHOST" and #draws == 0, "CATEGORY MARK off: nothing changes")
+on = true
 
 -- An error inside the screen's draw goes through and leaves nothing armed:
 -- the label asked for outside the draw is the game's own.
