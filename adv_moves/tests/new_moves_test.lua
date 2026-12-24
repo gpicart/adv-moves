@@ -146,6 +146,9 @@ local first, last = { { op = "end" } }, { { op = "end" } }
 local turns = AnimKit.build(function(kit) return kit.byTurn(first, last) end, native, labels)
 check(ops(turns) == "jumpifmoveturn jumpifmoveturn end" and turns[1].turn == 0 and turns[2].turn == 1
   and labels[turns[1].label] == first and labels[turns[2].label] == last, "a script for each hit")
+local sides = AnimKit.build(function(kit) return kit.bySide(first, last) end, native, labels)
+check(ops(sides) == "createvisualtask jumpargeq end" and labels[sides[2].label] == last and #first == 1,
+  "a script for each side")
 local over = AnimKit.build(function(kit)
   return kit.script({ kit.background(9, { kit.delay(1) }, { 256, 0 }) })
 end, native, labels)

@@ -2,7 +2,7 @@
 local Moves = {}
 
 -- Pieces of their animations: a hit on the target (size 0, the big one, to
--- 3), flames thrown out of it and drawn into it, a ring of flames growing
+-- 3), flames thrown out of it, a ring of flames growing
 -- round the user, and the user's dash to { x, y, frames } and back.
 local function hit(kit, x, y, size)
   return kit.part("DOUBLE_EDGE", "BasicHitSplat")({ x, y, 1, size }, { on = "target" })
@@ -16,9 +16,12 @@ local function burst(kit)
   return out
 end
 
-local function swirl(kit)
-  local flame, out = kit.part("FIRE_PUNCH", "FireSpiralInward"), {}
-  for i = 1, 4 do out[i] = flame({ (i - 1) * 64 }) end
+-- A flame that winds round the user from its feet up, for `turns` flames.
+local function wrap(kit, turns)
+  local flame, out = kit.part("FIRE_SPIN", "FireSpin"), {}
+  for i = 1, turns do
+    out[i] = { flame({ 0, 26, 400, 26, 14, i % 2 == 0 and -34 or 34, 0 }, { on = "user" }), kit.delay(2) }
+  end
   return out
 end
 
@@ -44,14 +47,14 @@ Moves.FLAME_CHARGE = {
   after = function(M, fx)
     if (M.user.stages.speed or 0) < 6 then fx.stage(M, M.user, "speed", 1) end
   end,
-  -- The user catches fire on the spot, then runs in leaving flames behind.
+  -- A flame winds round the user, which then runs in with it.
   anim = function(kit)
     local ember, orange, trail = kit.part("DRAGON_RAGE", "DragonRageFireSpit"), kit.rgb(31, 14, 0), {}
-    for i, y in ipairs({ 14, 6, 16, 8, 14 }) do trail[i] = { ember({ 0, y, 0, y, 12 }), kit.delay(2) } end
+    for i, y in ipairs({ 14, 2, 16, 6, 12 }) do trail[i] = { ember({ 0, y, 0, y, 10 }), kit.delay(1) } end
     return kit.script({
-      kit.sound("SE_M_FLAME_WHEEL2", "user"), kit.task("BlendBattleAnimPal", { 2, 1, 0, 9, orange }, 10),
-      aura(kit, 14, 16), kit.wait(),
-      kit.sound("SE_M_FLAME_WHEEL", "user"), dash(kit, { 72, -28, 9 }), trail,
+      kit.sound("SE_M_FLAME_WHEEL2", "user"), kit.task("BlendBattleAnimPal", { 2, 3, 0, 9, orange }, 10),
+      wrap(kit, 16), kit.delay(8),
+      kit.sound("SE_M_FLAME_WHEEL", "user"), dash(kit, { 72, -28, 8 }), trail, kit.delay(3),
       kit.sound("SE_M_FIRE_PUNCH"), hit(kit, 0, 0, 0), kit.shake("target", 4, 10), burst(kit),
       kit.delay(10), back(kit, 7), kit.task("BlendBattleAnimPal", { 2, 1, 9, 0, orange }, 10),
     }, { colors = { IMPACT = orange } })
@@ -65,18 +68,18 @@ Moves.FIRE_FANG = {
   description = "Bites with fire. May burn or cause flinching.",
   standIn = "FIRE_PUNCH",
   after = function(M, fx) fx.chance(M, "FLINCH", 10) end,
-  -- Burning jaws close on the target and leave it in flames.
+  -- Red jaws close on the target, and fire bursts out of the bite.
   anim = function(kit)
-    local jaw = kit.part("BITE", "SharpTeeth")
-    local red = kit.rgb(31, 8, 0)
+    local jaw, column = kit.part("BITE", "SharpTeeth"), kit.part("DRAGON_RAGE", "DragonRageFirePlume")
+    local red = kit.rgb(31, 5, 1)
     return kit.script({
       kit.task("BlendBattleAnimPal", { 1, 1, 0, 6, 0 }, 10), kit.wait(),
-      kit.sound("SE_M_FLAME_WHEEL2"), swirl(kit), kit.delay(10),
       kit.sound("SE_M_BITE"), jaw({ 0, -32, 0, 0, 819, 10 }), jaw({ 0, 32, 4, 0, -819, 10 }), kit.delay(10),
-      kit.sound("SE_M_FIRE_PUNCH"), hit(kit, 0, 0, 1), kit.shake("target", 4, 10), burst(kit),
-      kit.flash(red, { on = "target", speed = 2 })[1], kit.wait(),
+      kit.sound("SE_M_FIRE_PUNCH"), hit(kit, 0, 0, 1), kit.shake("target", 4, 12), burst(kit),
+      kit.flash(red, { on = "target", speed = 2 })[1],
+      column({ 1, -16, 8 }), column({ 1, 16, 8 }), kit.delay(5), column({ 1, 0, 14 }), burst(kit), kit.wait(),
       kit.task("BlendBattleAnimPal", { 1, 1, 6, 0, 0 }, 10),
-    }, { colors = { SHARP_TEETH = kit.rgb(31, 12, 2), IMPACT = red } })
+    }, { colors = { SHARP_TEETH = red, IMPACT = kit.rgb(31, 12, 0) } })
   end,
 }
 

@@ -2,18 +2,18 @@
 local Moves = {}
 
 -- Pieces of their animations: a hit on the target (size 0, the big one, to
--- 3), `count` ice crystals flashing on it, `count` splinters thrown out of
--- it, and Ice Punch's crystals drawn into it.
+-- 3), `count` ice crystals flashing on it (all of them small ones, if
+-- asked) and `count` splinters thrown out of it.
 local function hit(kit, x, y, size)
   return kit.part("ICICLE_SPEAR", "BasicHitSplat")({ x, y, 1, size }, { on = "target" })
 end
 
 local SPOTS = { { -10, -10 }, { 10, 20 }, { -5, 10 }, { 17, -12 }, { -15, 15 }, { 0, 0 }, { 20, 2 } }
-local function crystals(kit, count)
+local function crystals(kit, count, allSmall)
   local large, small = kit.part("ICE_BEAM", "IceCrystalHitLarge"), kit.part("ICE_BEAM", "IceCrystalHitSmall")
   local out = {}
   for i = 1, count do
-    local crystal = i % 2 == 1 and large or small
+    local crystal = i % 2 == 1 and not allSmall and large or small
     out[i] = { crystal({ SPOTS[i][1], SPOTS[i][2], 0 }), kit.sound("SE_M_THUNDER_WAVE"), kit.delay(3) }
   end
   return out
@@ -22,14 +22,6 @@ end
 local function splinters(kit, count)
   local splinter, out = kit.part("ICE_BALL", "IceBallImpactShard"), {}
   for i = 1, count do out[i] = splinter() end
-  return out
-end
-
-local function swirl(kit)
-  local out = {}
-  for _, op in ipairs(kit.of("ICE_PUNCH")) do
-    if op.callback == "IcePunchSwirlingParticle" then out[#out + 1] = op end
-  end
   return out
 end
 
@@ -56,15 +48,17 @@ Moves.ICE_SHARD = {
   effect = "QUICK_ATTACK", flags = { kingsRock = true },
   description = "Throws chunks of ice. It always goes first.",
   standIn = "QUICK_ATTACK",
-  -- Three chunks of ice in a row, low and fast, that shatter on the target.
+  -- A handful of small shards, low and fast, that splinter on the target.
   anim = function(kit)
-    local chunk, shards = kit.part("ICE_BALL", "IceBallChunk"), {}
-    for i, y in ipairs({ -10, 8, 0 }) do
-      shards[i] = { kit.sound("SE_M_RAZOR_WIND2", "user"), chunk({ 12, y, 0, y, 9, 0 }), kit.delay(6) }
+    local shard, dark, shards = kit.part("ICE_BEAM", "IceBeamInnerCrystal"), kit.rgb(2, 4, 12), {}
+    for i, y in ipairs({ -10, 8, 0, -6, 12 }) do
+      shards[i] = { kit.sound("SE_M_RAZOR_WIND2", "user"), shard({ 14, y, 0, y, 9 }), kit.delay(4) }
     end
     return kit.script({
-      shards, kit.sound("SE_M_HORN_ATTACK"), hit(kit, 0, 0, 2), kit.shake("target", 3, 8), crystals(kit, 4),
-    }, { colors = { IMPACT = kit.rgb(12, 24, 31) } })
+      kit.task("BlendBattleAnimPal", { 1, 0, 0, 7, dark }, 10), kit.delay(5), shards,
+      kit.sound("SE_M_HORN_ATTACK"), hit(kit, 0, 0, 2), kit.shake("target", 3, 8), splinters(kit, 8), kit.wait(),
+      kit.task("BlendBattleAnimPal", { 1, 0, 7, 0, dark }, 10),
+    }, { colors = { IMPACT = kit.rgb(12, 24, 31), ICE_CRYSTALS = kit.rgb(12, 24, 31) } })
   end,
 }
 
@@ -75,15 +69,15 @@ Moves.ICE_FANG = {
   description = "Bites with ice. May freeze or cause flinching.",
   standIn = "ICE_PUNCH",
   after = function(M, fx) fx.chance(M, "FLINCH", 10) end,
-  -- Jaws of ice close on the target in the cold and leave frost on it.
+  -- Jaws of ice close on the target, and the bite breaks out in small ice.
   anim = function(kit)
     local jaw, blue = kit.part("BITE", "SharpTeeth"), kit.rgb(12, 22, 31)
     return kit.script({
       kit.task("BlendBattleAnimPal", { 1, 1, 0, 6, 0 }, 10), kit.wait(),
-      kit.sound("SE_M_ICY_WIND"), swirl(kit), kit.delay(14),
       kit.sound("SE_M_BITE"), jaw({ 0, -32, 0, 0, 819, 10 }), jaw({ 0, 32, 4, 0, -819, 10 }), kit.delay(10),
-      hit(kit, 0, 0, 1), kit.shake("target", 4, 10), kit.flash(blue, { on = "target", speed = 2 })[1],
-      crystals(kit, 7), kit.wait(), kit.task("BlendBattleAnimPal", { 1, 1, 6, 0, 0 }, 10),
+      kit.sound("SE_M_ICY_WIND"), hit(kit, 0, 0, 1), kit.shake("target", 4, 10), splinters(kit, 10),
+      kit.flash(blue, { on = "target", speed = 2 })[1], crystals(kit, 7, true),
+      kit.wait(), kit.task("BlendBattleAnimPal", { 1, 1, 6, 0, 0 }, 10),
     }, { colors = { SHARP_TEETH = blue, IMPACT = blue } })
   end,
 }

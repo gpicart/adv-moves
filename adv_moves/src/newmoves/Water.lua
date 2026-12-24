@@ -14,6 +14,18 @@ local function spray(kit, who, count)
   return out
 end
 
+-- Round water in two sizes, with light and shade on it: a maker of steps
+-- moved by the engine's `callback` with its arguments.  The big ones are
+-- red: paint RED_ORB.
+local function water(kit, callback)
+  local small, big = kit.part("REVERSAL", "ReversalOrb"), kit.part("HIDDEN_POWER", "HiddenPowerOrb")
+  return function(args, size, who)
+    local op = (size == "big" and big or small)(args, { on = who or "user" })
+    op.callback = callback
+    return op
+  end
+end
+
 local function dash(kit, to)
   return kit.part("DOUBLE_EDGE", "SlideMonToOffset")({ 0, to[1], to[2], 1, to[3] })
 end
@@ -29,19 +41,14 @@ Moves.AQUA_JET = {
   effect = "QUICK_ATTACK", flags = { kingsRock = true },
   description = "Dashes in a jet of water. It always goes first.",
   standIn = "QUICK_ATTACK",
-  -- The user shoots off in a jet of water and bursts on the target.
+  -- The user shoots off in a splash and bursts on the target.
   anim = function(kit)
-    local jet = kit.part("WATER_GUN", "WaterGunProjectile")
-    local trail = {}
-    for i, y in ipairs({ 0, 12, -6, 6, -2, 14, 2, 8, -4, 4 }) do
-      trail[i] = { jet({ 4, y, 0, y, 9, 0 }, { tag = "WATER_ORB" }), kit.delay(1) }
-    end
     return kit.script({
       kit.sound("SE_M_DIVE", "user"), spray(kit, "user", 2),
-      dash(kit, { 72, -28, 7 }), trail,
-      kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 4, 8), spray(kit, "target", 3),
-      kit.delay(8), back(kit, 6),
-    }, { colors = { WATER_ORB = kit.rgb(6, 16, 31) } })
+      dash(kit, { 72, -28, 7 }), spray(kit, "user", 3),
+      kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 4, 8), spray(kit, "target", 4),
+      kit.delay(6), back(kit, 6),
+    })
   end,
 }
 
@@ -51,20 +58,25 @@ Moves.LIQUIDATION = {
   effect = "DEFENSE_DOWN_HIT", chance = 20,
   description = "A slam of heavy water. May lower DEFENSE.",
   standIn = "CRABHAMMER",
-  -- Water whirls in round the target, then crushes it in one heavy blow.
+  -- Water gathers in the user from all round, then it slams into the target
+  -- with all of it.
   anim = function(kit)
-    local orb, whirl = kit.part("WHIRLPOOL", "Whirlpool"), {}
-    for i = 0, 7 do
-      whirl[#whirl + 1] = orb({ 0, 30 - i * 3, 256 + i * 24, 26 - i * 2, 9, i % 2 == 0 and 44 or -44, 1 })
-      whirl[#whirl + 1] = kit.delay(2)
+    local drop, charge, blue = water(kit, "PowerAbsorptionOrb"), {}, kit.rgb(4, 12, 31)
+    local from = { { 40, -20 }, { -40, 8 }, { 14, -44 }, { -30, -32 }, { 44, 10 }, { -8, -46 }, { -44, -14 },
+      { 30, -36 } }
+    for round = 1, 2 do
+      for i, at in ipairs(from) do
+        charge[#charge + 1] = { drop({ at[1], at[2], 14 }, (i + round) % 2 == 0 and "big" or "small"), kit.delay(2) }
+      end
     end
     return kit.script({
-      kit.sound("SE_M_WHIRLPOOL"), whirl, kit.delay(6),
-      kit.lunge(5, 5), kit.delay(5), kit.sound("SE_M_CRABHAMMER"),
-      splat(kit, 0, 0, 0), splat(kit, -14, 10, 1), splat(kit, 14, 10, 1),
-      kit.task("ScaleMonAndRestore", { 10, -12, 8, 1, 0 }), kit.shake("target", 6, 12),
-      kit.flash(kit.rgb(4, 10, 31), { on = "target", speed = 2 })[1], spray(kit, "target", 3),
-    }, { colors = { WATER_IMPACT = kit.rgb(6, 10, 28), WATER_ORB = kit.rgb(6, 14, 30) } })
+      kit.sound("SE_M_WHIRLPOOL", "user"), kit.task("BlendBattleAnimPal", { 2, 3, 0, 9, blue }, 10), charge,
+      kit.shake("user", 1, 6), kit.delay(14),
+      kit.sound("SE_M_DIVE", "user"), dash(kit, { 72, -28, 6 }), spray(kit, "user", 3),
+      kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), splat(kit, -16, 10, 1), splat(kit, 16, 10, 1),
+      kit.part("DIVE", "DiveWaterSplash")({ 1 }, { on = "target" }), kit.shake("target", 6, 12),
+      spray(kit, "target", 4), kit.delay(8), back(kit, 8), kit.task("BlendBattleAnimPal", { 2, 1, 9, 0, blue }, 10),
+    }, { colors = { WATER_IMPACT = kit.rgb(6, 10, 28), RED_ORB = kit.rgb(4, 14, 31) } })
   end,
 }
 
@@ -73,20 +85,21 @@ Moves.AQUA_TAIL = {
   category = "physical", contact = true,
   description = "Swings its tail like a wave in a storm.",
   standIn = "WATERFALL",
-  -- The user swings round and its tail comes down as a crest of water.
+  -- The user swings round and a tail of water whips over onto the target.
   anim = function(kit)
-    local drop, crest = kit.part("WATER_GUN", "WaterGunProjectile"), {}
-    for i = 0, 5 do
-      crest[#crest + 1] = drop({ 0, -10 - i * 4, 8 - i * 4, -12 + i * 5, 14, -34 - i * 3 }, { tag = "WATER_ORB" })
-      crest[#crest + 1] = kit.delay(1)
+    local drop, fling = kit.part("DIVE", "SprayWaterDroplet"), {}
+    for i = 0, 11 do  -- thrown off the tail as it comes round
+      local op = drop({ 0, -12 + i % 3 * 5, 14 - i % 5 * 7, -16 + i % 4 * 7, 14, -30 - i % 3 * 7 }, { on = "user" })
+      op.callback = "ThrowProjectile"
+      fling[#fling + 1] = { op, kit.delay(i % 2) }
     end
     return kit.script({
       kit.sound("SE_M_TAIL_WHIP", "user"), kit.task("TranslateMonEllipticalRespectSide", { 0, 14, 5, 1, 4 }),
-      kit.delay(5), crest, kit.delay(6),
+      kit.delay(5), fling, kit.delay(5),
       kit.sound("SE_M_WATERFALL"), kit.part("KNOCK_OFF", "KnockOffStrike")({ -16, -16 }, { on = "target" }),
       kit.delay(8),
-      splat(kit, 0, 4, 0), kit.shake("target", 5, 10), spray(kit, "target", 3),
-    }, { colors = { SLAM_HIT_2 = kit.rgb(6, 16, 31), WATER_ORB = kit.rgb(6, 16, 31) } })
+      splat(kit, 0, 4, 0), splat(kit, 14, 12, 1), kit.shake("target", 5, 10), spray(kit, "target", 4),
+    }, { colors = { SLAM_HIT_2 = kit.rgb(6, 16, 31) } })
   end,
 }
 
@@ -96,15 +109,19 @@ Moves.WAVE_CRASH = {
   effect = "DOUBLE_EDGE",
   description = "Rams the foe inside a wave. It also hurts the user.",
   standIn = "DOUBLE_EDGE",
-  -- A great wave covers the field, and the user bursts out of it.
+  -- A great wave rises and the user rides in on it, onto the target.  From
+  -- the foe's side the wave comes down the screen, later and slower.
   anim = function(kit)
-    return kit.script({
-      kit.sound("SE_M_SURF", "both"), kit.task("CreateSurfWave", { 0 }), kit.delay(58),
-      kit.sound("SE_M_DIVE", "user"), spray(kit, "user", 3), dash(kit, { 92, -34, 8 }), kit.delay(8),
-      kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 8, 16),
-      kit.part("DIVE", "DiveWaterSplash")({ 1 }, { on = "target" }), kit.sound("SE_M_DIVE"),
-      spray(kit, "target", 4), kit.delay(8), back(kit, 12), kit.delay(13), kit.shake("user", 3, 8),
-    })
+    local function ride(wait, frames)
+      return kit.script({
+        kit.sound("SE_M_SURF", "both"), kit.task("CreateSurfWave", { 0 }), kit.delay(wait),
+        dash(kit, { 92, -34, frames }), spray(kit, "user", math.floor(frames / 3)),  -- 3 frames each
+        kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 8, 16),
+        kit.part("DIVE", "DiveWaterSplash")({ 1 }, { on = "target" }), kit.sound("SE_M_DIVE"),
+        spray(kit, "target", 4), kit.delay(20), back(kit, 14), kit.delay(15), kit.shake("user", 3, 8),
+      })
+    end
+    return kit.bySide(ride(8, 34), ride(34, 50))
   end,
 }
 
@@ -124,10 +141,11 @@ Moves.SCALD = {
   end,
   -- A pale, boiling stream; the target turns red and steams.
   anim = function(kit)
-    local orb, puff = kit.part("HYDRO_PUMP", "HydroPumpOrb"), kit.part("OCTAZOOKA", "OctazookaSmoke")
+    local drop, puff = water(kit, "ToTargetInSinWave"), kit.part("OCTAZOOKA", "OctazookaSmoke")
     local stream, steam, red = {}, {}, kit.rgb(31, 6, 2)
     for i = 1, 14 do
-      stream[i] = { orb({ 10, 4, 0, i % 3 * 3 }), kit.delay(2) }
+      stream[i] = { drop({ 10, 4, 0, i % 3 * 3 }, "big"), drop({ 10, 4, 0, 11 - i % 3 * 3 }), kit.delay(1),
+        drop({ 10, 4, 0, 6 }, "big"), kit.delay(1) }
     end
     local spots = { { -14, 8 }, { 12, 2 }, { -4, -8 }, { 18, -12 }, { -18, -14 }, { 4, -20 }, { -8, -26 }, { 14, -30 } }
     for i, at in ipairs(spots) do
@@ -137,7 +155,7 @@ Moves.SCALD = {
       kit.sound("SE_M_HYDRO_PUMP", "user"), kit.task("StartSinAnimTimer", { 100 }, 5), stream,
       kit.shake("target", 2, 24), kit.task("BlendBattleAnimPal", { 4, 2, 0, 9, red }, 10), stream,
       kit.sound("SE_M_FLAME_WHEEL2"), steam, kit.task("BlendBattleAnimPal", { 4, 2, 9, 0, red }, 10),
-    }, { colors = { WATER_ORB = kit.rgb(20, 26, 31), GRAY_SMOKE = kit.rgb(28, 29, 31) } })
+    }, { colors = { RED_ORB = kit.rgb(10, 21, 31), BLUE_ORB = kit.rgb(12, 23, 31), GRAY_SMOKE = kit.rgb(28, 29, 31) } })
   end,
 }
 
