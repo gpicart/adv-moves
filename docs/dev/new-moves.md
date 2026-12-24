@@ -78,6 +78,11 @@ So two types' PRs never touch the same file.
    recolour, cut and mix, not to play whole one after another. Compare it
    with the moves it takes them from.
 
+   Sounds go by name (`se = "SE_M_COMET_PUNCH"`, from the engine's
+   `se_ids.lua`): the numbers differ between Hoenn's games and FireRed and
+   LeafGreen. Ruby and Sapphire lack many of Emerald's sheets: use only
+   sheets the five games have.
+
    A script is a list of steps, so a move can also write its own. The
    sheets' names are the `tag` of its `loadspritegfx` steps, in the
    imported game's `pokemon/battle_anims/pack.lua`.

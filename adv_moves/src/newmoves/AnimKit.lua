@@ -97,7 +97,8 @@ function Kit.flash(color, opts)
   }
 end
 
--- One blow on the target: its fist or foot, the splat under it and a sound.
+-- One blow on the target: its fist or foot, the splat under it and a sound
+-- (by name: the numbers are not the same in FireRed and LeafGreen).
 local PART = { fist = 0, kick = 1, stomp = 2, left = 3, right = 4 }
 local function blow(out, hit, big)
   out[#out + 1] = { op = "createsprite", template = "gFistFootSpriteTemplate", callback = "BasicFistOrFoot",
@@ -106,7 +107,7 @@ local function blow(out, hit, big)
   out[#out + 1] = { op = "createsprite", template = "gBasicHitSplatSpriteTemplate", callback = "HitSplatBasic",
     tag = "IMPACT", animBattler = "target", subpriority = 3, w = 32, h = 32,
     args = { hit.x, hit.y, 1, big and 0 or 2 } }
-  out[#out + 1] = { op = "playsewithpan", se = big and 141 or 139, pan = 63 }
+  out[#out + 1] = { op = "playsewithpan", se = big and "SE_M_MEGA_KICK2" or "SE_M_COMET_PUNCH", pan = 63 }
 end
 
 -- The user steps in and lands hits = { { x =, y =, part = }, ... } from the
