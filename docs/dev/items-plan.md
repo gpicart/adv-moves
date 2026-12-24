@@ -12,6 +12,7 @@ Status: proposed (2026-12-24); nothing coded.
 - Inside adv_moves, not a mod or a repository of their own.
 - Strong items from the third badge on, for the bosses; how the player
   gets them is ours to propose.
+- Bags without a limit of places, and a second clerk to sell these.
 
 ## The items
 
@@ -48,26 +49,43 @@ ITEM DATA also brings two kinds of old items to their modern numbers:
 | --- | --- | --- |
 | ITEM DATA | MODERN / ORIGINAL | MODERN |
 | ITEM SHOPS | on / off | on |
+| BAG SPACE | UNLIMITED / ORIGINAL | UNLIMITED |
 
 The new items have no switch: with ITEM SHOPS off and no adv_challenge,
 nothing in the game hands them out, and a save that holds one keeps it.
 
 ## Where the player gets them
 
-With ITEM SHOPS on, from three badges, on any difficulty. Every general
-mart (one that sells healing items or Poke Balls; not the TM, vitamin, stone
-or decoration counters, nor the vending machines) adds, after its own rows:
+With ITEM SHOPS on, from three badges, on any difficulty, every town mart
+has a second clerk, who sells only things to hold:
 
 1. the ten items;
 2. Leftovers, Choice Band and Shell Bell, at 4,000;
 3. the type items and the Fairy Feather, at 1,000.
 
-A row the mart already sells is not repeated. In the Emerald and FireRed
-lists read so far no mart sells Leftovers, Choice Band or a type item.
+The clerk who was there keeps their own list. In the five games a town mart
+has one clerk (11 marts in Hoenn, 12 in Kanto and the islands); only the
+department stores, Fortree's decoration shop and Slateport's market have
+more. Those, the League and Two Island's stall stay as they are.
+
+The new clerk stands behind the counter, one tile above the other, and is
+spoken to across the register. The tile in front of the lower counter was
+tried first: in Emerald and FR/LG it reads the Mystery Gift questionnaire.
+
+A customer stands still where the player would in two marts (Verdanturf, and
+Vermilion in FR/LG): there, that customer moves one tile to the right.
 
 A shop's price is the item's own, and selling pays half of it. Choice Band
 is 100 in the ROM, so the old items on the list get the prices above while
 ITEM SHOPS is on; a Leftovers found in the world then sells for 2,000.
+
+## The bag
+
+With BAG SPACE on UNLIMITED every pocket holds any number of different
+items. How many of one item a place holds stays as in each game. With
+ORIGINAL, or without the mod, a pocket over its size keeps what it has and
+takes no new item until there is room. The PC's item storage and the
+Battle Pyramid's own bag do not change.
 
 ## What was checked (gen1recomp v0.4.20)
 
@@ -87,6 +105,16 @@ Run with a throwaway mod on Emerald, FireRed and Ruby:
   FR/LG) and `drawItemIcon` (`src/ui/game3/rse/bag_chrome.lua`, Emerald).
   Ruby and Sapphire's bag draws no item icons.
 
+Run with a throwaway driver on the five games:
+
+- A second clerk added with the engine's runtime objects, in every town
+  mart: speaking to them across the register opens a shop. Viridian's
+  answered with Oak's parcel instead, as that clerk's own script does at
+  the start of the game; the new clerk has a script of their own.
+- With `ItemsData.CAPACITY` raised, 139 different items fit in the ITEMS
+  pocket, the bag scrolls to the last, and they are all there after saving
+  and continuing without the change.
+
 Read in the code, to be proved in its pull request:
 
 - The player's move menu knows only Choice Band's number
@@ -99,11 +127,11 @@ Read in the code, to be proved in its pull request:
   or `Engine.speedOf` runs, once when they nest.
 - After a move: a wrap of `Engine.moveEndEffects` for Life Orb and Rocky
   Helmet (contact is bit 0 of the move's `flags`).
-- Marts: `Marts.itemsFor(key)` answers the list, and only `openShop`
-  (`scripting/adapters.lua`) asks it.
-- Ruby and Sapphire's ITEMS pocket has 20 slots, Emerald's 30, FR/LG's 42.
-  Thirty more items can be bought here, so the pocket grows to 60 in R/S/E
-  and FR/LG, if drawing and saving a longer pocket hold up in the driver.
+- Marts: `ShopMenu.show({items, session, onClose})` opens a shop with any
+  list. The clerk needs a script of their own, and is not saved: they are
+  added again when a game loads and when the third badge is won.
+- `ItemsData.applyProfile` fills the pockets' sizes again when the game
+  changes, so BAG SPACE is set after it.
 
 ## The other mods and threads
 
@@ -126,7 +154,8 @@ Read in the code, to be proved in its pull request:
    the AI, Struggle when nothing is left; Focus Sash and its return after the
    battle; Rocky Helmet. Doubles, Substitute, multi-hit moves, Trick and
    Knock Off. The names go to adv_challenge's thread.
-3. **Marts.** ITEM SHOPS, the prices and the pocket's size.
+3. **Marts and bag.** ITEM SHOPS with the second clerk and the prices;
+   BAG SPACE.
 4. **Icons.** A mock first, then the mod's own 24x24 drawings, in the bag,
    the marts and the PC. Until then the item shows no icon in FR/LG and
    the arrow in Emerald.
