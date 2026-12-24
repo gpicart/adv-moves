@@ -1,33 +1,45 @@
 -- The animations of the new Steel moves (docs/dev/new-moves.md, AnimKit.lua).
--- A sprite is `kit.part`: a native sprite's frames; `moved` gives it
--- another one's movement (the engine's callback) and that one's arguments.
+-- A sprite is `kit.part`: one of a native move's, with its arguments.
 local Anims = {}
 
-local function moved(callback, op)
-  op.callback = callback
-  return op
+-- A sheet's first frame as it is, 32x32 if no size: no scaling, no frames.
+local function plain(sheet, callback, args, opts)
+  local size = opts.size or 32
+  return { op = "createsprite", template = "gAdvPlainSpriteTemplate", callback = callback, tag = sheet,
+    w = size, h = size, animBattler = opts.on == "target" and "target" or "attacker", subpriority = opts.sub or 2,
+    args = args }
+end
+
+-- That sprite thrown from beside the user to the target in `frames` frames.
+local function thrown(sheet, y, frames, opts)
+  return plain(sheet, "TranslateAnimSpriteToTargetMonLocation", { 24, y, 0, opts.to or 0, frames, 0 }, opts or {})
 end
 
 local function fade(kit, color, from, to)
   return { kit.task("BlendBattleAnimPal", { 1, 1, from, to, color }, 10), kit.wait() }
 end
 
--- Fists shot from the user like bullets, each with its own hit.
+-- The user darts about, leaving its image behind, and three steel fists
+-- land one on another.
 function Anims.bulletPunch(kit)
   local steel = kit.rgb(15, 18, 24)
   local fist, splat = kit.part("MACH_PUNCH", "FistFoot"), kit.part("IRON_TAIL", "BasicHitSplat")
-  local steps = { kit.flash(kit.rgb(24, 26, 31), { on = "user", speed = 1, strength = 12 })[1], kit.delay(6) }
-  for i, at in ipairs({ { -10, -14 }, { 12, 6 }, { -6, 12 }, { 14, -12 }, { 0, 0 } }) do
-    local last = i == 5
-    steps[#steps + 1] = {
-      moved("TranslateAnimSpriteToTargetMonLocation", fist({ 16, at[2], at[1], at[2], 6, 0 }, { on = "user" })),
-      kit.sound("SE_M_RAZOR_WIND2", "user"), kit.delay(6),
-      splat({ at[1], at[2], 1, last and 0 or 2 }),
+  local ring = kit.part("SOFTBOILED", "ThinRingExpanding")
+  local function punch(x, y, last)
+    return {
+      fist({ x, y, last and 14 or 5, 1, 0 }), kit.delay(1), splat({ x, y, 1, last and 0 or 2 }),
       kit.sound(last and "SE_M_MEGA_KICK2" or "SE_M_COMET_PUNCH", "target"),
-      kit.task("ShakeMon", { 1, last and 5 or 2, 0, last and 8 or 2, 1 }), kit.delay(1),
+      kit.task("ShakeMon", { 1, last and 6 or 3, 0, last and 9 or 2, 1 }), kit.delay(4),
     }
   end
-  return kit.script(steps, { colors = { HANDS_AND_FEET = steel, IMPACT = kit.rgb(31, 26, 8) }, behind = "target" })
+  return kit.script({
+    kit.sound("SE_M_DETECT", "user"), kit.flash(kit.rgb(24, 26, 31), { on = "user", speed = 0, strength = 12 })[1],
+    kit.task("TranslateMonElliptical", { 0, 28, 5, 3, 5 }), kit.task("TraceMonBlended", { 0, 3, 6, 12 }),
+    kit.sound("SE_M_RAZOR_WIND2", "user"), kit.delay(12), kit.sound("SE_M_RAZOR_WIND2", "user"), kit.delay(14),
+    punch(-14, -10), punch(14, 6), punch(0, -2, true), ring({ 0, 0, 1, 1 }, { on = "target" }),
+    kit.flash(kit.rgb(31, 31, 31), { on = "target", speed = 1, strength = 12 })[1],
+  }, { colors = { HANDS_AND_FEET = steel, IMPACT = kit.rgb(31, 26, 8), THIN_RING = kit.rgb(24, 27, 31) },
+    behind = "target" })
 end
 
 -- The body turns to metal, draws back and rams head first: sparks fly.
@@ -51,48 +63,71 @@ function Anims.ironHead(kit)
     SPARKLE_4 = kit.rgb(16, 19, 26) }, behind = "target" })
 end
 
--- Light gathers on a mirror in front of the user and shoots off it.
+-- The body shines like a mirror inside an aura of light; the light leaves
+-- it as a ball and bursts into glints.
 function Anims.mirrorShot(kit)
-  local wall, glint = kit.part("BARRIER", "BarrierWall"), kit.part("DISABLE", "SpinningSparkle")
-  local star, shard = kit.part("GIGA_DRAIN", "HealingBlueStar"), kit.part("BRICK_BREAK", "BrickBreakWallShard")
-  local shots = {}
-  for i, y in ipairs({ -8, 8, 0 }) do
-    shots[i] = { moved("TranslateAnimSpriteToTargetMonLocation", star({ 36, y, 0, y, 9, 0 }, { on = "user" })),
-      kit.sound("SE_M_SWIFT", "user"), kit.delay(5) }
-  end
-  local function piece(x, y, frame)
-    return moved("RockFragment", shard({ 0, 0, x, y, 18, frame }, { on = "target" }))
+  local ring = kit.part("SOFTBOILED", "ThinRingExpanding")
+  local flame, glint = kit.part("ENDURE", "EndureEnergy"), kit.part("DISABLE", "SpinningSparkle")
+  local held, star = kit.part("ANCIENTPOWER", "AncientPowerRock"), kit.part("GIGA_DRAIN", "HealingBlueStar")
+  local aura, glints = {}, {}
+  for i, x in ipairs({ -22, 14, -6, 24, -16, 6, 20, -12 }) do aura[i] = { flame({ 0, x, 26, 2 }), kit.delay(4) } end
+  for i, at in ipairs({ { -16, -14 }, { 14, 8 }, { 12, -18 }, { -12, 12 }, { 0, -2 } }) do
+    glints[i] = { star({ at[1], at[2], 1, 0 }, { on = "target" }), kit.delay(3) }
   end
   return kit.script({
-    wall({ 40, 0, 10169 }), kit.sound("SE_M_REFLECT", "user"), kit.delay(14),
-    glint({ 34, -14 }), kit.delay(8), glint({ 44, 10 }), kit.delay(10), shots, kit.delay(4),
+    kit.task("MetallicShine", { 1, 0, 0 }, 5), kit.sound("SE_M_REFLECT", "user"), ring({ 0, 0, 0, 0 }), aura,
+    kit.delay(10), held({ 24, -4, 0, 22, 0 }, { tag = "SPHERE_TO_CUBE", on = "user" }), glint({ 24, -8 }),
+    kit.sound("SE_M_DETECT", "user"), kit.delay(20),
+    thrown("SPHERE_TO_CUBE", -4, 16, {}), kit.sound("SE_M_SWIFT", "user"), kit.delay(15),
     kit.flash(kit.rgb(31, 31, 31), { on = "target", speed = 1, times = 2, strength = 16 })[1],
-    piece(-36, -30, 0), piece(38, -26, 0), piece(-30, 28, 0), piece(34, 30, 0),
-    star({ 0, 0, 1, 0 }, { on = "target" }), kit.sound("SE_M_BRICK_BREAK", "target"),
-    kit.task("ShakeMon", { 1, 3, 0, 8, 1 }),
-  }, { colors = { BLUE_STAR = kit.rgb(22, 26, 31), TORN_METAL = kit.rgb(20, 24, 30) }, behind = "user" })
+    ring({ 0, 0, 1, 1 }, { on = "target" }), kit.sound("SE_M_MORNING_SUN", "target"),
+    kit.task("ShakeMon", { 1, 3, 0, 8, 1 }), glints, kit.wait(), kit.task("SetGrayscaleOrOriginalPal", { 0, 1 }, 5),
+  }, { colors = { FOCUS_ENERGY = kit.rgb(20, 26, 31), THIN_RING = kit.rgb(22, 27, 31), BLUE_STAR = kit.rgb(18, 25, 31),
+    SPHERE_TO_CUBE = kit.rgb(16, 25, 31), SPARKLE_4 = kit.rgb(20, 26, 31) } })
 end
 
--- Light drawn in, one silver ball of it and the beam behind.
+-- A silver ball in its own glow, always of one size: held, then fired with
+-- rings and sparks behind it.
+local function silverBall(kit)
+  local held = kit.part("ANCIENTPOWER", "AncientPowerRock")
+  local ring, glint = kit.part("SOFTBOILED", "ThinRingExpanding"), kit.part("DISABLE", "SpinningSparkle")
+  local trail = {}
+  local function glow(callback, args)
+    return plain("ROUND_WHITE_HALO", callback, args, { size = 64, sub = 1 })
+  end
+  for i = 1, 8 do
+    local y = (i % 3 - 1) * 14
+    trail[i] = { thrown("SPARKLE_6", y - 4, 20, { size = 16, to = y, sub = 3 }), kit.delay(2) }
+  end
+  return {
+    held({ 24, -4, 0, 32, 0 }, { tag = "SPHERE_TO_CUBE", on = "user" }), glow("RaiseSprite", { 24, -4, 0, 32, 0 }),
+    kit.sound("SE_M_CHARGE", "user"), kit.task("ShakeMon", { 0, 2, 0, 12, 1 }),
+    glint({ 10, -22 }), kit.delay(8), glint({ 38, 8 }), kit.delay(8), glint({ 36, -20 }), kit.delay(10),
+    ring({ 24, -4, 0, 0 }, { on = "user" }),
+    thrown("SPHERE_TO_CUBE", -4, 20, {}),
+    glow("TranslateAnimSpriteToTargetMonLocation", { 24, -4, 0, 0, 20, 0 }),
+    kit.sound("SE_M_HYPER_BEAM", "user"), kit.delay(2), trail, kit.delay(2),
+  }
+end
+
+-- Light drawn in, then the silver ball of it.
 function Anims.flashCannon(kit)
-  local silver, dark = kit.rgb(22, 25, 31), kit.rgb(2, 3, 6)
-  local inward, orb = kit.part("SOLARBEAM", "PowerAbsorptionOrb"), kit.part("HYPER_BEAM", "HyperBeamOrb")
-  local ball, boom = kit.part("PSYCHO_BOOST", "PsychoBoostOrb"), kit.part("SELFDESTRUCT", "Explosion")
-  local steps = { fade(kit, dark, 0, 10) }
+  local silver, dark = kit.rgb(20, 23, 29), kit.rgb(2, 3, 6)
+  local inward, boom = kit.part("SOLARBEAM", "PowerAbsorptionOrb"), kit.part("SELFDESTRUCT", "Explosion")
+  local ring, gather = kit.part("SOFTBOILED", "ThinRingExpanding"), {}
   local from = { { 40, 40 }, { -40, -40 }, { 0, 40 }, { 0, -40 }, { 40, -20 }, { -40, 20 }, { -20, -40 }, { 20, 40 } }
   for i, at in ipairs(from) do
-    steps[#steps + 1] = { inward({ at[1], at[2], 16 }, { on = "user" }),
+    gather[i] = { inward({ at[1], at[2], 16 }, { on = "user" }),
       i % 2 == 1 and kit.sound("SE_M_ABSORB", "user") or {}, kit.delay(4) }
   end
-  steps[#steps + 1] = { kit.delay(10), kit.sound("SE_M_HYPER_BEAM", "user"),
-    kit.task("ShakeMon", { 0, 2, 0, 12, 1 }),
-    moved("TranslateAnimSpriteToTargetMonLocation", ball({ 20, 0, 0, 0, 18, 0 }, { on = "user" })) }
-  for _ = 1, 9 do steps[#steps + 1] = { orb(), orb(), kit.delay(2) } end
-  steps[#steps + 1] = {
-    kit.flash(kit.rgb(31, 31, 31), { on = "all", speed = 1, strength = 13 })[1], kit.sound("SE_M_EXPLOSION", "target"),
-    kit.task("ShakeMon2", { 1, 5, 0, 16, 1 }), boom({ 0, 0, 1, 0 }, { on = "target" }), kit.delay(5),
-    boom({ 14, -14, 1, 0 }, { on = "target" }), boom({ -14, 14, 1, 0 }, { on = "target" }) }
-  return kit.script(steps, { colors = { ORBS = silver, CIRCLE_OF_LIGHT = silver, EXPLOSION = silver } })
+  return kit.script({
+    fade(kit, dark, 0, 10), gather, kit.delay(6), silverBall(kit),
+    kit.flash(kit.rgb(31, 31, 31), { on = "all", speed = 1, strength = 15 })[1], kit.sound("SE_M_EXPLOSION", "target"),
+    kit.task("ShakeMon2", { 1, 5, 0, 16, 1 }), ring({ 0, 0, 1, 1 }, { on = "target" }),
+    boom({ 0, 0, 1, 0 }, { on = "target" }), kit.delay(5), boom({ 16, -16, 1, 0 }, { on = "target" }), kit.delay(3),
+    boom({ -16, 14, 1, 0 }, { on = "target" }), ring({ 0, 0, 1, 1 }, { on = "target" }),
+  }, { colors = { ORBS = silver, SPHERE_TO_CUBE = silver, EXPLOSION = silver, SPARKLE_6 = kit.rgb(26, 28, 31),
+    THIN_RING = silver, SPARKLE_4 = kit.rgb(28, 30, 31) } })
 end
 
 -- The user spins inside steel rings, dashes, and the rings go on around

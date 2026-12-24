@@ -8,6 +8,19 @@ local function moved(callback, op)
   return op
 end
 
+-- A sheet's first frame as it is, 32x32 if no size: no scaling, no frames.
+local function plain(sheet, callback, args, opts)
+  local size = opts.size or 32
+  return { op = "createsprite", template = "gAdvPlainSpriteTemplate", callback = callback, tag = sheet,
+    w = size, h = size, animBattler = opts.on == "target" and "target" or "attacker", subpriority = opts.sub or 2,
+    args = args }
+end
+
+-- That sprite thrown from beside the user to the target in `frames` frames.
+local function thrown(sheet, y, frames, opts)
+  return plain(sheet, "TranslateAnimSpriteToTargetMonLocation", { 24, y, 0, opts.to or 0, frames, 0 }, opts or {})
+end
+
 -- Pieces flying out of the target: { { sideways speed, height }, ... }.
 local OUT = { { 160, -30 }, { -256, -42 }, { 128, -14 }, { 416, -38 }, { -128, -22 }, { -384, -31 } }
 local function burst(sprite, tag, first, last)
@@ -35,24 +48,27 @@ function Anims.pixieSlap(kit)
   }, { colors = { HANDS_AND_FEET = pink, IMPACT = pink, SPARKLE_6 = kit.rgb(31, 20, 27) }, behind = "target" })
 end
 
--- A wound-up ram in the dark; the foe's spirit comes off in shards.
+-- The user burns with a pink aura, rams in the dark, and stars burst out
+-- of the foe.
 function Anims.spiritBreak(kit)
   local magenta, night = kit.rgb(30, 6, 22), kit.rgb(8, 0, 10)
   local splat, ring = kit.part("IRON_TAIL", "BasicHitSplat"), kit.part("SOFTBOILED", "ThinRingExpanding")
-  local shard, slide = kit.part("BRICK_BREAK", "BrickBreakWallShard"), kit.part("BODY_SLAM", "SlideMonToOriginalPos")
-  local function piece(x, y, frame)
-    return moved("RockFragment", shard({ 0, 0, x, y, 22, frame }, { on = "target" }))
+  local flame, slide = kit.part("ENDURE", "EndureEnergy"), kit.part("BODY_SLAM", "SlideMonToOriginalPos")
+  local aura, stars = {}, {}
+  for i, x in ipairs({ -22, 14, -6, 24, -16, 6 }) do aura[i] = { flame({ 0, x, 26, 2 }), kit.delay(4) } end
+  for i, to in ipairs({ { -52, -30 }, { 52, -30 }, { -58, 14 }, { 58, 14 }, { 0, -56 } }) do
+    stars[i] = plain("YELLOW_STAR", "RockFragment", { 0, 0, to[1], to[2], 24, 0 }, { on = "target" })
   end
   return kit.script({
-    fade(kit, night, 0, 10),
+    fade(kit, night, 0, 10), kit.sound("SE_M_DRAGON_RAGE", "user"), aura,
     kit.task("WindUpLunge", { 0, -24, 8, 23, 10, 40, 10 }, 5), kit.sound("SE_M_TAKE_DOWN", "user"), kit.delay(34),
     splat({ 0, 0, 1, 0 }), kit.sound("SE_M_MEGA_KICK2", "target"),
     kit.flash(kit.rgb(31, 18, 28), { on = "target", speed = 2, strength = 14 })[1],
-    kit.task("ShakeMon2", { 1, 5, 0, 14, 1 }), ring({ 0, 0, 1, 1 }),
-    piece(-44, -36, 0), piece(44, -36, 0), piece(-52, 10, 0), piece(52, 10, 0), piece(0, -52, 0), piece(0, 40, 0),
-    kit.sound("SE_M_BRICK_BREAK", "target"), kit.wait(),
+    kit.task("ShakeMon2", { 1, 5, 0, 14, 1 }), ring({ 0, 0, 1, 1 }), stars,
+    kit.sound("SE_M_SWIFT", "target"), kit.wait(),
     slide({ 0, 0, 5 }), kit.wait(), fade(kit, night, 10, 0),
-  }, { colors = { IMPACT = magenta, TORN_METAL = magenta, THIN_RING = kit.rgb(31, 16, 26) }, behind = "target" })
+  }, { colors = { IMPACT = magenta, YELLOW_STAR = kit.rgb(31, 12, 24), THIN_RING = kit.rgb(31, 16, 26),
+    FOCUS_ENERGY = magenta }, behind = "target" })
 end
 
 -- A cry whose waves carry hearts.
@@ -74,25 +90,27 @@ function Anims.disarmingVoice(kit)
   return kit.script(steps, { colors = { THIN_RING = kit.rgb(31, 14, 24) } })
 end
 
--- A kiss blown to the foe; its strength comes back as hearts.
+-- A kiss blown to the foe; its strength comes back as Absorb's lights do.
 function Anims.drainingKiss(kit)
   local heart, star = kit.part("SWEET_KISS", "RedHeartBurst"), kit.part("GIGA_DRAIN", "HealingBlueStar")
-  local splat, taken = kit.part("IRON_TAIL", "BasicHitSplat"), kit.part("CHARM", "MagentaHeart")
+  local splat, light = kit.part("IRON_TAIL", "BasicHitSplat"), kit.part("ABSORB", "AbsorptionOrb")
+  local night = kit.rgb(8, 2, 7)
   local steps = {
     moved("TranslateAnimSpriteToTargetMonLocation", heart({ 20, -8, 0, 0, 26, 0 }, { on = "user" })),
     kit.sound("SE_M_CHARM", "user"), kit.wait(),
     splat({ 0, 0, 1, 1 }), burst(heart, "RED_HEART"), kit.sound("SE_M_ATTRACT2", "target"),
-    kit.task("ShakeMon", { 1, 0, 3, 6, 1 }), kit.delay(24),
+    kit.task("ShakeMon", { 1, 0, 3, 6, 1 }), kit.delay(24), fade(kit, night, 0, 10),
   }
-  local from = { { 0, 5, 12, 30 }, { 12, -14, -24, 36 }, { -12, 14, 26, 38 }, { 6, -4, -10, 30 }, { -8, 0, 34, 40 } }
+  local from = { { 0, 5, 8, 26 }, { 10, -5, -8, 26 }, { -10, 10, 16, 33 }, { 0, -5, -18, 33 }, { 10, 5, 28, 40 } }
   for round = 1, 2 do
     for i, args in ipairs(from) do
-      steps[#steps + 1] = { moved("AbsorptionOrb", taken(args, { on = "target" })),
-        i % 2 == round % 2 and kit.sound("SE_M_ABSORB_2", "target") or {}, kit.delay(5) }
+      steps[#steps + 1] = { light(args), i % 2 == round % 2 and kit.sound("SE_M_ABSORB_2", "target") or {},
+        kit.delay(4) }
     end
   end
   steps[#steps + 1] = { kit.delay(20), kit.sound("SE_M_MILK_DRINK", "user"), star({ -12, 8, 0, 0 }, { on = "user" }),
-    kit.delay(6), star({ 12, -8, 0, 0 }, { on = "user" }), kit.delay(6), star({ 0, 0, 0, 0 }, { on = "user" }) }
+    kit.delay(6), star({ 12, -8, 0, 0 }, { on = "user" }), kit.delay(6), star({ 0, 0, 0, 0 }, { on = "user" }),
+    kit.wait(), fade(kit, night, 10, 0) }
   return kit.script(steps, { colors = { IMPACT = kit.rgb(31, 12, 20), BLUE_STAR = kit.rgb(31, 14, 24) },
     behind = "target" })
 end
@@ -122,27 +140,37 @@ function Anims.dazzlingGleam(kit)
   }, { colors = { THIN_RING = rose, BLUE_STAR = kit.rgb(31, 16, 25), SPARKLE_4 = rose } })
 end
 
--- A moon rises over the user, gathers light and is thrown at the foe.
+-- The moon comes out; the user gathers its light into a ball beside it.
+local function moonlight(kit, held)
+  local moon, inward = kit.part("MOONLIGHT", "Moon"), kit.part("SOLARBEAM", "PowerAbsorptionOrb")
+  local light = {}
+  for i, at in ipairs({ { 44, -40 }, { 20, -48 }, { 50, -16 }, { -30, -44 }, { 36, -48 }, { -44, -20 }, { 8, -50 } }) do
+    light[i] = { inward({ at[1], at[2], 16 }), i % 2 == 1 and kit.sound("SE_M_ABSORB", "user") or {}, kit.delay(5) }
+  end
+  return {
+    kit.sound("SE_M_MOONLIGHT", "user"),
+    moved("RaiseSprite", moon({ 56, -28, -14, 20, 0 }, { sub = 76 })), kit.delay(18),
+    moved("RaiseSprite", moon({ 56, -42, 0, 110, 0 }, { sub = 76 })), light, kit.delay(6),
+    kit.sound("SE_M_CHARGE", "user"), held({ 24, -6, 0, 26, 0 }, { tag = "SPHERE_TO_CUBE", on = "user" }),
+  }
+end
+
+-- Moonlight thrown at the foe as a pink ball, sparkling behind it.
 function Anims.moonblast(kit)
   local night, rose = kit.rgb(3, 1, 10), kit.rgb(31, 17, 26)
-  local moon, spark = kit.part("MOONLIGHT", "Moon"), kit.part("SWEET_KISS", "RedHeartBurst")
-  local boom, orb = kit.part("SELFDESTRUCT", "Explosion"), kit.part("HYPER_BEAM", "HyperBeamOrb")
-  local light = {}
-  for i, x in ipairs({ -22, 16, -8, 24, 4, -16, 12 }) do
-    light[i] = { moved("RaiseSprite", orb({ x, 30, -46, 16, 0 }, { on = "user", sub = 3 })), kit.delay(5) }
-  end
+  local spark, boom = kit.part("SWEET_KISS", "RedHeartBurst"), kit.part("SELFDESTRUCT", "Explosion")
+  local held, glint = kit.part("ANCIENTPOWER", "AncientPowerRock"), kit.part("DISABLE", "SpinningSparkle")
+  local ring, trail = kit.part("SOFTBOILED", "ThinRingExpanding"), {}
+  for i = 1, 6 do trail[i] = { thrown("SPARKLE_6", i % 2 * 16 - 14, 18, { size = 16, sub = 3 }), kit.delay(2) } end
   return kit.script({
-    fade(kit, night, 0, 12), kit.sound("SE_M_MOONLIGHT", "user"),
-    moved("RaiseSprite", moon({ 4, 12, -28, 20, 0 }, { on = "user" })), kit.delay(18),
-    moved("RaiseSprite", moon({ 4, -16, 0, 62, 0 }, { on = "user" })), light, kit.delay(17),
-    moved("TranslateAnimSpriteToTargetMonLocation", moon({ 4, -16, 0, 0, 16, 0 }, { on = "user" })),
-    kit.sound("SE_M_HYPER_BEAM2", "user"), kit.delay(15),
+    fade(kit, night, 0, 12), moonlight(kit, held), glint({ 24, -8 }), kit.delay(24),
+    thrown("SPHERE_TO_CUBE", -6, 18, {}), kit.sound("SE_M_HYPER_BEAM2", "user"), kit.delay(2), trail, kit.delay(4),
     kit.flash(rose, { on = "all", speed = 1, strength = 12 })[1], kit.sound("SE_M_SELF_DESTRUCT", "target"),
-    kit.task("ShakeMon2", { 1, 5, 0, 20, 1 }), burst(spark, "SPARKLE_6"),
-    boom({ 0, 0, 1, 0 }, { on = "target" }), kit.delay(5),
-    boom({ 18, -14, 1, 0 }, { on = "target" }), kit.delay(5),
-    boom({ -18, 12, 1, 0 }, { on = "target" }), burst(spark, "SPARKLE_6"),
-  }, { colors = { MOON = kit.rgb(30, 24, 28), EXPLOSION = rose, SPARKLE_6 = kit.rgb(31, 22, 28), ORBS = rose } })
+    kit.task("ShakeMon2", { 1, 5, 0, 20, 1 }), burst(spark, "SPARKLE_6"), ring({ 0, 0, 1, 1 }, { on = "target" }),
+    boom({ 0, 0, 1, 0 }, { on = "target" }), kit.delay(5), boom({ 18, -14, 1, 0 }, { on = "target" }), kit.delay(5),
+    boom({ -18, 12, 1, 0 }, { on = "target" }),
+  }, { colors = { MOON = kit.rgb(30, 28, 20), EXPLOSION = rose, SPARKLE_6 = kit.rgb(31, 22, 28), ORBS = rose,
+    SPHERE_TO_CUBE = kit.rgb(31, 12, 24), THIN_RING = rose, SPARKLE_4 = rose } })
 end
 
 return Anims
