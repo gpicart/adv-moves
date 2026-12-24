@@ -142,6 +142,34 @@ check(ops(own) == "loadspritegfx createvisualtask loadspritegfx monbg setalpha c
 check(own[6].args[2] == 2 and own[8].args[1] == 5 and own[8].tag == "MOON" and own[8].tag_idx == nil
   and own[8].animBattler == "attacker" and own[8].callback == "Star", "a part keeps what is not changed")
 check(labels[4][1].args[1] == 1 and labels[4][1].tag == "STAR", "the native sprite is left alone")
+local first, last = { { op = "end" } }, { { op = "end" } }
+local turns = AnimKit.build(function(kit) return kit.byTurn(first, last) end, native, labels)
+check(ops(turns) == "jumpifmoveturn jumpifmoveturn end" and turns[1].turn == 0 and turns[2].turn == 1
+  and labels[turns[1].label] == first and labels[turns[2].label] == last, "a script for each hit")
+local sides = AnimKit.build(function(kit) return kit.bySide(first, last) end, native, labels)
+check(ops(sides) == "createvisualtask jumpargeq end" and labels[sides[2].label] == last and #first == 1,
+  "a script for each side")
+
+-- Water drawn by hand, from either side: Scald's jet gets to the target and
+-- ends; Aqua Tail's tail goes through it and ends.
+local Shapes = load("newmoves.WaterShapes")
+local function touches(pixels, x, y)
+  for _, pixel in ipairs(pixels) do
+    if math.abs(pixel[1] - x) <= 2 and math.abs(pixel[2] - y) <= 2 then return true end
+  end
+  return false
+end
+for _, way in ipairs({ 1, -1 }) do
+  local dx, dy = 96 * way, -44 * way
+  check(not touches(Shapes.jetAt(5, 30, dx, dy), dx, dy) and touches(Shapes.jetAt(20, 30, dx, dy), dx, dy),
+    "the jet gets to the target")
+  check(Shapes.jetAt(50, 30, dx, dy) == nil, "the jet ends")
+  local hit = false
+  for frame = 0, 26 do hit = hit or touches(Shapes.tailAt(frame, way), 0, 0) end
+  check(hit and not touches(Shapes.tailAt(0, way), 0, 0), "the tail comes round to the target")
+  check(Shapes.tailAt(27, way) == nil, "the tail ends")
+end
+
 local over = AnimKit.build(function(kit)
   return kit.script({ kit.background(9, { kit.delay(1) }, { 256, 0 }) })
 end, native, labels)
