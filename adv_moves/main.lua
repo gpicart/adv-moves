@@ -12,8 +12,20 @@ return function(mod)
   -- the next hit.
   mod.options:define({
     { key = "split", type = "toggle", label = "SPLIT", default = true },
+    { key = "fairy", type = "toggle", label = "FAIRY", default = true },
   })
   local function enabled() return mod.options:get("split") ~= false end
+
+  -- FAIRY: the type, its matchups, species and moves, through the content
+  -- registries; read when the game starts.
+  local Fairy = require(src .. "Fairy")
+  local fairyOn = mod.options:get("fairy") ~= false
+  if fairyOn then
+    local missing = Fairy.apply(mod.content)
+    if #missing > 0 then
+      print("[adv_moves] Fairy: not in this game's data: " .. table.concat(missing, ", "))
+    end
+  end
 
   -- The engine's battle modules (permission engine_internals): the one
   -- question they all ask, and the places that know which move it is about.
@@ -70,4 +82,6 @@ return function(mod)
   -- "physical", "special" or "status"; nil for a move the game lacks.
   exports.category = category
   exports.Mark = Mark
+  exports.Fairy = Fairy
+  exports.fairy = function() return fairyOn end
 end

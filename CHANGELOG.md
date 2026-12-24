@@ -4,3 +4,4 @@
 
 - The physical/special split in battle for Emerald, Ruby, Sapphire, FireRed and LeafGreen: the damage formula, Reflect and Light Screen, burn, stat stages, the stat items, the type-boosting items, Counter, Mirror Coat and Hustle follow each move's own category. 54 moves change. SPLIT option, on by default.
 - The battle's move box marks each move physical, special or status, in place of "TYPE/".
+- The Fairy type with the Gen 6 chart; 18 species and 3 moves become Fairy. FAIRY option, on by default.
