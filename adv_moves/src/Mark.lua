@@ -111,65 +111,73 @@ function Mark.cursorMove(Ui)
   return mv
 end
 
+-- Where the label starts and how wide it is, in this game's move box.
+local function labelBox(env, text)
+  local F, Chrome = env.font(), env.Chrome
+  if Chrome.layout() ~= "emerald" then
+    return Mark.FRLG.x, Mark.FRLG.y, F.measure(text, { small = true })
+  end
+  -- The left edge is the column where the PP line above starts (gpicart,
+  -- 2026-12-24).
+  local x = Chrome.textOrigin(Chrome.WIN.PP)
+  local _, y = Chrome.textOrigin(Chrome.WIN.MOVE_TYPE)
+  return x, y, F.measure(text, { font = "narrow" })
+end
+
+-- While the battle screen draws, state.now = { category, layout } of the
+-- move under the cursor; whoever draws the mark takes it, once per frame.
+local function wrapDraw(env, state)
+  local function finish(ok, ...)
+    state.now = nil
+    if not ok then error((...), 0) end
+    return ...
+  end
+  env.Patch.wrap(env.Ui, "draw", "adv_moves.mark", function(original, ...)
+    state.now = nil
+    local mv = Mark.cursorMove(env.Ui)
+    local cat = mv and env.category(mv)
+    if cat and env.graphics() then
+      state.now = { category = cat, layout = env.Chrome.layout() }
+    end
+    return finish(pcall(original, ...))
+  end)
+end
+
+-- FireRed/LeafGreen and Emerald: "TYPE/" becomes a blank of its width, and
+-- the mark is drawn in the blank.
+local function wrapLabel(env, state)
+  env.Patch.wrap(env.RomText, "plain", "adv_moves.mark", function(original, key, ...)
+    local text = original(key, ...)
+    local now = state.now
+    if not now or key ~= Mark.LABEL or now.layout == "rs" then return text end
+    state.now = nil
+    if type(text) ~= "string" then return text end
+    local x, y, w = labelBox(env, text)
+    Mark.draw(env.graphics(), now.category, x, y + Mark.DY)
+    return Mark.blank(math.max(w or 0, Mark.W))
+  end)
+end
+
+-- Ruby/Sapphire: no label; the name moves right and the mark goes first.
+local function wrapTypeName(env, state)
+  env.Patch.wrap(env.Types, "name", "adv_moves.mark", function(original, ...)
+    local name = original(...)
+    local now = state.now
+    if not now or now.layout ~= "rs" then return name end
+    state.now = nil
+    Mark.draw(env.graphics(), now.category, Mark.RS.x, Mark.RS.y + Mark.DY)
+    return Mark.blank(Mark.W + Mark.GAP) .. tostring(name or "")
+  end)
+end
+
 -- env: Ui (battle ui), RomText, Types, Chrome (battle_chrome), font()
 -- (the battle's text module, for measuring), category(move) -> category or
 -- nil, Patch, graphics() -> love.graphics or nil.
 function Mark.install(env)
-  local Ui, Chrome = env.Ui, env.Chrome
-  local now  -- { category, layout } while the move box draws
-
-  local function finish(ok, ...)
-    now = nil
-    if not ok then error((...), 0) end
-    return ...
-  end
-
-  env.Patch.wrap(Ui, "draw", "adv_moves.mark", function(original, ...)
-    now = nil
-    local mv = Mark.cursorMove(Ui)
-    local cat = mv and env.category(mv)
-    if cat and env.graphics() then
-      now = { category = cat, layout = Chrome.layout() }
-    end
-    return finish(pcall(original, ...))
-  end)
-
-  -- FireRed/LeafGreen and Emerald: "TYPE/" becomes a blank of its width,
-  -- and the mark is drawn in the blank, its left edge on the column where
-  -- the PP line above starts (gpicart, 2026-12-24).
-  env.Patch.wrap(env.RomText, "plain", "adv_moves.mark", function(original, key, ...)
-    local text = original(key, ...)
-    if not now or key ~= Mark.LABEL or now.layout == "rs" then return text end
-    local cat = now.category
-    now = nil  -- once per frame
-    local x, y, w
-    if cat and type(text) == "string" then
-      local F = env.font()
-      if Chrome.layout() == "emerald" then
-        local _
-        x = Chrome.textOrigin(Chrome.WIN.PP)
-        _, y = Chrome.textOrigin(Chrome.WIN.MOVE_TYPE)
-        w = F.measure(text, { font = "narrow" })
-      else
-        x, y = Mark.FRLG.x, Mark.FRLG.y
-        w = F.measure(text, { small = true })
-      end
-      w = math.max(w or 0, Mark.W)
-      Mark.draw(env.graphics(), cat, x, y + Mark.DY)
-      return Mark.blank(w)
-    end
-    return text
-  end)
-
-  -- Ruby/Sapphire: no label; the name moves right and the mark goes first.
-  env.Patch.wrap(env.Types, "name", "adv_moves.mark", function(original, ...)
-    local name = original(...)
-    if not now or now.layout ~= "rs" then return name end
-    local cat = now.category
-    now = nil
-    Mark.draw(env.graphics(), cat, Mark.RS.x, Mark.RS.y + Mark.DY)
-    return Mark.blank(Mark.W + Mark.GAP) .. tostring(name or "")
-  end)
+  local state = {}
+  wrapDraw(env, state)
+  wrapLabel(env, state)
+  wrapTypeName(env, state)
 end
 
 return Mark
