@@ -17,7 +17,7 @@ Advance Moves is developed here, in the open: every change is a pull request to 
 
 - `adv_moves/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_moves/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-challenge: a change to one goes to both.
-- `docs/dev/`: plans.
+- `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
 
 ## Before a pull request
 
@@ -34,5 +34,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     EMERALD_ROM=<path> tools/driver.sh adv_moves/tests/drivers/categories.lua
     VERSION=firered FIRERED_ROM=<path> tools/driver.sh adv_moves/tests/drivers/categories.lua
     VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh adv_moves/tests/drivers/categories.lua
+    VERSION=ruby RUBY_ROM=<path> tools/driver.sh adv_moves/tests/drivers/categories.lua
+    VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh adv_moves/tests/drivers/categories.lua
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).

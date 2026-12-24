@@ -2,9 +2,29 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Changes to moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). The first one is the physical/special split: every move is physical or special by itself, as in the fourth generation and later, instead of by its type. Changes to movesets and other move rules come later, each behind its own option.
+Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): the physical/special split, the Fairy type, current move numbers and movesets, reusable TMs and tutors, RELEARN in the party menu and a moves page in the Pokedex.
 
-Work in progress: the battle follows the split and shows each move's category; the first release is still to come.
+Work in progress: no release yet.
+
+## Install
+
+It needs gen1recomp 0.4.20 or newer. Download `adv_moves-<version>.zip` from the [Releases](https://github.com/gpicart/adv-moves/releases) and drop it on the launcher.
+
+## Options
+
+In MODS, Advance Moves. Everything is on by default.
+
+| Option | What it does | Takes effect |
+| --- | --- | --- |
+| SPLIT | Each move is physical or special by itself, not by its type | At once |
+| CATEGORY MARK | The physical/special/status mark in the battle's move box | At once |
+| FAIRY | The Fairy type | Next start |
+| MOVE DATA | MODERN or ORIGINAL power, accuracy, PP and type | Next start |
+| MOVESETS | ADVANCE (latest games) or ORIGINAL learnsets | Next start |
+| REUSABLE TMS | TMs are not used up | At once |
+| REUSABLE TUTORS | Tutors that teach once teach again | At once |
+| RELEARN | A free move relearner in the party menu | At once |
+| DEX MOVES | The moves page in the Pokedex | At once |
 
 ## What it changes
 
