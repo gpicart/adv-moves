@@ -253,19 +253,15 @@ local function installRelearn(mod, load)
   end)
 end
 
--- The modern held items: their records, always (a save may hold one), and
--- what they do in battle.  Installed before the split, whose wrappers say
--- which move is being asked about.
-local function installItems(mod, load)
-  local Items = load("Items")
-  report("held items: refused", Items.register(mod.content))
+-- The numbers of the held items: power, defences, Speed, Life Orb's cost.
+local function installHeldEffects(load, held)
   local State = require("src.core.game3.battle.state")
   local Pokemon = require("src.core.game3.pokemon")
   load("HeldEffects").install({
     Damage = require("src.core.game3.battle.damage"),
     Engine = require("src.core.game3.battle.engine"),
     Patch = load("Patch"),
-    held = function(b) return b and Items.BY_NUMBER[tonumber(b.item)] end,
+    held = held,
     isPhysical = function(t) return require("src.core.game3.battle.types").isPhysical(t) end,
     canEvolve = function(species) return #Pokemon.evolutions(species) > 0 end,
     battlers = function(st)
@@ -276,6 +272,39 @@ local function installItems(mod, load)
   })
 end
 
+-- The Choice lock, Assault Vest's ban, Focus Sash and Rocky Helmet.
+local function installHeldReactions(load, held)
+  local Moves = require("src.core.game3.battle.moves")
+  local State = require("src.core.game3.battle.state")
+  load("HeldReactions").install({
+    Commands = require("src.core.game3.battle.commands"),
+    Engine = require("src.core.game3.battle.engine"),
+    AdjustRs = require("src.core.game3.battle.damage_adjustment_rs"),
+    HeldItems = require("src.core.game3.battle.held_items"),
+    Secondary = require("src.core.game3.battle.effects.secondary"),
+    Abilities = require("src.core.game3.battle.abilities"),
+    State = State,
+    Patch = load("Patch"),
+    held = held,
+    isStatus = function(mv) return (tonumber(Moves.get(mv).power) or 0) == 0 end,
+    moveNumber = function(mv) return tonumber(mv) or (mv and Moves.numForName(mv)) end,
+    moveName = Moves.displayName,
+    text = function(id, fill) return require("src.core.game3.battle.battle_text").get(id, fill) end,
+    menuBattler = function(st, id) return State.battler(st, id or 0) end,
+  })
+end
+
+-- The modern held items: their records, always (a save may hold one), and
+-- what they do in battle.  Installed before the split, whose wrappers say
+-- which move is being asked about.
+local function installItems(mod, load)
+  local Items = load("Items")
+  report("held items: refused", Items.register(mod.content))
+  local function held(b) return b and Items.BY_NUMBER[tonumber(b.item)] end
+  installHeldEffects(load, held)
+  load("HeldReactions").installLock(mod.hooks)
+  installHeldReactions(load, held)
+end
 -- ITEM DATA: today's numbers for Sitrus Berry and the type items.
 local function installItemData(mod, load)
   load("ItemData").install(mod.hooks, function() return mod.options:get("itemdata") ~= "original" end)
