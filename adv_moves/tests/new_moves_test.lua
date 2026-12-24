@@ -154,12 +154,12 @@ check(ops(sides) == "createvisualtask jumpargeq end" and labels[sides[2].label] 
 local Shapes = load("newmoves.WaterShapes")
 for _, way in ipairs({ 1, -1 }) do
   check(Shapes.tailAt(5, 0, way) * way < 0, "the tail starts on the user's side")
-  local nearest, x, y = 99, nil, nil
+  local nearest = 99
   for frame = 0, 30 do
-    x, y = Shapes.tailAt(5, frame, way)
+    local x, y = Shapes.tailAt(5, frame, way)
     if x then nearest = math.min(nearest, math.sqrt(x * x + y * y)) end
   end
-  check(nearest < 12 and x == nil, "it goes through the target and ends: " .. nearest)
+  check(nearest < 12 and Shapes.tailAt(5, 30, way) == nil, "it goes through the target and ends: " .. nearest)
 end
 
 local over = AnimKit.build(function(kit)
