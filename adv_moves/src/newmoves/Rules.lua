@@ -12,6 +12,9 @@
 --   battlers(attacker, defender, fx)
 --                   other stats for the damage formula: two battlers, or
 --                   stand-ins from fx.view.
+--   status(M, fx)   a status move's whole effect.  It calls
+--                   M:attackAnimation() once it is sure to work, then acts;
+--                   or returns "fail" for "But it failed!".
 local Rules = {}
 
 local function recordOf(set, move)
@@ -66,8 +69,36 @@ local function wrapDamage(env, set)
   end)
 end
 
--- env = { Hit, Damage, Patch, Fx }
+-- The registry's effect plays the move's animation after its rule, so the
+-- stat arrows would come first: the rule plays it, and only once.
+local function runStatus(M, rec, fx, original, record)
+  local play, played = M.attackAnimation, false
+  M.attackAnimation = function(self, ...)
+    if played then return end
+    played = true
+    return play(self, ...)
+  end
+  local own = setmetatable({ run = function()
+    if rec.status(M, fx) ~= "fail" then return {} end
+    M.adapter:sayFail()
+    return { failed = true }
+  end }, { __index = record })
+  local handled = original(M, own)
+  M.attackAnimation = nil
+  return handled
+end
+
+local function wrapStatus(env, set)
+  env.Patch.wrap(env.ModBattle, "runPrimary", "adv_moves.newmoves", function(original, M, record)
+    local rec = recordOf(set, M.move)
+    if not (rec and rec.status) then return original(M, record) end
+    return runStatus(M, rec, env.Fx, original, record)
+  end)
+end
+
+-- env = { Hit, Damage, ModBattle, Patch, Fx }
 function Rules.install(env, set)
+  wrapStatus(env, set)
   wrapHit(env, set)
   wrapDamage(env, set)
 end
