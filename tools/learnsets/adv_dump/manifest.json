@@ -1,0 +1,1 @@
+{"id":"adv_dump","name":"Learnset dump","version":"0.0.1","api":3,"game_version":">=0.4.20","entry":"main.lua","profile":"content","category":"GAMEPLAY","games":["gen3"],"priority":100,"dependencies":[],"optional_dependencies":[],"conflicts":[],"permissions":["engine_internals"],"description":"Prints the ROM's species and move tables for tools/learnsets.sh. Not a mod to ship."}

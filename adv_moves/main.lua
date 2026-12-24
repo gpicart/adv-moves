@@ -1,8 +1,9 @@
--- Advance Moves: the physical/special split for the Gen 3 games
--- (docs/dev/split-plan.md).
+-- Advance Moves: move changes for the Gen 3 games: the physical/special
+-- split (docs/dev/split-plan.md), then Fairy, modern move data and
+-- movesets (docs/dev/moves-plan.md).
 --
--- This file loads the modules and gives other mods each move's own
--- category through `mod.find("adv_moves").exports`.
+-- This file loads the modules and gives other mods what they need through
+-- `mod.find("adv_moves").exports`.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Categories = require(src .. "Categories")
@@ -15,6 +16,8 @@ return function(mod)
     { key = "fairy", type = "toggle", label = "FAIRY", default = true },
     { key = "movedata", type = "choice", label = "MOVE DATA", default = "modern",
       choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
+    { key = "movesets", type = "choice", label = "MOVESETS", default = "advance",
+      choices = { { "ADVANCE", "advance" }, { "ORIGINAL", "original" } } },
   })
   local function enabled() return mod.options:get("split") ~= false end
 
@@ -38,6 +41,27 @@ return function(mod)
     if #skipped > 0 then
       print("[adv_moves] move data: left as they are: " .. table.concat(skipped, ", "))
     end
+  end
+
+  -- MOVESETS: level-up lists from the latest games, and the TM/HM, tutor
+  -- and egg moves they add; read when the game starts.
+  local Movesets = require(src .. "Movesets")
+  local movesetsOn = mod.options:get("movesets") ~= "original"
+  if movesetsOn then
+    local missing, tutors = Movesets.apply(mod.content, require(src .. "MovesetData"))
+    if #missing > 0 then
+      print("[adv_moves] movesets: not in this game's data: " .. table.concat(missing, ", "))
+    end
+    local moveName = {}
+    for id, rec in mod.content.moves:each() do
+      if rec.index then moveName[rec.index] = id end
+    end
+    Movesets.install({
+      MoveLearn = require("src.core.game3.move_learn"),
+      Patch = require(src .. "Patch"),
+      tutors = tutors,
+      moveName = function(n) return moveName[n] end,
+    })
   end
 
   -- The engine's battle modules (permission engine_internals): the one
@@ -99,4 +123,10 @@ return function(mod)
   exports.fairy = function() return fairyOn end
   exports.MoveData = MoveData
   exports.modernMoves = function() return modernMoves end
+  -- The new lists are the engine's own once the game starts, so other mods
+  -- ask the engine (Pokemon.learnset, movesAtLevel, canLearnTmIndex,
+  -- eggMoves, MoveLearn.canLearnTutorMove); these say whether they are on
+  -- and give the data itself.
+  exports.Movesets = Movesets
+  exports.movesets = function() return movesetsOn end
 end
