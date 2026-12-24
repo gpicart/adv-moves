@@ -35,10 +35,10 @@ function T.SCALD(t)
   t.ad:clearStatus(t.them)
   t.ad:applyStatus(t.them, "FRZ", t.me, { force = true })
   t.check(t.status(t.them) == "FRZ", "the target is frozen")
-  t.use("SCALD", { chance = 0, keep = true })
+  t.use("SCALD", { chance = -1, keep = true })
   t.check(t.status(t.them) == nil, "thaws the target")
   t.ad:applyStatus(t.me, "FRZ", t.them, { force = true })
-  t.check(t.use("SCALD", { chance = 0, keep = true }) > 0 and t.status(t.me) == nil, "thaws the user")
+  t.check(t.use("SCALD", { chance = -1, keep = true }) > 0 and t.status(t.me) == nil, "thaws the user")
 end
 
 return T

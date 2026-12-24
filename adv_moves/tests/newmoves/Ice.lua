@@ -13,7 +13,7 @@ function T.ICE_FANG(t)
   t.check(t.status(t.them) == "FRZ", "freezes")
   local flinches = 0
   for _ = 1, 300 do
-    t.use("ICE_FANG", { chance = 0 })
+    t.use("ICE_FANG", { chance = -1 })
     if t.them.flinched then flinches = flinches + 1 end
   end
   t.check(flinches > 5 and flinches < 80, "makes flinch about 1 time in 10: " .. flinches .. " of 300")

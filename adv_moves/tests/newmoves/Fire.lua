@@ -21,7 +21,7 @@ function T.FIRE_FANG(t)
   t.check(t.status(t.them) == "BRN", "burns")
   local flinches = 0
   for _ = 1, 300 do
-    t.use("FIRE_FANG", { chance = 0 })
+    t.use("FIRE_FANG", { chance = -1 })
     if t.them.flinched then flinches = flinches + 1 end
   end
   t.check(flinches > 5 and flinches < 80, "makes flinch about 1 time in 10: " .. flinches .. " of 300")
@@ -40,7 +40,7 @@ function T.FLARE_BLITZ(t)
   t.check(t.hp(t.me) == 999, "no recoil on a miss")
   t.ad:applyStatus(t.me, "FRZ", t.them, { force = true })
   t.ad:applyStatus(t.them, "FRZ", t.me, { force = true })
-  t.use("FLARE_BLITZ", { chance = 0, keep = true })
+  t.use("FLARE_BLITZ", { chance = -1, keep = true })
   t.check(t.status(t.me) == nil and t.status(t.them) == nil, "thaws both")
 end
 

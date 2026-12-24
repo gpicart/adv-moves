@@ -26,16 +26,7 @@ local function water(kit, callback)
   end
 end
 
--- A jet of water from the user to the target, for `length` steps.  If
--- `lands`, it already reaches the target and splashes there.
 local shapes  -- newmoves/WaterShapes.lua, once installed
-local function jet(kit, length, lands)
-  local drop, out = kit.part("DIVE", "SprayWaterDroplet"), {}
-  for i = 1, length do
-    out[i] = { shapes.jet(), lands and i % 3 == 0 and drop({ i % 2, 1 }) or {}, kit.delay(1) }
-  end
-  return out
-end
 
 local function dash(kit, to)
   return kit.part("DOUBLE_EDGE", "SlideMonToOffset")({ 0, to[1], to[2], 1, to[3] })
@@ -100,7 +91,7 @@ Moves.AQUA_TAIL = {
     shapes = load("newmoves.WaterShapes")
     shapes.install()
   end,
-  -- The user steps in and swings round: a tail of water whips over it and
+  -- The user steps in and swings round: its tail, in water, whips over it and
   -- through the target.
   anim = function(kit)
     return kit.script({
@@ -108,7 +99,7 @@ Moves.AQUA_TAIL = {
       kit.sound("SE_M_TAIL_WHIP", "user"), shapes.tail(), kit.delay(17),
       kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 6, 12), spray(kit, "target", 5),
       kit.delay(6), back(kit, 7),
-    }, { colors = { WATER_ORB = kit.rgb(0, 9, 31), GLOWY_BLUE_ORB = kit.rgb(20, 30, 31) } })
+    })
   end,
 }
 
@@ -148,7 +139,8 @@ Moves.SCALD = {
     ad:clearStatus(target)
     ad:sayText("STRINGID_PKMNWASDEFROSTED", { def = target })
   end,
-  -- A jet of boiling water; the target turns red and steams.
+  -- A jet of boiling water that splashes on the target, which turns red and
+  -- steams.
   anim = function(kit)
     local puff, red = kit.part("OCTAZOOKA", "OctazookaSmoke"), kit.rgb(31, 6, 2)
     local steam = {}
@@ -157,11 +149,10 @@ Moves.SCALD = {
       steam[i] = { puff({ at[1], at[2], 1, 0 }), kit.delay(4) }
     end
     return kit.script({
-      kit.sound("SE_M_HYDRO_PUMP", "user"), jet(kit, 10),
-      kit.shake("target", 2, 24), kit.task("BlendBattleAnimPal", { 4, 2, 0, 9, red }, 10), jet(kit, 22, true),
+      kit.sound("SE_M_HYDRO_PUMP", "user"), shapes.jet(64), kit.delay(13),
+      kit.shake("target", 2, 24), kit.task("BlendBattleAnimPal", { 4, 2, 0, 9, red }, 10), spray(kit, "target", 16),
       kit.sound("SE_M_FLAME_WHEEL2"), steam, kit.task("BlendBattleAnimPal", { 4, 2, 9, 0, red }, 10),
-    }, { colors = { WATER_ORB = kit.rgb(0, 14, 31), GLOWY_BLUE_ORB = kit.rgb(26, 31, 31),
-      GRAY_SMOKE = kit.rgb(28, 29, 31) } })
+    }, { colors = { GRAY_SMOKE = kit.rgb(28, 29, 31) } })
   end,
 }
 

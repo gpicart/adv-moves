@@ -1,82 +1,151 @@
--- Solid shapes of water for Aqua Tail and Scald: a tail that whips over
--- the target and a jet.  Both are discs close enough to run together, with
--- a light core; the engine has no such movements, so the discs have
--- callbacks of their own.
+-- Water drawn pixel by pixel, for Scald's jet and Aqua Tail's tail: the
+-- games' sheets have only round drops, which in a row look like a beam.
+-- Foam and streaks run along a curved line whose edges break up; the tail
+-- is dark inside, with the water round it.  Each is one sprite with a
+-- callback of its own that draws itself.
 local WaterShapes = {}
 
-local TAIL, JET = "AdvMovesWaterTail", "AdvMovesWaterJet"
-
--- The tail is LENGTH discs in a row out of the user.
-local LENGTH, GAP = 11, 6      -- discs, and pixels from one to the next
-local PIVOT = { 36, 20 }       -- from the target to where the tail comes out
+local JET, TAIL = "AdvMovesWaterJet", "AdvMovesWaterTail"
+local FLIGHT, ARC = 14, 16     -- a jet's frames to the target, and its rise
+local LENGTH = 66              -- the tail's, in pixels
+local PIVOT = { 40, 24 }       -- from the target to where the tail comes out
 local BEFORE, AFTER = 2.5, 0.7 -- how far it swings before and past the target
-local FRAMES, LAG = 20, 0.6    -- of the swing; each disc trails the last one
-local FLIGHT = 16              -- a jet's frames from the user to the target
+local SWING, LAG = 20, 0.1     -- its frames; each pixel out trails the last
 
--- How thick the tail is at disc `k`, 1 being the whole 16 pixels: it
--- swells to the middle and ends in a point.
-local function thickness(k)
-  return 0.55 + 0.75 * math.sin(math.pi * (k + 1) / (LENGTH + 2)) - 0.03 * k
+local COLORS = {
+  foam = { 1, 1, 1 }, light = { 0.66, 0.89, 1 }, water = { 0.25, 0.6, 0.97 },
+  deep = { 0.09, 0.36, 0.83 }, edge = { 0.04, 0.2, 0.58 },
+  tail = { 0.13, 0.14, 0.25 }, tailLight = { 0.24, 0.27, 0.42 },
+}
+
+-- Smooth noise, 0 to 1, always the same at the same place.
+local function hash(x, y)
+  local n = math.sin(x * 127.1 + y * 311.7) * 43758.5453
+  return n - math.floor(n)
 end
 
--- Where the tail's disc `k` is at `frame`, from the target's middle; `way`
--- is 1 when the player's Pokemon attacks and -1 when the foe's does.  nil
--- once over.
-function WaterShapes.tailAt(k, frame, way)
-  local swing = (frame - k * LAG) / FRAMES
-  if swing > 1 then return nil end
-  swing = math.max(swing, 0) ^ 1.5  -- slow at first
-  local x, y = -PIVOT[1] * way, PIVOT[2] * way
-  local angle = math.atan2(-y, -x) + way * (swing * (BEFORE + AFTER) - BEFORE)
-  local far = 4 + k * GAP
-  return x + math.cos(angle) * far, y + math.sin(angle) * far
+local function noise(x, y)
+  local ix, iy = math.floor(x), math.floor(y)
+  local fx, fy = x - ix, y - iy
+  fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+  local top = hash(ix, iy) * (1 - fx) + hash(ix + 1, iy) * fx
+  local low = hash(ix, iy + 1) * (1 - fx) + hash(ix + 1, iy + 1) * fx
+  return top * (1 - fy) + low * fy
 end
 
--- A sprite's callback from move(op, frame, sprite), which gives where it is
--- from where it was put, or nil once over.
-local function callback(sprites, move)
-  return function(s)
-    local own = s._advWater
-    if not own then
-      own = { frame = 0, x = s.x, y = s.y, dx = s._targetX - s.x, dy = s._targetY - s.y,
-        way = s._vm.isReversed and -1 or 1 }
-      s._advWater, s.scaleX, s.scaleY = own, s._op.scale, s._op.scale
+-- The water's colour `along` pixels down the stream (the flow taken away)
+-- and `side` pixels off its middle, `depth` pixels inside its edge.
+local function waterColor(along, side, depth)
+  if depth < 1 then return noise(along * 0.3, 7) > 0.65 and "water" or "edge" end
+  local streak = noise(along * 0.09, side * 0.55) - side * 0.025  -- lit from above
+  if streak > 0.68 then return "foam" end
+  if streak > 0.54 then return "light" end
+  return streak > 0.3 and "water" or "deep"
+end
+
+-- Pixels of a stream along at(d), d = from .. to: a list of { x, y, color }.
+-- half(d) is half its width; `flow` how far the water has run; `core`, if
+-- given, half the width of the dark tail inside.
+function WaterShapes.pixels(at, from, to, half, flow, core)
+  local seen, out = {}, {}
+  for step = math.floor(from * 2), math.floor(to * 2) do
+    local d = step / 2
+    local x, y = at(d)
+    local x2, y2 = at(d + 1)
+    local long = math.max(math.sqrt((x2 - x) ^ 2 + (y2 - y) ^ 2), 0.01)
+    local nx, ny = -(y2 - y) / long, (x2 - x) / long
+    if ny < 0 then nx, ny = -nx, -ny end  -- sides run from top to bottom
+    local along, dark = d - flow, core and core(d) or 0
+    local wide = half(d) + (noise(along * 0.22, 3) - 0.5) * 3
+    for twice = math.ceil(-wide * 2), math.floor(wide * 2) do
+      local side = twice / 2
+      local px, py = math.floor(x + nx * side + 0.5), math.floor(y + ny * side + 0.5)
+      local color = waterColor(along, side, wide - math.abs(side))
+      if math.abs(side) < dark then color = side < -dark * 0.35 and "tailLight" or "tail" end
+      local key = py * 1024 + px
+      local pixel = seen[key]
+      if not pixel then
+        pixel = { px, py }
+        seen[key], out[#out + 1] = pixel, pixel
+      end
+      pixel[3] = color
     end
-    local x, y = move(s._op, own.frame, own)
-    if not x then return sprites.release(s) end
-    s.x, s.y, own.frame = own.x + x, own.y + y, own.frame + 1
+  end
+  return out
+end
+
+-- The jet at `frame`, `length` frames long, to { dx, dy } from its start;
+-- nil once over.  It rises, falls and widens, thin at its front.
+function WaterShapes.jetAt(frame, length, dx, dy)
+  local far = math.sqrt(dx * dx + dy * dy)
+  local speed = far / FLIGHT
+  local front, tail = math.min(frame * speed, far), math.max((frame - length) * speed, 0)
+  if tail >= far then return nil end
+  local function at(d)
+    local u = d / far
+    return dx * u, dy * u - ARC * u * (1 - u) * 2
+  end
+  local function half(d)
+    local ends = 1
+    if front < far then ends = math.min((front - d) / 7 + 0.35, ends) end
+    if tail > 0 then ends = math.min((d - tail) / 7 + 0.35, ends) end
+    return (4.5 + 4 * d / far) * ends
+  end
+  return WaterShapes.pixels(at, tail, front, half, frame * speed)
+end
+
+-- The tail at `frame`, from the target's middle; `way` is 1 when the
+-- player's Pokemon attacks and -1 when the foe's does.  nil once over.
+function WaterShapes.tailAt(frame, way)
+  if frame > SWING + 6 then return nil end
+  local x, y = -PIVOT[1] * way, PIVOT[2] * way
+  local aim = math.atan2(-y, -x)
+  local function at(d)
+    local swing = math.min(math.max((frame - d * LAG) / SWING, 0), 1) ^ 1.5  -- slow at first
+    local angle = aim + way * (swing * (BEFORE + AFTER) - BEFORE)
+    return x + math.cos(angle) * d, y + math.sin(angle) * d
+  end
+  local function core(d) return 4.5 * (1 - (d / LENGTH) ^ 2) + 0.5 end
+  local function half(d) return core(d) + 3 + 2.5 * d / LENGTH end
+  return WaterShapes.pixels(at, 3, LENGTH, half, frame * 4, core)
+end
+
+-- A callback that draws, each frame, the pixels shape(sprite, frame) gives.
+local function drawn(sprites, shape)
+  local function draw(s)
+    local g = love.graphics
+    for _, pixel in ipairs(s._advPixels or {}) do
+      g.setColor(COLORS[pixel[3]])
+      g.rectangle("fill", s.x + pixel[1], s.y + pixel[2], 1, 1)
+    end
+    g.setColor(1, 1, 1, 1)
+  end
+  return function(s)
+    s._advFrame = (s._advFrame or -1) + 1
+    s._advPixels, s.customDraw = shape(s, s._advFrame), draw
+    if not s._advPixels then sprites.release(s) end
   end
 end
 
 function WaterShapes.install()
   local callbacks = require("src.core.game3.battle.anim_callbacks")
   local sprites = require("src.core.game3.battle.anim_sprites")
-  callbacks[TAIL] = callback(sprites, function(op, frame, own) return WaterShapes.tailAt(op.piece, frame, own.way) end)
-  callbacks[JET] = callback(sprites, function(op, frame, own)
-    local done = (frame + op.piece) / FLIGHT
-    if done <= 1 then return own.dx * done, own.dy * done end
+  callbacks[JET] = drawn(sprites, function(s, frame)
+    return WaterShapes.jetAt(frame, s._op.frames, s._targetX - s.x, s._targetY - s.y)
+  end)
+  callbacks[TAIL] = drawn(sprites, function(s, frame)
+    return WaterShapes.tailAt(frame, s._vm.isReversed and -1 or 1)
   end)
 end
 
--- One disc and its core.  Paint WATER_ORB and GLOWY_BLUE_ORB.
-local function disc(name, who, x, piece, scale)
-  local function step(template, tag, size, sub, least)
-    return { op = "createsprite", template = template, callback = name, tag = tag, animBattler = who,
-      subpriority = sub, w = size, h = size, args = { x, 0 }, piece = piece, scale = math.max(least or 0, scale) }
-  end
-  return { step("gHydroPumpOrbSpriteTemplate", "WATER_ORB", 16, 4), step("", "GLOWY_BLUE_ORB", 8, 8, 0.9) }
+local function step(name, who, x, frames)
+  return { op = "createsprite", template = "", callback = name, noGfx = true, animBattler = who,
+    subpriority = 8, w = 8, h = 8, args = { x, 0 }, frames = frames }
 end
 
-function WaterShapes.tail()
-  local out = {}
-  for k = 0, LENGTH - 1 do out[k + 1] = disc(TAIL, "target", 0, k, thickness(k)) end
-  return out
-end
+function WaterShapes.tail() return step(TAIL, "target", 0) end
 
--- A step of the jet, the discs of 3 frames: one after another, with a
--- delay of 1 between them (3 frames, from one step to the next).
-function WaterShapes.jet()
-  return { disc(JET, "attacker", 14, 0, 1), disc(JET, "attacker", 14, 1, 1), disc(JET, "attacker", 14, 2, 1) }
-end
+-- `frames`: how long the user keeps it up.
+function WaterShapes.jet(frames) return step(JET, "attacker", 16, frames) end
 
 return WaterShapes
