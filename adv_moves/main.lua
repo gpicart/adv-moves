@@ -36,13 +36,9 @@ return function(mod)
     return nil
   end
 
-  local exports = mod.exports or {}
-  mod.exports = exports
-  exports.enabled = enabled
-  exports.Categories = Categories
-  exports.register = Categories.register
-  -- "physical", "special" or "status"; nil for a move the game lacks.
-  exports.category = function(moveId)
+  -- The category mark in the battle move box, beside the type's name.
+  local Mark = require(src .. "Mark")
+  local function category(moveId)
     local def = row(moveId)
     if not def then return nil end
     if not enabled() then
@@ -51,4 +47,27 @@ return function(mod)
     end
     return Categories.of(def.numId, def.power, def.type)
   end
+  local BattleUi = require("src.core.game3.battle.ui")
+  Mark.install({
+    Ui = BattleUi,
+    RomText = require("src.core.game3.rom_text"),
+    Types = require("src.core.game3.battle.types"),
+    Chrome = require("src.ui.game3.battle_chrome"),
+    font = function()
+      local P = require("src.core.game3.profile").forSession(BattleUi._session)
+      return require(P.font.module)
+    end,
+    category = category,
+    Patch = require(src .. "Patch"),
+    graphics = function() return love and love.graphics end,
+  })
+
+  local exports = mod.exports or {}
+  mod.exports = exports
+  exports.enabled = enabled
+  exports.Categories = Categories
+  exports.register = Categories.register
+  -- "physical", "special" or "status"; nil for a move the game lacks.
+  exports.category = category
+  exports.Mark = Mark
 end

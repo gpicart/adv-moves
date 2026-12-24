@@ -6,7 +6,7 @@ Sapphire, FireRed, LeafGreen): every move is physical or special by itself
 `adv_challenge` (gpicart/adv-challenge: difficulty, scaling and trainer AI for
 Gen 3) copies its engine pin and its driver as they are.
 
-Status: approved; PR 1 (tooling and table) and PR 2 (damage, Counter, Mirror Coat) coded.
+Status: approved; PRs 1 (tooling and table), 2 (damage, Counter, Mirror Coat) and 3 (the mark) coded.
 
 ## Why
 
@@ -117,7 +117,9 @@ Volt Tackle, Leaf Blade.
 3. **The player sees it.** Mock first (gpicart's rule). A small mark of the
    mod's own (physical / special / status) in the battle move box beside
    TYPE, the same art as gleaming_split, drawn at the box's place in the
-   240x160 frame. The battle screen is shared by all five games, so one place.
+   240x160 frame. gpicart picked the mark in place of "TYPE/" (2026-12-24):
+   the label becomes a blank of its width and the mark is drawn there;
+   Ruby/Sapphire print no label, so the name moves right instead. The battle screen is shared by all five games, so one place.
    The summary screens (one for Emerald/RS, another for FR/LG) are left for
    later.
 4. **Release.** README (what changes, install, compatibility, credits,

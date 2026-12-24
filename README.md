@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Changes to moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). The first one is the physical/special split: every move is physical or special by itself, as in the fourth generation and later, instead of by its type. Changes to movesets and other move rules come later, each behind its own option.
 
-Work in progress: the battle follows the split; the category mark on screen and the first release are still to come.
+Work in progress: the battle follows the split and shows each move's category; the first release is still to come.
 
 ## What it changes
 
@@ -12,7 +12,8 @@ Work in progress: the battle follows the split; the category mark on screen and 
 - Counter answers physical moves and Mirror Coat special ones, by category (Counter returns a Crunch, Mirror Coat a Shadow Ball). Hustle's accuracy drop follows the category too.
 - The trainer AI's damage estimates use the same formula, so they follow the split. Its own tactics are the game's.
 - 54 of the 354 moves change. Special now: Razor Wind, Gust, Sonic Boom, Acid, Hyper Beam, Night Shade, Smog, Sludge, Swift, Tri Attack, Snore, Aeroblast, Sludge Bomb, Mud-Slap, Hidden Power, Ancient Power, Shadow Ball, Uproar, Spit Up, Hyper Voice, Weather Ball, Air Cutter, Silver Wind, Signal Beam, Mud Shot, Doom Desire. Physical now: Fire Punch, Ice Punch, Thunder Punch, Vine Whip, Bite, Razor Leaf, Waterfall, Clamp, Crabhammer, Thief, Flame Wheel, Feint Attack, Outrage, Spark, Sacred Fire, Pursuit, Crunch, Beat Up, Knock Off, Dive, Blaze Kick, Ice Ball, Needle Arm, Bullet Seed, Icicle Spear, Dragon Claw, Volt Tackle, Leaf Blade.
-- On by default; the SPLIT option turns it off, effective on the next hit.
+- The battle's move box shows the category of the move under the cursor: a small mark in place of "TYPE/", beside the type's name (orange with a burst for physical, blue with a ring for special, grey with two dots for status). In Ruby and Sapphire, which print no "TYPE/", the mark goes before the type's name.
+- On by default; the SPLIT option turns it off, effective on the next hit (the mark then shows the type rule).
 
 ## For other mods
 
