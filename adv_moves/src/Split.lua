@@ -66,21 +66,21 @@ function Split.install(env)
   end
 
   local Patch = env.Patch
-  Patch.wrap(Types, "isPhysical", "adv_split.scope", function(original, typeId)
+  Patch.wrap(Types, "isPhysical", "adv_moves.scope", function(original, typeId)
     local top = stack[#stack]
     if top then return top == "physical" end
     return original(typeId)
   end)
-  Patch.wrap(env.Damage, "calc", "adv_split.scope", function(original, attacker, defender, moveId, opts)
+  Patch.wrap(env.Damage, "calc", "adv_moves.scope", function(original, attacker, defender, moveId, opts)
     return scoped(moveId, original, attacker, defender, moveId, opts)
   end)
-  Patch.wrap(env.Damage, "base", "adv_split.scope", function(original, attacker, defender, move, opts)
+  Patch.wrap(env.Damage, "base", "adv_moves.scope", function(original, attacker, defender, move, opts)
     return scoped(move, original, attacker, defender, move, opts)
   end)
-  Patch.wrap(env.Engine, "resolveMove", "adv_split.scope", function(original, user, target, moveId, ...)
+  Patch.wrap(env.Engine, "resolveMove", "adv_moves.scope", function(original, user, target, moveId, ...)
     return scoped(moveId, original, user, target, moveId, ...)
   end)
-  Patch.wrap(env.Hit, "dealDamage", "adv_split.record", function(original, M, dmg, info)
+  Patch.wrap(env.Hit, "dealDamage", "adv_moves.record", function(original, M, dmg, info)
     local cat = M and answer(M.move)
     if cat then
       local own = {}
@@ -93,7 +93,7 @@ function Split.install(env)
   -- What other mods and screens read about a move (Moves.get builds a new
   -- row on every call, so changing it touches nothing else).
   if env.Moves then
-    Patch.wrap(env.Moves, "get", "adv_split.view", function(original, ...)
+    Patch.wrap(env.Moves, "get", "adv_moves.view", function(original, ...)
       local row = original(...)
       if type(row) == "table" and row.category ~= "status" then
         local cat = answer(row)

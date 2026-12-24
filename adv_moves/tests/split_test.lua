@@ -7,9 +7,9 @@ local Types = require("src.core.game3.battle.types")
 local Damage = require("src.core.game3.battle.damage")
 local Hit = require("src.core.game3.battle.effects.hit")
 local Engine = require("src.core.game3.battle.engine")
-local Categories = require("adv_split.src.Categories")
-local Split = require("adv_split.src.Split")
-local Patch = require("adv_split.src.Patch")
+local Categories = require("adv_moves.src.Categories")
+local Split = require("adv_moves.src.Split")
+local Patch = require("adv_moves.src.Patch")
 
 local failures, checks = 0, 0
 local function check(ok, msg)

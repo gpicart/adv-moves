@@ -1,4 +1,4 @@
-# adv_split: plan
+# adv_moves: plan
 
 The physical/special split for the Gen 3 games on gen1recomp (Emerald, Ruby,
 Sapphire, FireRed, LeafGreen): every move is physical or special by itself
@@ -20,11 +20,14 @@ nothing in common with Gen 2's.
 
 ## Names
 
-- Id `adv_split`, title "Advance Split". No "gleaming" in Gen 3 names
+- Id `adv_moves`, title "Advance Moves". No "gleaming" in Gen 3 names
   (gpicart, 2026-12-24); `adv_` marks the family and is free in the index.
-- Repository gpicart/adv-split, one mod: `adv_split/` (manifest, `main.lua`,
+- Renamed from adv_split / gpicart/adv-split on 2026-12-24 (gpicart): the
+  repository becomes one mod for Gen 3 move changes (movesets and more come
+  later as their own options), so the split is its first option, SPLIT.
+- Repository gpicart/adv-moves, one mod: `adv_moves/` (manifest, `main.lua`,
   `src/`, `tests/`), `tools/`, `docs/dev/`. Its own version and Release
-  (`adv_split-<version>.zip`).
+  (`adv_moves-<version>.zip`).
 - Manifest: `games: ["gen3"]`, `api: 3`, `permissions: ["engine_internals"]`,
   `game_version: ">=0.4.20"`.
 

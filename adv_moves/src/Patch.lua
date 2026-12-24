@@ -15,7 +15,7 @@ function Patch.wrap(owner, name, tag, fn)
   assert(type(owner) == "table", "Patch.wrap: no table to patch for " .. tostring(name))
   local original = owner[name]
   if type(original) ~= "function" then
-    error(("adv_split needs the engine's %s, which is a %s here (written for gen1recomp v0.4.20)")
+    error(("adv_moves needs the engine's %s, which is a %s here (written for gen1recomp v0.4.20)")
       :format(name, type(original)), 0)
   end
   -- Walk down our own wrappers: the same tag on any of them means done.

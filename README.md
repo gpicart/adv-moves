@@ -1,8 +1,8 @@
-# Advance Split
+# Advance Moves
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-The physical/special split for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): every move is physical or special by itself, as in the fourth generation and later, instead of by its type.
+Changes to moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). The first one is the physical/special split: every move is physical or special by itself, as in the fourth generation and later, instead of by its type. Changes to movesets and other move rules come later, each behind its own option.
 
 Work in progress: the battle follows the split; the category mark on screen and the first release are still to come.
 
@@ -16,7 +16,7 @@ Work in progress: the battle follows the split; the category mark on screen and 
 
 ## For other mods
 
-    local split = mod.find("adv_split")
+    local split = mod.find("adv_moves")
     if split then
       local category = split.exports.category(moveId)  -- "physical", "special" or "status"
     end

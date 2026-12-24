@@ -1,8 +1,8 @@
--- Advance Split: the physical/special split for the Gen 3 games
+-- Advance Moves: the physical/special split for the Gen 3 games
 -- (docs/dev/split-plan.md).
 --
 -- This file loads the modules and gives other mods each move's own
--- category through `mod.find("adv_split").exports`.
+-- category through `mod.find("adv_moves").exports`.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Categories = require(src .. "Categories")

@@ -1,5 +1,5 @@
 -- Driver: the move table against the real game (tools/driver.sh).
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_split/tests/drivers/categories.lua
+--   VERSION=emerald|firered|leafgreen tools/driver.sh adv_moves/tests/drivers/categories.lua
 -- Every listed move exists, has power and the type the table says; the
 -- mod's export answers the table's category.  Prints PASS/FAIL lines and
 -- quits with the count.
@@ -15,10 +15,10 @@ return function(game)
   end
 
   local mods = game and game.mods
-  local exports = mods and mods.exports and mods.exports.adv_split
-  check(exports ~= nil, version .. ": adv_split loaded, exports reachable")
+  local exports = mods and mods.exports and mods.exports.adv_moves
+  check(exports ~= nil, version .. ": adv_moves loaded, exports reachable")
   local Categories = exports and exports.Categories
-    or require("mods.adv_split.src.Categories")
+    or require("mods.adv_moves.src.Categories")
 
   for num = 1, Categories.COUNT do
     local ok, def = pcall(Moves.get, num)

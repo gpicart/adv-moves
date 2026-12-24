@@ -1,7 +1,7 @@
 -- The move table (src/Categories.lua): run from the repository's root with
--- luajit adv_split/tests/categories_test.lua.
+-- luajit adv_moves/tests/categories_test.lua.
 package.path = "./?.lua;" .. package.path
-local Categories = require("adv_split.src.Categories")
+local Categories = require("adv_moves.src.Categories")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

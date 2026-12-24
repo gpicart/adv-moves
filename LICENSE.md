@@ -1,6 +1,6 @@
 # License
 
-Copyright (C) 2026 gpicart (Advance Split)
+Copyright (C) 2026 gpicart (Advance Moves)
 Copyright (C) 2026 BOIS CLUB GAMES, LLC (gen1recomp, which these mods are
 based on)
 
@@ -13,7 +13,7 @@ This program is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
 FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
-Advance Split is a mod for gen1recomp, the Pokemon Gen 1
+Advance Moves is a mod for gen1recomp, the Pokemon Gen 1
 Recompilation Project by BOIS CLUB GAMES, LLC
 (https://github.com/bryanthaboi/gen1recomp). It runs inside gen1recomp,
 hooks into and patches its code, and is a work based on it, so it is licensed
