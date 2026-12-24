@@ -85,10 +85,11 @@ So two types' PRs never touch the same file.
        scripts/test.sh
        ADV_ONLY=Fairy VERSION=emerald tools/driver.sh adv_moves/tests/drivers/new_moves.lua
        ADV_ONLY=Fairy VERSION=emerald DRIVER_SPEED=1 tools/driver.sh adv_moves/tests/drivers/new_moves_anim.lua
-       python3 tools/anim_sheet.py /tmp/adv-mods-shots /tmp/sheets
+       python3 tools/anim_gif.py /tmp/adv-mods-shots /tmp/gifs
 
-   The first driver on the five games; the animations looked at on
-   Emerald and FireRed, and one of the pictures shown in the PR.
+   The first driver on the five games. `anim_gif.py` writes a GIF per move
+   and a sheet of its frames: look at both on Emerald and FireRed, and
+   show the **GIF** of every move for review, never a still picture.
 
 ## Who learns them
 

@@ -2,13 +2,13 @@
 --   ADV_ONLY=PLAY_ROUGH VERSION=emerald DRIVER_SPEED=1 tools/driver.sh adv_moves/tests/drivers/new_moves_anim.lua
 -- A wild battle; each new move (or only ADV_ONLY's, or a type's: Fairy)
 -- plays its animation once from the player's Pokemon, a picture every
--- ADV_STEP frames (8): SHOT_DIR/<version>_anim_<MOVE>_<n>.png.
--- tools/anim_sheet.py joins them into one picture per move.  Checks that
+-- ADV_STEP frames (2): SHOT_DIR/<version>_anim_<MOVE>_<n>.png.
+-- tools/anim_gif.py joins them into one GIF per move.  Checks that
 -- the animation ends by itself.
 local U = require("tests.drivers.util")
 local version = os.getenv("ADV_DRIVER_VERSION") or "?"
 local dir = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
-local ONLY, STEP = os.getenv("ADV_ONLY") or "", tonumber(os.getenv("ADV_STEP")) or 8
+local ONLY, STEP = os.getenv("ADV_ONLY") or "", tonumber(os.getenv("ADV_STEP")) or 2
 local MAX_FRAMES = 900
 
 local fails, checks = 0, 0
@@ -40,7 +40,7 @@ local function play(game, rec)
   while Anim.busy() and frame < MAX_FRAMES do
     if frame % STEP == 0 then
       shot = shot + 1
-      U.still(game, ("%s/%s_anim_%s_%02d.png"):format(dir, version, rec.id, shot))
+      U.still(game, ("%s/%s_anim_%s_%03d.png"):format(dir, version, rec.id, shot))
     end
     U.wait(1)
     frame = frame + 1
