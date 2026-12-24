@@ -26,6 +26,17 @@ local function water(kit, callback)
   end
 end
 
+-- A jet of water from the user to the target, for `length` steps.  If
+-- `lands`, it already reaches the target and splashes there.
+local shapes  -- newmoves/WaterShapes.lua, once installed
+local function jet(kit, length, lands)
+  local drop, out = kit.part("DIVE", "SprayWaterDroplet"), {}
+  for i = 1, length do
+    out[i] = { shapes.jet(), lands and i % 3 == 0 and drop({ i % 2, 1 }) or {}, kit.delay(1) }
+  end
+  return out
+end
+
 local function dash(kit, to)
   return kit.part("DOUBLE_EDGE", "SlideMonToOffset")({ 0, to[1], to[2], 1, to[3] })
 end
@@ -85,21 +96,19 @@ Moves.AQUA_TAIL = {
   category = "physical", contact = true,
   description = "Swings its tail like a wave in a storm.",
   standIn = "WATERFALL",
-  -- The user swings round and a tail of water whips over onto the target.
+  install = function(_, load)  -- for Scald too
+    shapes = load("newmoves.WaterShapes")
+    shapes.install()
+  end,
+  -- The user steps in and swings round: a tail of water whips over it and
+  -- through the target.
   anim = function(kit)
-    local drop, fling = kit.part("DIVE", "SprayWaterDroplet"), {}
-    for i = 0, 11 do  -- thrown off the tail as it comes round
-      local op = drop({ 0, -12 + i % 3 * 5, 14 - i % 5 * 7, -16 + i % 4 * 7, 14, -30 - i % 3 * 7 }, { on = "user" })
-      op.callback = "ThrowProjectile"
-      fling[#fling + 1] = { op, kit.delay(i % 2) }
-    end
     return kit.script({
-      kit.sound("SE_M_TAIL_WHIP", "user"), kit.task("TranslateMonEllipticalRespectSide", { 0, 14, 5, 1, 4 }),
-      kit.delay(5), fling, kit.delay(5),
-      kit.sound("SE_M_WATERFALL"), kit.part("KNOCK_OFF", "KnockOffStrike")({ -16, -16 }, { on = "target" }),
-      kit.delay(8),
-      splat(kit, 0, 4, 0), splat(kit, 14, 12, 1), kit.shake("target", 5, 10), spray(kit, "target", 4),
-    }, { colors = { SLAM_HIT_2 = kit.rgb(6, 16, 31) } })
+      kit.sound("SE_M_DIVE", "user"), dash(kit, { 60, -24, 7 }), spray(kit, "user", 2), kit.delay(4),
+      kit.sound("SE_M_TAIL_WHIP", "user"), shapes.tail(), kit.delay(17),
+      kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 6, 12), spray(kit, "target", 5),
+      kit.delay(6), back(kit, 7),
+    }, { colors = { WATER_ORB = kit.rgb(0, 9, 31), GLOWY_BLUE_ORB = kit.rgb(20, 30, 31) } })
   end,
 }
 
@@ -139,23 +148,20 @@ Moves.SCALD = {
     ad:clearStatus(target)
     ad:sayText("STRINGID_PKMNWASDEFROSTED", { def = target })
   end,
-  -- A pale, boiling stream; the target turns red and steams.
+  -- A jet of boiling water; the target turns red and steams.
   anim = function(kit)
-    local drop, puff = water(kit, "ToTargetInSinWave"), kit.part("OCTAZOOKA", "OctazookaSmoke")
-    local stream, steam, red = {}, {}, kit.rgb(31, 6, 2)
-    for i = 1, 14 do
-      stream[i] = { drop({ 10, 4, 0, i % 3 * 3 }, "big"), drop({ 10, 4, 0, 11 - i % 3 * 3 }), kit.delay(1),
-        drop({ 10, 4, 0, 6 }, "big"), kit.delay(1) }
-    end
+    local puff, red = kit.part("OCTAZOOKA", "OctazookaSmoke"), kit.rgb(31, 6, 2)
+    local steam = {}
     local spots = { { -14, 8 }, { 12, 2 }, { -4, -8 }, { 18, -12 }, { -18, -14 }, { 4, -20 }, { -8, -26 }, { 14, -30 } }
     for i, at in ipairs(spots) do
       steam[i] = { puff({ at[1], at[2], 1, 0 }), kit.delay(4) }
     end
     return kit.script({
-      kit.sound("SE_M_HYDRO_PUMP", "user"), kit.task("StartSinAnimTimer", { 100 }, 5), stream,
-      kit.shake("target", 2, 24), kit.task("BlendBattleAnimPal", { 4, 2, 0, 9, red }, 10), stream,
+      kit.sound("SE_M_HYDRO_PUMP", "user"), jet(kit, 10),
+      kit.shake("target", 2, 24), kit.task("BlendBattleAnimPal", { 4, 2, 0, 9, red }, 10), jet(kit, 22, true),
       kit.sound("SE_M_FLAME_WHEEL2"), steam, kit.task("BlendBattleAnimPal", { 4, 2, 9, 0, red }, 10),
-    }, { colors = { RED_ORB = kit.rgb(10, 21, 31), BLUE_ORB = kit.rgb(12, 23, 31), GRAY_SMOKE = kit.rgb(28, 29, 31) } })
+    }, { colors = { WATER_ORB = kit.rgb(0, 14, 31), GLOWY_BLUE_ORB = kit.rgb(26, 31, 31),
+      GRAY_SMOKE = kit.rgb(28, 29, 31) } })
   end,
 }
 

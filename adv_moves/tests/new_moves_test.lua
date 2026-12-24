@@ -149,6 +149,19 @@ check(ops(turns) == "jumpifmoveturn jumpifmoveturn end" and turns[1].turn == 0 a
 local sides = AnimKit.build(function(kit) return kit.bySide(first, last) end, native, labels)
 check(ops(sides) == "createvisualtask jumpargeq end" and labels[sides[2].label] == last and #first == 1,
   "a script for each side")
+
+-- Aqua Tail's tail ends its swing past the target, on either side.
+local Shapes = load("newmoves.WaterShapes")
+for _, way in ipairs({ 1, -1 }) do
+  check(Shapes.tailAt(5, 0, way) * way < 0, "the tail starts on the user's side")
+  local nearest, x, y = 99, nil, nil
+  for frame = 0, 30 do
+    x, y = Shapes.tailAt(5, frame, way)
+    if x then nearest = math.min(nearest, math.sqrt(x * x + y * y)) end
+  end
+  check(nearest < 12 and x == nil, "it goes through the target and ends: " .. nearest)
+end
+
 local over = AnimKit.build(function(kit)
   return kit.script({ kit.background(9, { kit.delay(1) }, { 256, 0 }) })
 end, native, labels)
