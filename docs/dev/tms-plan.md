@@ -3,7 +3,8 @@
 62 of the 75 new moves can be taught: 49 new TMs and 13 tutor moves. The
 other 13 were never a TM or tutor move in any game and stay level-up only.
 
-Status: the list was agreed with gpicart (2026-12-24); nothing is coded.
+Status: done (2026-12-24). The list was agreed with gpicart; parts 2 to 4 went
+in one PR.
 
 ## Rules
 
@@ -63,6 +64,11 @@ Ever Grande), who teaches as often as asked, for free.
   `canLearnTutorMove`, with numbers from 101 on (the games use 0 to 29).
 - Mart lists belong to one mart each; `Marts.itemsFor(key)` is wrapped, as
   the item shops do.
+- `Space.resolveObjectGraphicsId` turns a picture number past the game's own
+  into a stock one: the tutors' (9044) needs a wrap there.
+- Without the mod the engine moves the TMs to the ITEMS pocket as numbers;
+  those past its size (30 on Emerald, 42 on FireRed) are lost. The game's
+  own items keep their places. The README says to sell them first.
 - Emerald's bag and mart draw an item's picture: a disc is needed.
 
 ## Options
