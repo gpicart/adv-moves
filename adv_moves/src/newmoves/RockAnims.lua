@@ -17,10 +17,10 @@ function Anims.stoneEdge(kit)
   local function pillar(x, layer)
     local out = { plain("ICICLE_SPEAR", "RockFragment", { x, 42, 0, -126, 14, 0 }, { on = "target", sub = layer }),
       kit.sound("SE_M_ROCK_THROW", "target") }
-    for i = 1, 5 do
-      local stone = rock({ x + (i % 2 * 4 - 2), 42, 0, -126, 14, i % 2 }, { on = "target", sub = layer + 1 })
+    for i = 1, 8 do
+      local stone = rock({ x + (i % 2 * 6 - 3), 42, 0, -126, 14, 2 + i % 2 }, { on = "target", sub = layer + 1 })
       stone.callback = "RockFragment"
-      out[#out + 1] = { kit.delay(2), stone }
+      out[#out + 1] = { kit.delay(1), stone }
     end
     return out
   end
@@ -33,33 +33,52 @@ function Anims.stoneEdge(kit)
   }, { colors = { ICICLE_SPEAR = kit.rgb(19, 14, 8), ROCKS = kit.rgb(19, 14, 8), IMPACT = kit.rgb(31, 22, 10) } })
 end
 
--- A ruby, an emerald and a sapphire: sheet, frame, place, its ray's sheet.
+-- A ruby, an emerald and a sapphire: sheet, frame, size, place, and the
+-- sheet of its ray: shaded balls.
 local GEMS = {
-  { sheet = "ICE_CHUNK", frame = 0, x = -30, y = -10, ray = "GLOWY_RED_ORB" },
-  { sheet = "ICICLE_SPEAR", frame = 0, x = 0, y = -20, ray = "GLOWY_GREEN_ORB" },
-  { sheet = "SPHERE_TO_CUBE", frame = 4, x = 30, y = -10, ray = "GLOWY_BLUE_ORB" },
+  { sheet = "ICE_CHUNK", frame = 0, scale = 0.6, x = -26, y = -10, ray = "RED_ORB" },
+  { sheet = "ICICLE_SPEAR", frame = 0, scale = 0.8, x = 0, y = -20, ray = "SEED" },
+  { sheet = "SPHERE_TO_CUBE", frame = 4, scale = 0.6, x = 26, y = -10, ray = "POISON_BUBBLE" },
 }
 
--- One gem's ray: a line of its own colour to the target.
-local function gemRay(kit, gem, i)
-  local rays = { kit.sound("SE_M_PSYBEAM", "user") }
-  local function light(ahead)
-    return plain(gem.ray, "TranslateAnimSpriteToTargetMonLocation",
-      { gem.x + ahead, gem.y - ahead / 4, 0, (i - 2) * 12, 12, 0 }, { size = 8 })
+-- A movement of our own for the engine's animation player: RaiseSprite,
+-- drawn at the step's `scale`.
+function Anims.installGems(callbacks)
+  function callbacks.AdvRaiseScaled(sprite)
+    callbacks.RaiseSprite(sprite)
+    sprite.scaleX, sprite.scaleY = sprite._op.scale, sprite._op.scale
   end
-  for n = 1, 12 do rays[n + 1] = { light(0), light(8), kit.delay(1) } end
+end
+
+-- One of the gems over the user, rising `dy` in `frames` frames.
+local function gemStone(kit, gem, y, dy, frames)
+  local op = kit.part("ANCIENTPOWER", "AncientPowerRock")({ gem.x, y, dy, frames, gem.frame },
+    { on = "user", tag = gem.sheet })
+  op.callback, op.scale = "AdvRaiseScaled", gem.scale
+  return op
+end
+
+-- One gem's ray: balls of its own colour to the target, glints among them.
+local function gemRay(kit, gem, i)
+  local function fly(sheet, y, sub)
+    return plain(sheet, "TranslateAnimSpriteToTargetMonLocation",
+      { gem.x, gem.y + y, 0, (i - 2) * 12 + y, 14, 0 }, { size = 16, sub = sub })
+  end
+  local rays = { kit.sound("SE_M_PSYBEAM", "user") }
+  for n = 1, 7 do
+    rays[n + 1] = { fly(gem.ray, 0, 3), kit.delay(1), fly("SPARKLE_6", n % 2 * 16 - 8, 2), kit.delay(1) }
+  end
   return { rays, kit.task("ShakeMon", { 1, 3, 0, 4, 1 }) }
 end
 
 -- Three gems rise over the user, shine one by one, and each fires its ray.
 function Anims.powerGem(kit)
-  local stone, glint = kit.part("ANCIENTPOWER", "AncientPowerRock"), kit.part("DISABLE", "SpinningSparkle")
-  local ring, star = kit.part("SOFTBOILED", "ThinRingExpanding"), kit.part("GIGA_DRAIN", "HealingBlueStar")
+  local glint, ring = kit.part("DISABLE", "SpinningSparkle"), kit.part("SOFTBOILED", "ThinRingExpanding")
+  local star = kit.part("GIGA_DRAIN", "HealingBlueStar")
   local rise, hold, shine, shoot = {}, {}, {}, {}
   for i, gem in ipairs(GEMS) do
-    local opts = { on = "user", tag = gem.sheet }
-    rise[i] = stone({ gem.x, 26, gem.y - 26, 20, gem.frame }, opts)
-    hold[i] = stone({ gem.x, gem.y, 0, 108, gem.frame }, opts)
+    rise[i] = gemStone(kit, gem, 26, gem.y - 26, 20)
+    hold[i] = gemStone(kit, gem, gem.y, 0, 108)
     shine[i] = { glint({ gem.x, gem.y - 6 }), kit.sound("SE_M_DETECT", "user"), kit.delay(10) }
     shoot[i] = { gemRay(kit, gem, i), star({ (i - 2) * 14, (i - 2) * 12, 1, 0 }, { on = "target" }) }
   end
@@ -71,6 +90,7 @@ function Anims.powerGem(kit)
     ring({ 0, 0, 1, 1 }, { on = "target" }), kit.sound("SE_M_ICY_WIND", "target"),
     kit.task("ShakeMon2", { 1, 4, 0, 10, 1 }),
   }, { colors = { ICE_CHUNK = kit.rgb(29, 3, 8), ICICLE_SPEAR = kit.rgb(3, 24, 9), SPHERE_TO_CUBE = kit.rgb(1, 6, 25),
+    RED_ORB = kit.rgb(24, 0, 2), SEED = kit.rgb(3, 24, 9), POISON_BUBBLE = kit.rgb(4, 10, 28),
     THIN_RING = kit.rgb(31, 28, 22), BLUE_STAR = kit.rgb(31, 26, 20), SPARKLE_4 = kit.rgb(31, 28, 22) } })
 end
 
