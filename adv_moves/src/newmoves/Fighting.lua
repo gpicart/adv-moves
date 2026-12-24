@@ -1,6 +1,118 @@
 -- New Fighting moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 
+-- A still picture of `sheet`, `w` by `h`, moved by the engine's `callback`.
+local function piece(kit, sheet, w, h, callback, args)
+  local op = kit.part("SUPERPOWER", "SuperpowerFireball")(args, { tag = sheet })
+  op.template, op.w, op.h, op.callback = "", w, h, callback or op.callback  -- a template would bring its own sheet
+  return op
+end
+
+-- Steps with the background darkened.
+local function dimmed(kit, steps)
+  local function shade(from, to) return kit.task("BlendBattleAnimPal", { 1, 1, from, to, 0 }, 10) end
+  return { shade(0, 9), steps, kit.wait(), shade(9, 0) }
+end
+
+-- A splat `x`, `y` pixels from the target's middle; size 0 (big) to 3.
+local function splat(kit, x, y, size)
+  return kit.part("POUND", "BasicHitSplat")({ x, y, 1, size }, { on = "target" })
+end
+
+-- `count` orbs of light drawn into the user from all around, one every
+-- `gap` frames.
+local function gather(kit, count, gap)
+  local out = {}
+  for i = 1, count do
+    local angle = i * 2.4
+    out[#out + 1] = piece(kit, "BLUE_ORB", 8, 8, "PowerAbsorptionOrb",
+      { math.floor(44 * math.cos(angle)), math.floor(40 * math.sin(angle)), 14 })
+    out[#out + 1] = kit.delay(gap)
+  end
+  return out
+end
+
+-- One heavy green fist, and the target's strength flows back in orbs.
+local function drainPunch(kit)
+  local fist = kit.part("FOCUS_PUNCH", "FocusPunchFist")
+  local orb = kit.part("ABSORB", "AbsorptionOrb")
+  local drain = {}
+  for i = 0, 11 do
+    drain[#drain + 1] = orb({ (i * 13) % 33 - 16, (i * 7) % 25 - 12, (i * 17) % 61 - 30, 26 })
+    drain[#drain + 1] = kit.delay(3)
+  end
+  return kit.script(dimmed(kit, {
+    kit.sound("SE_M_MEGA_KICK", "user"), kit.lunge(6, 5), kit.delay(4),
+    fist(nil, { on = "target" }), kit.delay(8),
+    splat(kit, 0, 0, 0), kit.sound("SE_M_MEGA_KICK2"), kit.shake("target", 5, 10), kit.delay(26),
+    kit.sound("SE_M_ABSORB_2"), drain, kit.wait(),
+    kit.sound("SE_M_ABSORB", "user"),
+    kit.flash(kit.rgb(10, 31, 14), { on = "user", speed = 2, times = 2 })[1],
+  }), { behind = "target", colors = {
+    HANDS_AND_FEET = kit.rgb(8, 22, 10), IMPACT = kit.rgb(16, 31, 12) } })
+end
+
+-- White rings shot from a quick jab, and the air closes on the target.
+local function vacuumWave(kit)
+  local function ring()
+    return piece(kit, "BLUE_RING", 16, 32, "TranslateAnimSpriteToTargetMonLocation", { 20, 0, 0, 0, 9, 0 })
+  end
+  local crescent = kit.part("AEROBLAST", "AirWaveCrescent")
+  local close = kit.part("CALM_MIND", "ThinRingShrinking")
+  return kit.script(dimmed(kit, {
+    kit.sound("SE_M_JUMP_KICK", "user"), kit.lunge(3, 7), kit.delay(3),
+    ring(), kit.delay(2),
+    crescent({ 14, -10, 0, 0, 10, 0, 0 }), kit.delay(2),
+    ring(), kit.delay(2),
+    crescent({ 14, 10, 0, 0, 10, 2, 0 }), kit.delay(3),
+    kit.sound("SE_M_RAZOR_WIND2"), close({ 0, 0, 1, 0 }), kit.delay(6), close({ 0, 0, 1, 0 }),
+    kit.shake("target", 3, 8), kit.delay(8),
+    splat(kit, 0, 0, 1), kit.sound("SE_M_COMET_PUNCH"),
+    kit.flash(kit.rgb(31, 31, 31), { speed = 1 })[1],
+  }), { behind = "target", colors = {
+    THIN_RING = kit.rgb(22, 27, 31), IMPACT = kit.rgb(22, 27, 31),
+    AIR_WAVE_2 = kit.rgb(20, 26, 31), BLUE_RING = kit.rgb(24, 28, 31) } })
+end
+
+-- Blue light gathers in the user's hands and flies off as a sphere.
+local function auraSphere(kit)
+  local glow = kit.part("TAIL_GLOW", "TailGlowOrb")
+  local trail = kit.part("SCREECH", "ScreechRing")
+  local burst = kit.part("HEAL_BELL", "BlendThinRingExpanding")
+  return kit.script(dimmed(kit, {
+    kit.sound("SE_M_CHARGE", "user"), glow({ 0 }, { tag = "ROUND_SHADOW", sub = 40 }),
+    gather(kit, 20, 2), kit.sound("SE_M_CHARGE", "user"),
+    gather(kit, 12, 2), kit.wait(),
+    kit.sound("SE_M_HYPER_BEAM", "user"), piece(kit, "RED_BALL", 32, 32, nil, { 0 }), kit.delay(3),
+    trail({ 10, 0, 0, 0, 14, 0 }), kit.delay(4), trail({ 10, 0, 0, 0, 14, 0 }), kit.delay(9),
+    kit.sound("SE_M_SELF_DESTRUCT"), burst({ 0, 0, 1, 1 }), kit.shake("target", 5, 14),
+    kit.flash(kit.rgb(8, 18, 31), { speed = 2, times = 2 })[1], kit.delay(6), burst({ 0, 0, 1, 1 }),
+  }), { behind = "target", colors = {
+    RED_BALL = kit.rgb(4, 14, 31), ROUND_SHADOW = kit.rgb(4, 14, 31),
+    PURPLE_RING = kit.rgb(8, 22, 31), THIN_RING = kit.rgb(8, 22, 31) } })
+end
+
+-- Flames of will around the user, then a huge orange ball that bursts.
+local function focusBlast(kit)
+  local flame = kit.part("ENDURE", "EndureEnergy")
+  local swell = kit.part("CHARGE", "GrowingChargeOrb")
+  local blast = kit.part("EXPLOSION", "Explosion")
+  local flames, blasts = {}, {}
+  for i = 0, 9 do
+    flames[#flames + 1] = { flame({ 0, (i * 19) % 53 - 26, (i * 11) % 29 - 6, 2 }), kit.delay(5) }
+  end
+  for i, at in ipairs({ { 0, 0 }, { 20, -18 }, { -20, 12 }, { -16, -20 }, { 18, 16 } }) do
+    blasts[i] = { blast({ at[1], at[2], 1, 1 }, { on = "target" }), kit.sound("SE_M_SELF_DESTRUCT"), kit.delay(5) }
+  end
+  return kit.script(dimmed(kit, {
+    kit.sound("SE_M_DRAGON_RAGE", "user"), swell({ 0 }, { tag = "MOON" }), kit.shake("user", 1, 40), flames,
+    kit.delay(40), kit.sound("SE_M_HYPER_BEAM2", "user"), kit.wait(),
+    piece(kit, "MOON", 64, 64, nil, { 0 }), kit.lunge(4, 4), kit.delay(14),
+    kit.task("ShakeBattleTerrain", { 3, 0, 14, 1 }), kit.shake("target", 6, 18), blasts,
+    kit.flash(kit.rgb(31, 24, 10), { speed = 2, times = 2 })[1],
+  }), { behind = "target", colors = { MOON = kit.rgb(31, 11, 0) } })
+end
+
 -- The example of a move with a rule of its own: the user's two defenses
 -- fall after the hit, also when it knocks the target out.
 Moves.CLOSE_COMBAT = {
@@ -24,6 +136,41 @@ Moves.CLOSE_COMBAT = {
       { x = 0, y = 0, part = "fist" },
     }, { flash = kit.rgb(31, 31, 31) })
   end,
+}
+
+Moves.DRAIN_PUNCH = {
+  name = "DRAIN PUNCH", type = "FIGHTING", power = 75, accuracy = 100, pp = 10,
+  category = "physical", contact = true,
+  effect = "ABSORB",
+  description = "A punch that restores HP by half the damage done.",
+  standIn = "BRICK_BREAK",
+  anim = drainPunch,
+}
+
+Moves.VACUUM_WAVE = {
+  name = "VACUUM WAVE", type = "FIGHTING", power = 40, accuracy = 100, pp = 30,
+  category = "special", priority = 1,
+  description = "A wave of vacuum that always strikes first.",
+  standIn = "MACH_PUNCH",
+  anim = vacuumWave,
+}
+
+Moves.AURA_SPHERE = {
+  name = "AURA SPHERE", type = "FIGHTING", power = 80, accuracy = 0, pp = 20,
+  category = "special",
+  effect = "ALWAYS_HIT",
+  description = "A blast of aura power that never misses.",
+  standIn = "BRICK_BREAK",
+  anim = auraSphere,
+}
+
+Moves.FOCUS_BLAST = {
+  name = "FOCUS BLAST", type = "FIGHTING", power = 120, accuracy = 70, pp = 5,
+  category = "special",
+  effect = "SPECIAL_DEFENSE_DOWN_HIT", chance = 10,
+  description = "Hurls focused might. May lower SP. DEF.",
+  standIn = "SUPERPOWER",
+  anim = focusBlast,
 }
 
 return Moves
