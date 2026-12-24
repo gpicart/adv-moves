@@ -3,6 +3,7 @@
 -- A wild battle; each new move (or only ADV_ONLY's, or a type's: Fairy)
 -- plays its animation once from the player's Pokemon, a picture every
 -- ADV_STEP frames (2): SHOT_DIR/<version>_anim_<MOVE>_<n>.png.
+-- ADV_FOE=1 plays them from the foe's side.
 -- tools/anim_gif.py joins them into one GIF per move.  Checks that
 -- the animation ends by itself.
 local U = require("tests.drivers.util")
@@ -31,19 +32,26 @@ local function openBattle(game)
   return false
 end
 
+-- A move that hits several times plays once per hit, as in battle.
+local HITS = { TRIPLE_KICK = 3, DOUBLE_HIT = 2 }
+local FOE = os.getenv("ADV_FOE") ~= nil  -- the foe's Pokemon uses it
+
 local function play(game, rec)
   local Anim = require("src.core.game3.battle.anim")
-  local ended = false
-  Anim.launchMove(rec.number, { attackerSide = "player", targetSide = "enemy", attackerId = 0, targetId = 1,
-    damage = 50, power = rec.power, turn = 0, onEnd = function() ended = true end })
-  local frame, shot = 0, 0
-  while Anim.busy() and frame < MAX_FRAMES do
-    if frame % STEP == 0 then
-      shot = shot + 1
-      U.still(game, ("%s/%s_anim_%s_%03d.png"):format(dir, version, rec.id, shot))
+  local ended, frame, shot = false, 0, 0
+  for hit = 1, HITS[rec.effect] or 1 do
+    ended = false
+    Anim.launchMove(rec.number, { attackerSide = FOE and "enemy" or "player", targetSide = FOE and "player" or "enemy",
+      attackerId = FOE and 1 or 0, targetId = FOE and 0 or 1,
+      damage = 50, power = rec.power, turn = hit - 1, onEnd = function() ended = true end })
+    while Anim.busy() and frame < MAX_FRAMES do
+      if frame % STEP == 0 then
+        shot = shot + 1
+        U.still(game, ("%s/%s_anim_%s_%03d.png"):format(dir, version, rec.id, shot))
+      end
+      U.wait(1)
+      frame = frame + 1
     end
-    U.wait(1)
-    frame = frame + 1
   end
   check(ended or not Anim.busy(), ("%s: ends after %d frames, %d pictures"):format(rec.id, frame, shot))
   U.wait(20)
