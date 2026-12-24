@@ -139,8 +139,8 @@ function Kit.flurry(hits, opts)
   local close = { { op = "waitforvisualfinish" }, Kit.lunge(5, 5), { op = "delay", frames = 5 } }
   if opts and opts.flash then close[#close + 1] = Kit.flash(opts.flash, { speed = 2 })[1] end
   blow(close, hits[#hits], true)
-  for _, op in ipairs({ Kit.shake("target", 6, 12), { op = "waitforvisualfinish" }, { op = "clearmonbg", battler = "target" },
-    { op = "blendoff" }, { op = "end" } }) do close[#close + 1] = op end
+  for _, op in ipairs({ Kit.shake("target", 6, 12), { op = "waitforvisualfinish" },
+    { op = "clearmonbg", battler = "target" }, { op = "blendoff" }, { op = "end" } }) do close[#close + 1] = op end
   for _, op in ipairs(close) do out[#out + 1] = op end
   return out
 end

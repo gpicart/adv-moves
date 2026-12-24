@@ -111,7 +111,8 @@ labels[4] = { { op = "createsprite", template = "gStarSpriteTemplate", callback 
   animBattler = "target", subpriority = 2, w = 8, h = 8, args = { 1, 2 } }, { op = "return" } }
 local own = AnimKit.build(function(kit)
   local star = kit.part("C", "Star")
-  return kit.script({ star(), { kit.delay(2), star({ 5 }, { on = "user", tag = "MOON" }) }, kit.sound("SE_M_GUST", "user") },
+  return kit.script({ star(), { kit.delay(2), star({ 5 }, { on = "user", tag = "MOON" }) },
+    kit.sound("SE_M_GUST", "user") },
     { colors = { STAR = PINK }, behind = "target" })
 end, native, labels)
 check(ops(own) == "loadspritegfx createvisualtask loadspritegfx monbg setalpha createsprite delay createsprite "
