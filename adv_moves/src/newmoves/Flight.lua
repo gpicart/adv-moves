@@ -22,6 +22,7 @@ local CALLBACK = "AdvMovesFlight"
 --   cells      { first, last }: goes through these frames once
 --   mon        "user" or "target": that Pokemon's shadow, not a sheet;
 --              flat: its height, 1 = as it is (lying on the ground)
+--   draw       function(sprite) that draws it, not a sheet (EnergyBall.lua)
 --   sub        layer, as in kit.part: higher is nearer the front, 64 + n is
 --              n behind the Pokemon it starts at
 function Flight.step(tag, w, h, path)
@@ -53,6 +54,7 @@ local function start(sprite, path, battlerPic)
   sprite.mirror = vm:attackerSide() == "enemy" and -1 or 1
   sprite.age = -(path.late or 0)
   sprite.hFlip = path.flip and true or false
+  sprite.customDraw = path.draw
   if path.mon then
     local id = path.mon == "target" and vm:targetId() or vm:attackerId()
     local pic = battlerPic(id)
