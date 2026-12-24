@@ -13,44 +13,50 @@ local function dusk(kit, steps)
     kit.task("BlendBattleAnimPal", { 1, 0, 11, 0, dark }, 10) }
 end
 
--- A small pair of mandibles that snaps shut at a point of the target.
-local function nip(kit, x, y)
-  local jaw = { x = x, w = 32, h = 16, scale = 0.55, frames = 5, hold = 3 }
-  local function half(from, to, upsideDown)
-    local spec = { y = y + from, toY = y + to, upsideDown = upsideDown }
-    for k, v in pairs(jaw) do spec[k] = v end
-    return piece("RAZOR_LEAF", spec)
-  end
-  return { half(-10, -3), half(10, 3, true), kit.delay(3), kit.sound("SE_M_BITE"),
-    piece("IMPACT", { x = x, y = y, scale = 0.25, toScale = 0.5, frames = 4, hold = 2, sub = 38 }) }
+-- A bite's burst: green spikes, a golden star on them and a white glint.
+local BURST = {
+  { points = 9, outer = 20, inner = 9, short = 0.75, color = { 6, 17, 3 } },
+  { points = 9, outer = 17, inner = 8, short = 0.75, color = { 14, 29, 7 } },
+  { points = 7, outer = 12, inner = 5, short = 0.8, color = { 30, 22, 3 } },
+  { points = 4, outer = 19, inner = 1.8, short = 0.7, angle = 12, color = { 31, 31, 29 } },
+}
+
+-- One tiny bite: its burst, crumbs and green bits flying off.
+local function nip(kit, x, y, n)
+  local crumbs = Pieces.burst(4, function(i, dx, dy)
+    return piece("ROCKS", { x = x + dx * 4, y = y + dy * 4, toX = x + dx * 28, toY = y + dy * 22 + 10,
+      show = { 3 + i % 2 }, scale = 0.5, frames = 16, fade = 4 })
+  end, n * 37)
+  local bits = Pieces.burst(3, function(_, dx, dy)
+    return piece("GREEN_SPIKE", { x = x + dx * 6, y = y + dy * 6, toX = x + dx * 30, toY = y + dy * 26, w = 16, h = 16,
+      angle = math.deg(math.atan2(dy, dx)), scale = 0.7, frames = 12, fade = 5 })
+  end, n * 53)
+  return { kit.sound("SE_M_BITE"), crumbs, bits,
+    Pieces.star({ x = x, y = y, angle = n * 23, frames = 3, hold = 4, fade = 4, layers = BURST }), kit.delay(5) }
 end
 
--- A swarm of tiny bites all over the target.
+-- Many tiny bites all over the target.
 function Anims.bugBite(kit)
   local nips = {}
-  local spots = { { -18, -14 }, { 14, 2 }, { -4, 14 }, { 20, -16 }, { -20, 6 }, { 2, -8 }, { 18, 16 }, { -10, -2 },
-    { 8, -20 }, { -16, 18 }, { 22, 0 }, { -24, -4 }, { 6, 8 }, { -6, -18 } }
+  local spots = { { -18, -14 }, { 14, 4 }, { -6, 14 }, { 18, -16 }, { -22, 4 }, { 4, -6 }, { 16, 16 }, { -8, -18 } }
   for i, at in ipairs(spots) do
-    nips[i] = nip(kit, at[1], at[2])
+    nips[i] = nip(kit, at[1], at[2], i)
   end
-  return kit.script({ kit.lunge(4, 3), kit.delay(4), kit.shake("target", 2, 42), nips,
-    kit.flash(green(kit), { speed = 2 })[1] }, { colors = { RAZOR_LEAF = green(kit), IMPACT = green(kit) } })
+  return kit.script({ kit.lunge(4, 3), kit.delay(4), kit.shake("target", 2, 36), nips },
+    { colors = { GREEN_SPIKE = kit.rgb(16, 28, 4) } })
 end
 
--- Two long green blades, one after the other, leave a great X.
+-- Two long green cuts, one after the other: a great X.
 function Anims.xScissor(kit)
-  local blade = kit.rgb(8, 26, 4)
-  local function slash(side)
-    return { kit.sound("SE_M_RAZOR_WIND"), kit.shake("target", 3, 5),
-      piece("TEAL_ALERT", { x = 34 * side, y = -34, toX = 0, toY = 0, frames = 6, hold = side == 1 and 26 or 20,
-        scale = 0.8, toScale = 2.6, flip = side < 0, fade = 8 }) }
+  local shades = { { 3, 14, 3 }, { 11, 27, 5 }, { 28, 31, 22 } }
+  local function slash(side, hold)
+    return { kit.sound("SE_M_RAZOR_WIND"), Pieces.cut({ x = 34 * side, y = -34, toX = -34 * side, toY = 32, frames = 5,
+      hold = hold, fade = 8, wide = 5, colors = shades }) }
   end
-  return kit.script(dusk(kit, {
-    kit.sound("SE_M_SWORDS_DANCE", "user"), kit.task("BlendMonInAndOut", { 0, green(kit), 12, 1, 1 }, 5), kit.wait(),
-    kit.lunge(4, 5), kit.delay(4), slash(1), kit.delay(6), slash(-1), kit.delay(6),
-    piece("CROSS_IMPACT", { scale = 1, toScale = 2.4, frames = 5, hold = 10, fade = 6, sub = 41 }),
+  return kit.script({
+    kit.lunge(4, 5), kit.delay(4), slash(1, 22), kit.shake("target", 3, 6), kit.delay(7), slash(-1, 15), kit.delay(4),
     kit.sound("SE_M_VITAL_THROW2"), kit.flash(green(kit), { speed = 2 })[1], kit.shake("target", 6, 12),
-  }), { colors = { TEAL_ALERT = blade, CROSS_IMPACT = blade } })
+  })
 end
 
 -- The user cries out, lines of noise at its mouth, and sound rings cross

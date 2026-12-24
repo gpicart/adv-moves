@@ -64,8 +64,9 @@ function Anims.discharge(kit)
   return kit.script({
     dark(kit, 0, 9), kit.task("BlendMonInAndOut", { 0, yellow(kit), 12, 1, 2 }, 5), kit.sound("SE_M_CHARGE", "user"),
     static(kit, "user", 2), kit.wait(), kit.shake("user", 3, 14),
-    volley(0), volley(22.5), kit.sound("SE_M_TRI_ATTACK2"), thunder(kit, -10), kit.shake("target", 5, 16),
-    kit.flash(yellow(kit), { speed = 1, times = 2 })[1], volley(0), thunder(kit, 12), kit.wait(), dark(kit, 9, 0),
+    volley(0), volley(22.5), kit.sound("SE_M_TRI_ATTACK2"), kit.shake("target", 5, 16),
+    kit.flash(yellow(kit), { speed = 1, times = 2 })[1], volley(0), static(kit, "target", 1),
+    kit.wait(), dark(kit, 9, 0),
   })
 end
 
