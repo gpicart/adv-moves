@@ -76,8 +76,11 @@ So two types' PRs never touch the same file.
      move, as a maker of steps: `feather({ 0, -16, ... }, { on = "user" })`
      (its own arguments if none; `tag` for another sheet, `sub` for its
      layer)
-   - `kit.task("ShakeMon", { 1, 3, 0, 6, 1 })`, `kit.sound(136, "target")`,
-     `kit.delay(4)`, `kit.wait()`: the other single steps
+   - `kit.sound("SE_M_GUST", "user")` (by name, from the engine's
+     `se_ids.lua`: the numbers differ between games), `kit.delay(4)`,
+     `kit.wait()`, `kit.shake("target", 3, 6)`, `kit.lunge(4, 4)`,
+     `kit.task("ScaleMonAndRestore", { -5, -5, 5, 0, 0 })`: the other
+     single steps
    - `kit.background(9, { steps... }, { 256, 0 })`: those steps over one of
      the battle's own backgrounds, sliding if the third is given
    - `kit.script({ steps... }, { colors = {...}, behind = "target" })`: a

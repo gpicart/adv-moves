@@ -109,32 +109,37 @@ local function blow(out, hit, big)
   out[#out + 1] = { op = "playsewithpan", se = big and 141 or 139, pan = 63 }
 end
 
+-- `who` ("user" or "target") shakes sideways, `size` pixels, `times` times.
+function Kit.shake(who, size, times)
+  return { op = "createvisualtask", task = "ShakeMon", priority = 2,
+    args = { who == "user" and 0 or 1, size, 0, times, 1 } }
+end
+
+-- The user steps forward for `frames` frames, `speed` pixels in each, and back.
+function Kit.lunge(frames, speed)
+  return { op = "createsprite", template = "gHorizontalLungeSpriteTemplate", callback = "DoHorizontalLunge",
+    noGfx = true, animBattler = "attacker", subpriority = 2, w = 8, h = 8, args = { frames, speed } }
+end
+
 -- The user steps in and lands hits = { { x =, y =, part = }, ... } from the
 -- target's middle, one every `gap` frames (5); the last one is the big one,
 -- with a flash of colour `flash` if given.
 -- Parts: "fist", "kick", "stomp", "left" and "right" (open hands).
 function Kit.flurry(hits, opts)
   local gap = opts and opts.gap or 5
-  local function shake(size, times)
-    return { op = "createvisualtask", task = "ShakeMon", priority = 2, args = { 1, size, 0, times, 1 } }
-  end
-  local function lunge(frames, speed)
-    return { op = "createsprite", template = "gHorizontalLungeSpriteTemplate", callback = "DoHorizontalLunge",
-      noGfx = true, animBattler = "attacker", subpriority = 2, w = 8, h = 8, args = { frames, speed } }
-  end
   local out = {
     { op = "loadspritegfx", tag = "IMPACT" }, { op = "loadspritegfx", tag = "HANDS_AND_FEET" },
     { op = "monbg", battler = "target" }, { op = "setalpha", eva = 12, evb = 8 },
-    lunge(4, 4), { op = "delay", frames = 4 }, shake(3, math.floor((#hits - 1) * gap / 2)),
+    Kit.lunge(4, 4), { op = "delay", frames = 4 }, Kit.shake("target", 3, math.floor((#hits - 1) * gap / 2)),
   }
   for i = 1, #hits - 1 do
     blow(out, hits[i])
     out[#out + 1] = { op = "delay", frames = gap }
   end
-  local close = { { op = "waitforvisualfinish" }, lunge(5, 5), { op = "delay", frames = 5 } }
+  local close = { { op = "waitforvisualfinish" }, Kit.lunge(5, 5), { op = "delay", frames = 5 } }
   if opts and opts.flash then close[#close + 1] = Kit.flash(opts.flash, { speed = 2 })[1] end
   blow(close, hits[#hits], true)
-  for _, op in ipairs({ shake(6, 12), { op = "waitforvisualfinish" }, { op = "clearmonbg", battler = "target" },
+  for _, op in ipairs({ Kit.shake("target", 6, 12), { op = "waitforvisualfinish" }, { op = "clearmonbg", battler = "target" },
     { op = "blendoff" }, { op = "end" } }) do close[#close + 1] = op end
   for _, op in ipairs(close) do out[#out + 1] = op end
   return out
@@ -158,7 +163,8 @@ function Kit.task(name, args, priority)
   return { op = "createvisualtask", task = name, priority = priority or 2, args = args or {} }
 end
 
-function Kit.sound(se, where) return { op = "playsewithpan", se = se, pan = PAN[where or "target"] } end
+-- A sound goes by name ("SE_M_GUST"): the numbers differ between games.
+function Kit.sound(name, where) return { op = "playsewithpan", se = name, pan = PAN[where or "target"] } end
 function Kit.delay(frames) return { op = "delay", frames = frames } end
 function Kit.wait() return { op = "waitforvisualfinish" } end
 

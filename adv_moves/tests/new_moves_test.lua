@@ -111,11 +111,11 @@ labels[4] = { { op = "createsprite", template = "gStarSpriteTemplate", callback 
   animBattler = "target", subpriority = 2, w = 8, h = 8, args = { 1, 2 } }, { op = "return" } }
 local own = AnimKit.build(function(kit)
   local star = kit.part("C", "Star")
-  return kit.script({ star(), { kit.delay(2), star({ 5 }, { on = "user", tag = "MOON" }) }, kit.sound(7, "user") },
+  return kit.script({ star(), { kit.delay(2), star({ 5 }, { on = "user", tag = "MOON" }) }, kit.sound("SE_M_GUST", "user") },
     { colors = { STAR = PINK }, behind = "target" })
 end, native, labels)
 check(ops(own) == "loadspritegfx createvisualtask loadspritegfx monbg setalpha createsprite delay createsprite "
-  .. "playsewithpan7 waitforvisualfinish clearmonbg blendoff end", "a script of parts: " .. ops(own))
+  .. "playsewithpanSE_M_GUST waitforvisualfinish clearmonbg blendoff end", "a script of parts: " .. ops(own))
 check(own[6].args[2] == 2 and own[8].args[1] == 5 and own[8].tag == "MOON" and own[8].tag_idx == nil
   and own[8].animBattler == "attacker" and own[8].callback == "Star", "a part keeps what is not changed")
 check(labels[4][1].args[1] == 1 and labels[4][1].tag == "STAR", "the native sprite is left alone")
