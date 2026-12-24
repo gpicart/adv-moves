@@ -73,6 +73,20 @@ So two types' PRs never touch the same file.
    - `kit.flurry({ { x = -16, y = -14, part = "fist" }, ... })`: the user
      steps in and lands blows, the last one big (Close Combat)
    - `kit.swap(script, "FROM_SHEET", "TO_SHEET")`: another sheet
+   - `kit.part("FEATHERDANCE", "FallingFeather")`: one sprite of a native
+     move, as a maker of steps: `feather({ 0, -16, ... }, { on = "user" })`
+     (its own arguments if none; `tag` for another sheet, `sub` for its
+     layer)
+   - `kit.sound("SE_M_GUST", "user")` (by name, from the engine's
+     `se_ids.lua`: the numbers differ between games), `kit.delay(4)`,
+     `kit.wait()`, `kit.shake("target", 3, 6)`, `kit.lunge(4, 4)`,
+     `kit.task("ScaleMonAndRestore", { -5, -5, 5, 0, 0 })`: the other
+     single steps
+   - `kit.background(9, { steps... }, { 256, 0 })`: those steps over one of
+     the battle's own backgrounds, sliding if the third is given
+   - `kit.script({ steps... }, { colors = {...}, behind = "target" })`: a
+     script of those steps, and lists of them; it loads and paints the
+     sheets they draw, and waits for them at the end
 
    A new move must not look like an old one: native scripts are parts to
    recolour, cut and mix, not to play whole one after another. Compare it

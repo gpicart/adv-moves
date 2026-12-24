@@ -110,33 +110,38 @@ local function blow(out, hit, big)
   out[#out + 1] = { op = "playsewithpan", se = big and "SE_M_MEGA_KICK2" or "SE_M_COMET_PUNCH", pan = 63 }
 end
 
+-- `who` ("user" or "target") shakes sideways, `size` pixels, `times` times.
+function Kit.shake(who, size, times)
+  return { op = "createvisualtask", task = "ShakeMon", priority = 2,
+    args = { who == "user" and 0 or 1, size, 0, times, 1 } }
+end
+
+-- The user steps forward for `frames` frames, `speed` pixels in each, and back.
+function Kit.lunge(frames, speed)
+  return { op = "createsprite", template = "gHorizontalLungeSpriteTemplate", callback = "DoHorizontalLunge",
+    noGfx = true, animBattler = "attacker", subpriority = 2, w = 8, h = 8, args = { frames, speed } }
+end
+
 -- The user steps in and lands hits = { { x =, y =, part = }, ... } from the
 -- target's middle, one every `gap` frames (5); the last one is the big one,
 -- with a flash of colour `flash` if given.
 -- Parts: "fist", "kick", "stomp", "left" and "right" (open hands).
 function Kit.flurry(hits, opts)
   local gap = opts and opts.gap or 5
-  local function shake(size, times)
-    return { op = "createvisualtask", task = "ShakeMon", priority = 2, args = { 1, size, 0, times, 1 } }
-  end
-  local function lunge(frames, speed)
-    return { op = "createsprite", template = "gHorizontalLungeSpriteTemplate", callback = "DoHorizontalLunge",
-      noGfx = true, animBattler = "attacker", subpriority = 2, w = 8, h = 8, args = { frames, speed } }
-  end
   local out = {
     { op = "loadspritegfx", tag = "IMPACT" }, { op = "loadspritegfx", tag = "HANDS_AND_FEET" },
     { op = "monbg", battler = "target" }, { op = "setalpha", eva = 12, evb = 8 },
-    lunge(4, 4), { op = "delay", frames = 4 }, shake(3, math.floor((#hits - 1) * gap / 2)),
+    Kit.lunge(4, 4), { op = "delay", frames = 4 }, Kit.shake("target", 3, math.floor((#hits - 1) * gap / 2)),
   }
   for i = 1, #hits - 1 do
     blow(out, hits[i])
     out[#out + 1] = { op = "delay", frames = gap }
   end
-  local close = { { op = "waitforvisualfinish" }, lunge(5, 5), { op = "delay", frames = 5 } }
+  local close = { { op = "waitforvisualfinish" }, Kit.lunge(5, 5), { op = "delay", frames = 5 } }
   if opts and opts.flash then close[#close + 1] = Kit.flash(opts.flash, { speed = 2 })[1] end
   blow(close, hits[#hits], true)
-  for _, op in ipairs({ shake(6, 12), { op = "waitforvisualfinish" }, { op = "clearmonbg", battler = "target" },
-    { op = "blendoff" }, { op = "end" } }) do close[#close + 1] = op end
+  for _, op in ipairs({ Kit.shake("target", 6, 12), { op = "waitforvisualfinish" },
+    { op = "clearmonbg", battler = "target" }, { op = "blendoff" }, { op = "end" } }) do close[#close + 1] = op end
   for _, op in ipairs(close) do out[#out + 1] = op end
   return out
 end
@@ -151,15 +156,109 @@ function Kit.swap(script, from, to)
   return out
 end
 
+-- Single steps, for kit.script.  A sound comes from `where`: "user",
+-- "target" (if absent) or "both" (the middle).
+local PAN = { user = -64, target = 63, both = 0 }
+
+function Kit.task(name, args, priority)
+  return { op = "createvisualtask", task = name, priority = priority or 2, args = args or {} }
+end
+
+-- A sound goes by name ("SE_M_GUST"): the numbers differ between games.
+function Kit.sound(name, where) return { op = "playsewithpan", se = name, pan = PAN[where or "target"] } end
+function Kit.delay(frames) return { op = "delay", frames = frames } end
+function Kit.wait() return { op = "waitforvisualfinish" } end
+
+-- Steps over one of the battle's own backgrounds (the `bg` of a native
+-- script's fadetobg), moving by slide = { x, y } a frame if given.
+function Kit.background(bg, steps, slide)
+  local move = slide and { Kit.task("StartSlidingBg", { slide[1], slide[2], 0, -1 }, 5) } or {}
+  return { { op = "fadetobg", bg = bg }, { op = "waitbgfadeout" }, move, { op = "waitbgfadein" },
+    steps, Kit.wait(), { op = "restorebg" }, { op = "waitbgfadeout" },
+    { op = "setarg", argId = 7, value = -1 }, { op = "waitbgfadein" } }  -- the -1 stops the slide
+end
+
+-- The first sprite of `template` ("FallingFeather" for
+-- gFallingFeatherSpriteTemplate) in a script, its calls and both halves of
+-- a two-turn move included.
+local function findSprite(script, template, labels, seen)
+  for _, op in ipairs(script) do
+    if op.op == "createsprite" and op.template == "g" .. template .. "SpriteTemplate" then return op end
+    for _, name in ipairs({ "label", "label1", "label2" }) do
+      local called = labels[op[name] or false]
+      if called and not seen[called] then
+        seen[called] = true
+        local found = findSprite(called, template, labels, seen)
+        if found then return found end
+      end
+    end
+  end
+end
+
+-- A maker of steps like that sprite: maker(args, opts), args as the native
+-- ones if nil.  opts: on = "user" or "target", tag = another sheet, sub =
+-- its subpriority (lower is nearer the front).
+local ON = { user = "attacker", target = "target" }
+local function partOf(script, template, labels)
+  local native = assert(findSprite(script, template, labels, {}), "no sprite " .. template)
+  return function(args, opts)
+    local op = copy(native)
+    opts = opts or {}
+    op.args = args or op.args
+    op.animBattler = ON[opts.on] or op.animBattler
+    op.subpriority = opts.sub or op.subpriority
+    if opts.tag then op.tag, op.tag_idx = opts.tag, nil end
+    return op
+  end
+end
+
+-- Steps, lists of steps inside, in one flat list.
+local function spread(steps, out)
+  for _, step in ipairs(steps) do
+    if step.op then out[#out + 1] = step else spread(step, out) end
+  end
+  return out
+end
+
+-- A script of its own from steps (and lists of them): first loads the
+-- sheets they draw, painted with opts.colors (as kit.paint), and ends once
+-- all is drawn.  opts.behind = "user" or "target": that Pokemon goes to
+-- the background's layer meanwhile, so sprites can be see-through.
+function Kit.script(steps, opts)
+  opts = opts or {}
+  local body, loaded, out = spread(steps, {}), {}, {}
+  for _, op in ipairs(body) do
+    if op.op == "createsprite" and op.tag and not op.noGfx and not loaded[op.tag] then
+      loaded[op.tag] = true
+      out[#out + 1] = { op = "loadspritegfx", tag = op.tag }
+    end
+  end
+  out = Kit.paint(out, opts.colors or {})
+  local behind = opts.behind
+  if behind then
+    out[#out + 1] = { op = "monbg", battler = behind == "user" and "attacker" or "target" }
+    out[#out + 1] = { op = "setalpha", eva = 12, evb = 8 }
+  end
+  for _, op in ipairs(body) do out[#out + 1] = op end
+  out[#out + 1] = Kit.wait()
+  if behind then
+    out[#out + 1] = { op = "clearmonbg", battler = behind == "user" and "attacker" or "target" }
+    out[#out + 1] = { op = "blendoff" }
+  end
+  out[#out + 1] = { op = "end" }
+  return out
+end
+
 -- build(anim, native, labels): a record's `anim` as a script.
 -- native(name) gives a native move's script; both from the ROM's pack.
 -- A name is played whole, as the game plays it; kit.of(name, turn) gives
--- its steps to work with.
+-- its steps to work with, and kit.part(name, template) one of its sprites.
 function AnimKit.build(anim, native, labels)
   local function script(name) return assert(native(name), "no animation of " .. tostring(name)) end
   if type(anim) ~= "function" then return script(anim) end
   return anim(setmetatable({
     of = function(name, turn) return flatten(script(name), labels or {}, turn) end,
+    part = function(name, template) return partOf(script(name), template, labels or {}) end,
   }, { __index = Kit }))
 end
 

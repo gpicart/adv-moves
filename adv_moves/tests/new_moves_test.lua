@@ -127,6 +127,32 @@ local fists = 0
 for _, op in ipairs(flurry) do if op.tag == "HANDS_AND_FEET" and op.op == "createsprite" then fists = fists + 1 end end
 check(fists == 2 and flurry[#flurry].op == "end", "a flurry lands every blow and ends")
 
+-- A script of its own, from one native sprite found through a call.
+pack.C = { { op = "call", label = 4 }, { op = "end" } }
+labels[4] = { { op = "createsprite", template = "gStarSpriteTemplate", callback = "Star", tag = "STAR", tag_idx = 9,
+  animBattler = "target", subpriority = 2, w = 8, h = 8, args = { 1, 2 } }, { op = "return" } }
+local own = AnimKit.build(function(kit)
+  local star = kit.part("C", "Star")
+  return kit.script({ star(), { kit.delay(2), star({ 5 }, { on = "user", tag = "MOON" }) },
+    kit.sound("SE_M_GUST", "user") },
+    { colors = { STAR = PINK }, behind = "target" })
+end, native, labels)
+check(ops(own) == "loadspritegfx createvisualtask loadspritegfx monbg setalpha createsprite delay createsprite "
+  .. "playsewithpanSE_M_GUST waitforvisualfinish clearmonbg blendoff end", "a script of parts: " .. ops(own))
+check(own[6].args[2] == 2 and own[8].args[1] == 5 and own[8].tag == "MOON" and own[8].tag_idx == nil
+  and own[8].animBattler == "attacker" and own[8].callback == "Star", "a part keeps what is not changed")
+check(labels[4][1].args[1] == 1 and labels[4][1].tag == "STAR", "the native sprite is left alone")
+local over = AnimKit.build(function(kit)
+  return kit.script({ kit.background(9, { kit.delay(1) }, { 256, 0 }) })
+end, native, labels)
+check(ops(over) == "fadetobg waitbgfadeout createvisualtask waitbgfadein delay waitforvisualfinish restorebg "
+  .. "waitbgfadeout setarg waitbgfadein waitforvisualfinish end", "steps over a background: " .. ops(over))
+pack.D = { { op = "choosetwoturnanim", label1 = 1, label2 = 4 }, { op = "end" } }
+check(AnimKit.build(function(kit) return kit.script({ kit.part("D", "Star")() }) end, native, labels)[2].callback
+  == "Star", "a sprite of a two-turn move's second turn")
+check(not pcall(AnimKit.build, function(kit) return kit.part("B", "Star") end, native, labels),
+  "a sprite that is not there is an error")
+
 check(AnimKit.shade(0, PINK) == 0 and AnimKit.shade(32767, PINK) == 32767, "black and white stay")
 check(AnimKit.shade(31, PINK) == PINK, "a pure red turns into the colour")
 
