@@ -61,6 +61,7 @@ each needs an effect, an animation and a name.
 | Row | Values | Default |
 | --- | --- | --- |
 | SPLIT | on / off | on (stage 1) |
+| CATEGORY MARK | on / off | on |
 | FAIRY | on / off | on |
 | MOVE DATA | MODERN / ORIGINAL | MODERN |
 | MOVESETS | ADVANCE / ORIGINAL | ADVANCE |
@@ -129,8 +130,8 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
 
     Decided with the mock: caught species only. FR/LG: a third data page,
     and page 2's "CANCEL" reads "MOVES". Emerald: a fifth tab, MOVES,
-    before CANCEL. Ruby/Sapphire's bar already has five tabs, so START
-    opens the page and a plate says so (not seen on a ROM yet).
+    before CANCEL. Ruby/Sapphire: the same tab, after SIZE, with the four
+    tabs moved closer together. START opens the page in all three.
 11. **Release 1.0.0.** README, CHANGELOG, `tools/release.sh`, index
     listing, drafts on gpicart's PC; drivers on all three ROMs.
 

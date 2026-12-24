@@ -66,8 +66,8 @@ function MovesPage.scroll(page, delta)
   return moved
 end
 
-local function drawTitles(font, colors)
-  local X, y, opts = MovesPage.X, MovesPage.HEAD, { small = true, colors = colors }
+local function drawTitles(font, colors, dy)
+  local X, y, opts = MovesPage.X, MovesPage.HEAD + dy, { small = true, colors = colors }
   font.draw("LV", X.level + 4, y, opts)
   font.draw("MOVE", X.name, y, opts)
   font.draw("TYPE", X.type, y, opts)
@@ -75,10 +75,10 @@ local function drawTitles(font, colors)
   font.draw("ACC", X.accuracy - 2, y, opts)
 end
 
-local function drawRow(env, font, row, y)
+local function drawRow(env, font, row, y, dy)
   local X, opts = MovesPage.X, { small = true, colors = INK }
   for _, key in ipairs({ "level", "name", "type", "power", "accuracy" }) do
-    font.draw(row[key], X[key], y, opts)
+    font.draw(row[key], X[key], y + dy, opts)
   end
   env.drawMark(row.category, X.mark, y + 3)
 end
@@ -99,16 +99,17 @@ local function drawArrows(G, page)
 end
 
 -- Draws the page.  `look` is the game's own dressing: background(G, page)
--- (with the title and the buttons) and `titles`, the column titles' colours.
+-- (with the title and the buttons), `titles`, the column titles' colours,
+-- and `smallDy`, how far to move small letters that sit off the line.
 function MovesPage.draw(env, look, page)
-  local G, font = env.graphics(), env.font()
+  local G, font, dy = env.graphics(), env.font(), look.smallDy or 0
   G.push("all")
   G.setColor(1, 1, 1, 1)
   look.background(G, page)
-  drawTitles(font, look.titles)
+  drawTitles(font, look.titles, dy)
   for i = 0, MovesPage.ROWS - 1 do
     local row = page.rows[page.first + i]
-    if row then drawRow(env, font, row, MovesPage.TOP + i * MovesPage.ROW_H) end
+    if row then drawRow(env, font, row, MovesPage.TOP + i * MovesPage.ROW_H, dy) end
   end
   drawArrows(G, page)
   G.pop()

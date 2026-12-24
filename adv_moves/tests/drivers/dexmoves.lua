@@ -35,22 +35,25 @@ local function testPage(game, shown, species)
   shot(game, "dexmoves_end")
 end
 
-local function openEmerald(game, D)
+-- Walks to the MOVES tab, past it and back, then opens it.  Emerald has
+-- CANCEL after it; in Ruby and Sapphire it is the last.
+local function openHoenn(game, D)
   tap(game, "a", 200)
   local s = D.active()
-  for _ = 1, 3 do tap(game, "right") end
-  check(s.selectedScreen == 2, "MOVES sits after SIZE")
+  local size = version == "emerald" and 2 or 3
+  for _ = 0, size do tap(game, "right") end
+  check(s.selectedScreen == size, "MOVES sits after SIZE")
   shot(game, "dexmoves_tab")
   tap(game, "right")
-  check(s.selectedScreen == 3, "and CANCEL after MOVES")
+  check(s.selectedScreen == 3, "and only CANCEL can come after MOVES")
   shot(game, "dexmoves_cancel")
-  tap(game, "left")
+  if version == "emerald" then tap(game, "left") end
   tap(game, "a")
   return s
 end
 
-local function testEmerald(game, D, shown, species, unowned)
-  local s = openEmerald(game, D)
+local function testHoenn(game, D, shown, species, unowned)
+  local s = openHoenn(game, D)
   testPage(game, shown, species)
   tap(game, "b")
   check(not shown() and s.fn == "infoInput", "B goes back to the info screen")
@@ -98,7 +101,7 @@ return function(game)
   local ok, err = pcall(function()
     local session = require("src.core.game3.runtime").getSession()
     local Dex = require("src.core.game3.dex")
-    local rse = version == "emerald"
+    local rse = version ~= "firered" and version ~= "leafgreen"
     local species, unowned = rse and 277 or 1, rse and 278 or 2
     Dex.setSeen(session.dex, species)
     Dex.setCaught(session.dex, species)
@@ -107,7 +110,7 @@ return function(game)
     local shown = game.mods.exports.adv_moves.movesPage
     D.show(session.dex, { session = session, mode = not rse and "kanto" or nil })
     U.wait(120)
-    local test = rse and testEmerald or testFrlg
+    local test = rse and testHoenn or testFrlg
     test(game, D, shown, species, unowned)
   end)
   if not ok then check(false, "driver error: " .. tostring(err)) end

@@ -9,6 +9,7 @@
 
 local OPTIONS = {
   { key = "split", type = "toggle", label = "SPLIT", default = true },
+  { key = "mark", type = "toggle", label = "CATEGORY MARK", default = true },
   { key = "fairy", type = "toggle", label = "FAIRY", default = true },
   { key = "movedata", type = "choice", label = "MOVE DATA", default = "modern",
     choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
@@ -36,7 +37,6 @@ end
 local function installFairyIcon(load)
   local Rse, Rs = require("src.ui.game3.rse.summary_menu"), require("src.ui.game3.rs.summary_menu")
   local env = {
-    Pixels = load("Pixels"),
     Patch = load("Patch"),
     graphics = function() return love and love.graphics end,
     Badges = { require("src.ui.game3.summary_chrome"), require("src.ui.game3.pokedex_chrome") },
@@ -110,8 +110,13 @@ local function newCategory(Categories, enabled)
   end
 end
 
--- The category mark in the battle move box, beside the type's name.
-local function installMark(load, category)
+-- A toggle option, read on every call.
+local function toggle(mod, key)
+  return function() return mod.options:get(key) ~= false end
+end
+
+-- CATEGORY MARK: the mark in the battle move box, beside the type's name.
+local function installMark(mod, load, category)
   local BattleUi = require("src.core.game3.battle.ui")
   load("Mark").install({
     Ui = BattleUi,
@@ -123,14 +128,10 @@ local function installMark(load, category)
       return require(P.font.module)
     end,
     category = category,
+    on = toggle(mod, "mark"),
     Patch = load("Patch"),
     graphics = function() return love and love.graphics end,
   })
-end
-
--- A toggle option, read on every call.
-local function toggle(mod, key)
-  return function() return mod.options:get(key) ~= false end
 end
 
 -- REUSABLE TMS: a TM stays in the bag after it teaches.
@@ -221,6 +222,7 @@ local function installDexRse(mod, load, category)
   local env = movesPageEnv(mod, load, category)
   env.Pokedex = require("src.ui.game3.rse.pokedex")
   env.Gfx = require("src.ui.game3.rse.pokedex_gfx")
+  env.lr = require("src.ui.game3.rs.pokedex_policy").lr
   env.isRs = function() return env.Gfx.manifest().assetLayout == "rs" end
   return load("DexRse").install(env)
 end
@@ -260,7 +262,7 @@ return function(mod)
   state.movesets = applyMovesets(mod, load)
   if state.fairy then installFairyIcon(load) end
   installSplit(load, enabled)
-  installMark(load, state.category)
+  installMark(mod, load, state.category)
   installTms(mod, load)
   installTutors(mod, load)
   installRelearn(mod, load)

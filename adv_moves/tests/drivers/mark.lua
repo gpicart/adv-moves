@@ -4,7 +4,8 @@
 -- A new game, a wild battle, the move list opened with the buttons; each
 -- move under the cursor draws its mark (once per drawn frame) in place of "TYPE/",
 -- with the type's name where the game puts it.  Screenshots go to
--- POKEPORT_SHOT_DIR (<version>_mark<slot>.png; mark5 = Crunch with SPLIT off).
+-- POKEPORT_SHOT_DIR (<version>_mark<slot>.png; mark5 = Crunch with SPLIT off,
+-- mark6 = CATEGORY MARK off).
 -- Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
@@ -90,6 +91,13 @@ return function(game)
     game.mods.modOptions.adv_moves.split = false
     U.tap(game, "up"); U.tap(game, "right"); look(5, "special", "SPLIT off: Crunch by its type")
     game.mods.modOptions.adv_moves.split = true
+
+    game.mods.modOptions.adv_moves.mark = false
+    drawn = 0
+    U.wait(5)
+    if dir then U.still(game, ("%s/%s_mark6.png"):format(dir, version)) end
+    check(drawn == 0, "CATEGORY MARK off: the box is the game's own")
+    game.mods.modOptions.adv_moves.mark = true
   end)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   print(("ADV %s: %d/%d checks passed"):format(version, checks - fails, checks))

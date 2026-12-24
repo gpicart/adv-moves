@@ -1,4 +1,5 @@
--- The FAIRY icon on the real screens: Emerald's summary with its contest
+-- The FAIRY icon on the real screens: the summary of Emerald, Ruby
+-- and Sapphire with its contest
 -- page left alone; FireRed/LeafGreen's Pokedex, which stopped with an
 -- error on a Fairy species.  The pixels are read back from the badge calls
 -- and the sheet; the screenshots are for the eye.
@@ -61,7 +62,7 @@ local function testPokedex(game, session, species)
   shot(game, "fairy_icon_dex")
 end
 
--- The sheet the Emerald summary draws from, on each page.
+-- The sheet the Hoenn summary draws from, on each page.
 local function testSummary(game, session)
   local Kit = require("src.ui.game3.rse.scene_kit")
   local Summary = require("src.ui.game3.summary_menu")
@@ -96,7 +97,7 @@ return function(game)
     local species = require("src.core.game3.constants").of(version).species.byName.SPECIES_CLEFAIRY
     session.party = {}
     require("src.core.game3.party").giveMon(session, species, 30, "CLEFAIRY")
-    if version == "emerald" then
+    if version ~= "firered" and version ~= "leafgreen" then
       testSummary(game, session)
     else
       testBadges()
