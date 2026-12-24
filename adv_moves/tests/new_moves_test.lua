@@ -147,6 +147,9 @@ local over = AnimKit.build(function(kit)
 end, native, labels)
 check(ops(over) == "fadetobg waitbgfadeout createvisualtask waitbgfadein delay waitforvisualfinish restorebg "
   .. "waitbgfadeout setarg waitbgfadein waitforvisualfinish end", "steps over a background: " .. ops(over))
+pack.D = { { op = "choosetwoturnanim", label1 = 1, label2 = 4 }, { op = "end" } }
+check(AnimKit.build(function(kit) return kit.script({ kit.part("D", "Star")() }) end, native, labels)[2].callback
+  == "Star", "a sprite of a two-turn move's second turn")
 check(not pcall(AnimKit.build, function(kit) return kit.part("B", "Star") end, native, labels),
   "a sprite that is not there is an error")
 

@@ -179,15 +179,18 @@ function Kit.background(bg, steps, slide)
 end
 
 -- The first sprite of `template` ("FallingFeather" for
--- gFallingFeatherSpriteTemplate) in a script, its calls included.
+-- gFallingFeatherSpriteTemplate) in a script, its calls and both halves of
+-- a two-turn move included.
 local function findSprite(script, template, labels, seen)
   for _, op in ipairs(script) do
     if op.op == "createsprite" and op.template == "g" .. template .. "SpriteTemplate" then return op end
-    local called = op.label and labels[op.label]
-    if called and not seen[called] then
-      seen[called] = true
-      local found = findSprite(called, template, labels, seen)
-      if found then return found end
+    for _, name in ipairs({ "label", "label1", "label2" }) do
+      local called = labels[op[name] or false]
+      if called and not seen[called] then
+        seen[called] = true
+        local found = findSprite(called, template, labels, seen)
+        if found then return found end
+      end
     end
   end
 end
