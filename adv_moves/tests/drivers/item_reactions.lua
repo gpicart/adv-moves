@@ -115,6 +115,15 @@ local function checkHelmet()
   reset(0, N.ROCKY_HELMET)
   use(E.me, E.them, TACKLE)
   check(E.me.mon.hp == 250, "Rocky Helmet: Tackle costs a sixth: " .. E.me.mon.hp)
+  local rough = require("src.core.game3.battle.moves").numForName("PLAY_ROUGH")
+  if rough then
+    reset(0, N.ROCKY_HELMET)
+    for _ = 1, 20 do  -- it can miss
+      if E.them.mon.hp < 300 then break end
+      use(E.me, E.them, rough)
+    end
+    check(E.me.mon.hp == 250, "Rocky Helmet: a new contact move costs it too: " .. E.me.mon.hp)
+  end
   reset(0, N.ROCKY_HELMET)
   use(E.me, E.them, SURF)
   check(E.me.mon.hp == 300, "Rocky Helmet: Surf costs nothing")
