@@ -15,7 +15,8 @@ Advance Moves is developed here, in the open: every change is a pull request to 
 
 ## Layout
 
-- `adv_moves/`, `adv_split/`, `adv_fairy/`, `adv_items/`, `adv_learn/`: a mod each (`manifest.json`, `main.lua`, `src/`, `tests/`). Their tests are `<mod>/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
+- `adv_split/`, `adv_fairy/`, `adv_movesets/`, `adv_items/`, `adv_learn/`: a mod each (`manifest.json`, `main.lua`, `src/`, `tests/`). Their tests are `<mod>/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
+- `adv_moves/`: the pack, a manifest that names the five and no code.
 - `shared/`: the code more than one mod uses, and its tests. Each mod carries a copy of the files it needs in `src/shared/`: change the file in `shared/`, run `tools/sync_shared.sh`, commit both.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-challenge: a change to one goes to both.
 - `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
@@ -38,6 +39,6 @@ A driver plays the real game headless with the mod installed. It needs the playe
     VERSION=ruby RUBY_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
     VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
 
-`DRIVER_MODS="adv_split adv_moves"` installs only those. `shared/tests/drivers/parts.lua` checks what any set of them does.
+`DRIVER_MODS="adv_split adv_movesets"` installs only those. `shared/tests/drivers/parts.lua` checks what any set of them does.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).

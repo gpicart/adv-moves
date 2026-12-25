@@ -18,7 +18,7 @@ It is on by default.
 - Clefairy, Jigglypuff, Togepi, Snubbull, Marill and Ralts with their families, Mr. Mime and Mawile become part Fairy, as do the moves Charm, Sweet Kiss and Moonlight.
 - The summary, the Pokedex, the TM case and the move relearner show a FAIRY icon of the mod's own.
 
-It cannot run beside another mod that adds Fairy (types_mod_gen1recomp). It adds no attacks: those are in Advance Moves.
+It cannot run beside another mod that adds Fairy (types_mod_gen1recomp). It adds no attacks: those are in Advance Movesets.
 
 ## For other mods
 

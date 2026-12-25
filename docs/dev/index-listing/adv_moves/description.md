@@ -2,10 +2,11 @@ Modern moves for Emerald, Ruby, Sapphire, FireRed and LeafGreen. Every part has 
 
 - **Physical/special split.** Each move is physical or special by itself, not by its type, with a mark in the battle's move box.
 - **Fairy type**, with the Gen 6 chart, 18 species, 3 moves and its own icon.
-- **Modern move data.** 84 moves take the power, accuracy, PP and type of the latest games.
-- **Movesets from the latest games**, among Gen 3's moves and at Gen 3's pace; more TM/HM, tutor and egg moves, none taken away.
-- **Reusable TMs**, and tutors that teach again.
-- **RELEARN** in the party menu, free.
-- **A moves page in the Pokedex**: what each caught species learns and at what level.
+- **Movesets and move data from the latest games**, at Gen 3's pace.
+- **75 new moves**, each with its own effect and animation, learned by level, from 49 TMs and from five tutors.
+- **Eleven held items** of the later games, a second clerk who sells them, and a bag without a limit.
+- **Reusable TMs and tutors**, RELEARN in the party menu, and a moves page in the Pokedex.
 
-Not together with types_mod_gen1recomp, which also adds Fairy. By gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+A pack of five mods, each one also on its own: Advance Split, Advance Fairy, Advance Movesets, Advance Items and Advance Learning. After installing it, press "Check dependencies" and then "Pull All Available" in the launcher to bring them.
+
+Not together with types_mod_gen1recomp, which also adds Fairy. Works beside Advance Challenge and Advance Dex. By gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).

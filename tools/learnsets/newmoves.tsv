@@ -1,4 +1,4 @@
-# New moves (adv_moves/src/newmoves/Ids.lua) a species learns by level on top
+# New moves (adv_movesets/src/newmoves/Ids.lua) a species learns by level on top
 # of its newest game's list, which wins when it has the move.
 # species, level, move, why: crystal = Gleaming Crystal's list; hand = fills a
 # gap, mostly in Hoenn.  Read by tools/learnsets.py; rebuild with learnsets.sh.

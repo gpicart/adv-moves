@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write adv_moves/src/TeachData.lua: who learns the new moves by TM/tutor.
+"""Write adv_movesets/src/TeachData.lua: who learns the new moves by TM/tutor.
 
   tools/teachlists.py [--pokeapi DIR]
 
@@ -17,7 +17,7 @@ import re
 import urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SRC = os.path.join(ROOT, "adv_moves", "src")
+SRC = os.path.join(ROOT, "adv_movesets", "src")
 URL = ("https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/"
        "csv/%s.csv")
 TUTOR, MACHINE = "3", "4"

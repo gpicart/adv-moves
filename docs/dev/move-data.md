@@ -1,6 +1,6 @@
 # Modern move data
 
-The 84 moves whose power, accuracy, PP or type change with MOVE DATA on MODERN (adv_moves/src/MoveData.lua). Gen 3 value -> new value. Effects are the cart's; Charm, Sweet Kiss and Moonlight become Fairy through the FAIRY option instead.
+The 84 moves whose power, accuracy, PP or type change with MOVE DATA on MODERN (adv_movesets/src/MoveData.lua). Gen 3 value -> new value. Effects are the cart's; Charm, Sweet Kiss and Moonlight become Fairy through the FAIRY option instead.
 
 | # | Move | Type | Power | Accuracy | PP |
 | ---: | --- | --- | --- | --- | --- |

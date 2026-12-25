@@ -1,0 +1,13 @@
+{
+  "id": "adv_movesets",
+  "title": "Advance Movesets",
+  "author": "gpicart",
+  "summary": "Current move numbers, level-up lists from the latest games and 75 new moves with their TMs and tutors, for Gen 3. Each part has its own option.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["emerald", "ruby", "sapphire", "firered", "leafgreen", "movesets", "new moves", "tms"],
+  "repo": "https://github.com/gpicart/adv-moves",
+  "github": "gpicart/adv-moves",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

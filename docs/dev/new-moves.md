@@ -1,4 +1,4 @@
-# adv_moves: new moves (stage 3)
+# adv_movesets: new moves (stage 3)
 
 75 moves of the later games, picked by gpicart (2026-12-24) in the spirit
 of Gleaming Crystal's: the ones that fill what a type or a role lacks.
@@ -101,8 +101,8 @@ All 75 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
 5. **Run**:
 
        scripts/test.sh
-       ADV_ONLY=Fairy VERSION=emerald tools/driver.sh adv_moves/tests/drivers/new_moves.lua
-       ADV_ONLY=Fairy VERSION=emerald DRIVER_SPEED=1 tools/driver.sh adv_moves/tests/drivers/new_moves_anim.lua
+       ADV_ONLY=Fairy VERSION=emerald tools/driver.sh adv_movesets/tests/drivers/new_moves.lua
+       ADV_ONLY=Fairy VERSION=emerald DRIVER_SPEED=1 tools/driver.sh adv_movesets/tests/drivers/new_moves_anim.lua
        python3 tools/anim_gif.py /tmp/adv-mods-shots /tmp/gifs
 
    The first driver on the five games. `anim_gif.py` writes a GIF per move
@@ -111,8 +111,8 @@ All 75 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
 
    Then in double battles, with every move at once:
 
-       VERSION=emerald tools/driver.sh adv_moves/tests/drivers/new_moves_doubles.lua
-       ADV_DOUBLE=1 ADV_ONLY=Fairy VERSION=emerald tools/driver.sh adv_moves/tests/drivers/new_moves_anim.lua
+       VERSION=emerald tools/driver.sh adv_movesets/tests/drivers/new_moves_doubles.lua
+       ADV_DOUBLE=1 ADV_ONLY=Fairy VERSION=emerald tools/driver.sh adv_movesets/tests/drivers/new_moves_anim.lua
 
 ## Who learns them
 

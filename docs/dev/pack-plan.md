@@ -9,7 +9,8 @@ sees changes. It follows Advance Dex's plan (gpicart/adv-dex,
 It is done before 1.0.0, while there are no saves of other people to look
 after.
 
-Status: PRs 1 and 2 coded.
+Status: done. What was left for PR 5 went with PR 4; the real download waits for
+the first public Release.
 
 ## The mods
 
