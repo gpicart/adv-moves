@@ -1,0 +1,13 @@
+{
+  "id": "adv_training",
+  "title": "Advance Training",
+  "author": "gpicart",
+  "summary": "Mr. EV moves a Pokemon's effort values in Gen 3, for money, on a screen that shows the stats as they will be.",
+  "categories": ["GAMEPLAY", "QOL"],
+  "tags": ["emerald", "ruby", "sapphire", "firered", "leafgreen", "ev", "training"],
+  "repo": "https://github.com/gpicart/adv-moves",
+  "github": "gpicart/adv-moves",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

@@ -22,3 +22,4 @@
 - 49 TMs (TM51 to TM99) for the new moves, sold in the gym towns' marts and in the department stores of Lilycove and Celadon, by badges; five tutors in purple teach 13 more, for free ([where](docs/new-moves.md)). NEW MOVES option.
 - With SPLIT on, a physical Fire move (Fire Punch, Flare Blitz) thaws a frozen target too; the game only looked at its special type.
 - With A Tale Across the Sea (adv_across_the_sea), where Kanto and Hoenn are one game, a town's mart sells its TMs for that region's badge (the department stores, the second clerk and the tutors count the badges of both), Kanto's second clerk has the clothes of Kanto's clerks, and REUSABLE TUTORS covers Kanto's tutors too. Without that mod nothing changes.
+- Advance Training, a new mod: from three badges Mr. EV waits in the Pokemon Center of Mauville or Celadon City and moves a Pokemon's effort values, for money. TRAINERS option (NORMAL, CHEAP or OFF).
