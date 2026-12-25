@@ -183,6 +183,7 @@ local function newVisits(money, cheap)
   w.visits = Visits.new({
     isEgg = function(mon) return mon.egg end, session = function() return w.session end,
     setVar = function(_, _, value) w.result = value end, cheap = function() return cheap end,
+    greet = function() return false end,
     open = function(_, _, offer, done) w.opened = true; done(w.count and offer.bill(w.count), w.stuck) end,
   }, Family)
   function w.go(slot, who)

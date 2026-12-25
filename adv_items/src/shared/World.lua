@@ -34,6 +34,14 @@ function World.badgeCount()
   return store and Flags.countBadges(store) or 0
 end
 
+-- With A Tale Across the Sea, the region a map is of (a row of
+-- World.regions); nil without it.
+function World.regionOf(find, mapId)
+  for _, region in ipairs(World.regions(find)) do
+    if region.owns(mapId) then return region end
+  end
+end
+
 -- The id of the map the player is on, and every map's scripts.
 function World.currentMap() return require("src.core.game3.objects")._mapId end
 function World.scriptBundle() return require("src.core.game3.scripting.space").bundle end

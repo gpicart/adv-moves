@@ -7,10 +7,12 @@ Visits.NATIVE = 0x7AD0000  -- the script's calls: two for each person
 local RESULT, FIRST_STRING = 0x800D, 1
 local CANCELLED, DONE, EGG, POOR, STUCK = 0, 1, 2, 3, 4
 Visits.RESULTS = { CANCELLED = CANCELLED, DONE = DONE, EGG = EGG, POOR = POOR, STUCK = STUCK }
+local BOAT = 5  -- a visit does not end so: they have something else to say
 local EQUAL = 1
 
 -- env = { Natives, isEgg(mon), session(), setVar(ctx, var, value),
---         cheap(), open(row, mon, offer, done) }
+--         cheap(), open(row, mon, offer, done),
+--         greet(), true when they have just been found across the sea }
 function Visits.new(env, Family)
   return setmetatable({ env = env, family = Family }, Visits)
 end
@@ -55,6 +57,7 @@ function Visits:installNatives(first, row)
   local Natives = self.env.Natives
   Natives.ALLOW["native:" .. first] = function(ctx)
     ctx.stringVars[FIRST_STRING] = self:offer(row).words
+    self.env.setVar(ctx, RESULT, self.env.greet() and BOAT or CANCELLED)
     return false
   end
   Natives.ALLOW["native:" .. first + 1] = function(ctx, adapters)
@@ -66,6 +69,7 @@ local function hello(key, first)
   return {
     { op = "lock" }, { op = "faceplayer" }, { op = "showmoneybox", 0, 0 },
     { op = "callnative", first },
+    { op = "compare_var_to_value", RESULT, BOAT }, { op = "call_if", EQUAL, key .. ":boat" },
     { op = "message", key .. ":hello" }, { op = "waitmessage" }, { op = "yesnobox", 20, 8 },
     { op = "compare_var_to_value", RESULT, 0 }, { op = "goto_if", EQUAL, key .. ":bye" },
     { op = "hidemoneybox" }, { op = "callnative", first + 1 }, { op = "showmoneybox", 0, 0 },
@@ -92,6 +96,9 @@ function Visits:write(bundle, toText, keyOf)
       bundle.text[key .. ":" .. name] = toText(text)
       bundle.scripts[key .. ":" .. name] = goodbye(key .. ":" .. name)
     end
+    bundle.text[key .. ":boat"] = toText(self.family.BOAT)
+    bundle.scripts[key .. ":boat"] = { { op = "message", key .. ":boat" }, { op = "waitmessage" },
+      { op = "waitbuttonpress" }, { op = "return" } }
     bundle.scripts[key] = hello(key, first)
   end
 end
