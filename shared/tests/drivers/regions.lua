@@ -5,7 +5,8 @@
 -- FireRed has to be imported in the same identity already.  Talks to the
 -- clerk of every gym town of both regions with the other region's badges, and
 -- then with the town's; to Celadon's; to the second clerk and to the five
--- tutors in Kanto; and checks that the tutors of both regions teach again.
+-- tutors in Kanto; meets Mr. EV's family in one region and finds it in the
+-- other; and checks that the tutors of both regions teach again.
 -- Pictures in POKEPORT_SHOT_DIR.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
@@ -144,6 +145,66 @@ local function tutors()
   end
 end
 
+local function familyAt(map, wall)
+  local list, right = {}, true
+  for _, def in ipairs(E.Objects.runtimeByMap[map] or {}) do
+    if def.owner == "adv_learn.training" then list[#list + 1] = E.Objects._byId[def.localId] end
+  end
+  for i, person in ipairs(list) do right = right and person.cellX == wall and person.cellY == 2 + i end
+  return #list, right
+end
+
+-- Meets them coming in, or talks to one, until they have no more to say;
+-- B says no to the visit.  Returns the boxes said.
+local function listen()
+  local Message, vm, seen, boxes = require("src.ui.game3.message"), E.Space.getVm(), nil, 0
+  for _ = 1, 400 do
+    U.wait(10)
+    if not vm:isRunning() then break end
+    if Message.isWaiting() or E.Choice.isOpen() then
+      if seen ~= Message._pages then seen, boxes = Message._pages, boxes + 1 end
+      U.tap(G, "b")
+    end
+  end
+  U.wait(30)
+  return boxes
+end
+
+local function family(first, other, map, otherMap, wall, otherWall)
+  G.mods.exports.adv_learn.training.forget()
+  badges(first, function(i) return i <= 2 end)
+  badges(other, all)
+  go(map, 7, 8, "up")
+  check(familyAt(map, wall) == 0, map .. ": nobody with the other region's badges")
+  badges(first, function(i) return i <= 3 end)
+  badges(other, none)
+  go(otherMap, 7, 8, "up")
+  check(familyAt(otherMap, otherWall) == 0, otherMap .. ": nobody without its own")
+  go(map, 7, 8, "up")
+  check(E.Space.getVm():isRunning(), map .. ": the family is met")
+  shot("family_" .. first.id)
+  check(listen() == 5, "in five boxes")
+  local people, right = familyAt(map, wall)
+  check(people == 3 and right, "and walks to the wall")
+  badges(other, function(i) return i <= 3 end)
+  go(otherMap, otherWall - 1, 3, "right")
+  people, right = familyAt(otherMap, otherWall)
+  check(people == 3 and right and not E.Space.getVm():isRunning(), otherMap .. ": they are at the wall already")
+  shot("family_" .. other.id)
+  U.tap(G, "a")
+  local long = listen()
+  U.tap(G, "a")
+  local short = listen()
+  check(long == short + 1, ("they took the boat, said once: %d boxes and then %d"):format(long, short))
+end
+
+local function families()
+  local hoenn, kanto = "EM_MAUVILLE_CITY_POKEMON_CENTER_1F", "FR_CELADON_CITY_POKEMON_CENTER_1F"
+  family(E.hoenn, E.kanto, hoenn, kanto, 13, 14)
+  go("FR_PEWTER_CITY_MART", 4, 3, "left")
+  family(E.kanto, E.hoenn, kanto, hoenn, 14, 13)
+end
+
 local function again()
   local pairsOf = { { E.kanto, "FLAG_TUTOR_MEGA_KICK" }, { E.kanto, "FLAG_LEARNED_ALL_MOVES_AT_CAPE_BRINK" },
     { E.hoenn, "FLAG_MOVE_TUTOR_TAUGHT_ROLLOUT" } }
@@ -169,6 +230,7 @@ return function(game)
   local ok, err = xpcall(function()
     -- Oak's parcel is long done.
     E.Flags.setVar(E.Space.getStore(), nil, E.kanto.var("VAR_MAP_SCENE_VIRIDIAN_CITY_MART"), 2)
+    families()
     towns("kanto", E.hoenn)
     towns("hoenn", E.kanto)
     store()

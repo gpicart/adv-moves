@@ -23,6 +23,7 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
   - **Mr. EV** (red) moves effort values, 500 a visit: by four, up to 252 a stat and 510 in all. SELECT empties a stat, or fills it with what is left.
   - **Mr. IV** (blue) sets individual values from 0 to 31, 1,000 for each stat changed, and shows the Hidden Power they give. SELECT is 31.
   - **Mrs. Nature** (green) gives another nature, 500 a visit. Gender, ability, shininess, Unown's letter and what Wurmple becomes stay as they were; Spinda's spots change, and she says so first.
+  - With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) they are in both regions, each from three badges of its own; you meet them in the first one.
   - Eggs are refused. The changes are in the game's own values: they stay without the mod.
 
 ## With the other parts
@@ -31,7 +32,7 @@ The Pokedex page and RELEARN show the lists the game has: its own, or Advance Mo
 
 ## For other mods
 
-`mod.find("adv_learn").exports.movesPage()` is the Pokedex's moves page while it is open, else nil. `exports.training` has the family's tables (`Family`: places, prices, words).
+`mod.find("adv_learn").exports.movesPage()` is the Pokedex's moves page while it is open, else nil. `exports.training` has the family's tables (`Family`: places, prices, words) and `forget()`, to meet them again.
 
 ## License
 

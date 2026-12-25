@@ -6,8 +6,8 @@ his grandson MR. IV and his wife MRS. NATURE. A part of Advance Learning
 is their Gen 3 version, for the five games and for both regions of A Tale
 Across the Sea.
 
-Status: approved (2026-12-25). Pull requests 1 and 2 are coded: the three
-people, the scene and the three screens. Pull request 1 had them in a mod of
+Status: approved (2026-12-25). All coded: the three people,
+the scene, the three screens and both regions. Pull request 1 had them in a mod of
 their own, `adv_training`; gpicart preferred one mod less (2026-12-25).
 
 ## What gpicart asked for (2026-12-25)

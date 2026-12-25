@@ -61,6 +61,9 @@ Family.ROWS = {
   },
 }
 
+-- With A Tale Across the Sea, once, in the region they were not met in.
+Family.BOAT = "Oh, it's you! Surprised?\nWe took the boat too!"
+
 Family.BYE = "I'll be right here.\nCome back any time."
 Family.POOR = "Oh, but you don't have\nenough money for that."
 

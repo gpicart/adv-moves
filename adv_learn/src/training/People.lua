@@ -9,7 +9,7 @@ local TAG = "adv_learn.training"
 local FACE_DOWN, FACE_LEFT, ELEVATION = 8, 9, 3
 
 -- env = { Objects, OwSprites, Space, Patch, kind ("rse" or "frlg"),
---         bundle(), badges(), on(), met(), atDoor(), toText(s) }
+--         bundle(), badges(mapId), on(), met(), atDoor(), toText(s) }
 function People.new(env, Family, Meeting)
   return setmetatable({ env = env, family = Family, meeting = Meeting }, People)
 end
@@ -89,7 +89,7 @@ function People:enter(mapId)
   if not wall or not bundle then return end
   self:remove(mapId)
   self.meeting.withdraw(bundle, mapId)
-  if not env.on() or env.badges() < self.family.BADGES then return end
+  if not env.on() or env.badges(mapId) < self.family.BADGES then return end
   self:dress()
   local meets = not env.met() and env.atDoor()
   self:place(mapId, meets and self.meeting.CELLS or self:wallCells(wall), meets and FACE_DOWN or FACE_LEFT)

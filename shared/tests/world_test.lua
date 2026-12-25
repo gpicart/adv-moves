@@ -24,6 +24,11 @@ rows = { region(2), region(1) }
 check(hasBadge(2) and not hasBadge(1), "with it: those of the region the player is in")
 rows = { rows[2], rows[1] }
 check(hasBadge(1) and not hasBadge(2), "asked every time")
+rows[1].owns = function(map) return map == "HERE" end
+rows[2].owns = function(map) return map == "THERE" end
+check(World.regionOf(find, "THERE") == rows[2], "a map's region")
+rows = nil
+check(World.regionOf(find, "THERE") == nil, "none without the mod")
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

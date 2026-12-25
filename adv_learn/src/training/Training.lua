@@ -32,14 +32,46 @@ local function atDoor()
   return Player.cellX == 7 and (tonumber(Player.cellY) or 0) >= 7
 end
 
-local function newPeople(mod, parts)
+-- Where they were met and where they have said that they took the boat:
+-- "here" in a game of one region.
+local function newStory(mod)
+  local World, story = require(shared .. "World"), {}
+  local function here()
+    local region = World.regionOf(mod.find, World.currentMap())
+    return region and region.id or "here"
+  end
+  function story.met() return mod.save:get("familymet") ~= nil end
+  function story.meet() mod.save:set("familymet", here()) end
+  function story.forget()
+    mod.save:set("familymet", nil)
+    mod.save:set("familyboat", nil)
+  end
+  function story.greet()
+    local place, met = here(), mod.save:get("familymet")
+    if not met or met == "here" or place == met or mod.save:get("familyboat") then return false end
+    mod.save:set("familyboat", true)
+    return true
+  end
+  return story
+end
+
+-- The badges of the map's region.
+local function badgesOf(mod)
+  local World = require(shared .. "World")
+  return function(mapId)
+    local region = World.regionOf(mod.find, mapId)
+    return region and region.badges() or World.badgeCount()
+  end
+end
+
+local function newPeople(mod, parts, story)
   local World = require(shared .. "World")
   return load("People").new({
     Objects = parts.Objects, OwSprites = parts.OwSprites, Space = parts.Space, Patch = require(shared .. "Patch"),
     kind = KANTO[version()] and "frlg" or "rse",
-    bundle = World.scriptBundle, badges = World.badgeCount, atDoor = atDoor,
+    bundle = World.scriptBundle, badges = badgesOf(mod), atDoor = atDoor,
     on = function() return mod.options:get("trainers") ~= "off" end,
-    met = function() return mod.save:get("familymet", false) end,
+    met = story.met,
     toText = parts.TextIR.fromAscii,
   }, load("Family"), load("Meeting"))
 end
@@ -91,22 +123,23 @@ local function opener(parts)
   end
 end
 
-local function newVisits(mod, parts)
+local function newVisits(mod, parts, story)
   return load("Visits").new({
     Natives = parts.Natives, isEgg = parts.Pokemon.isEgg, session = parts.Runtime.getSession,
     setVar = function(ctx, var, value) parts.Flags.setVar(parts.Space.getStore(), ctx, var, value) end,
     cheap = function() return mod.options:get("trainers") == "cheap" end,
-    open = opener(parts),
+    open = opener(parts), greet = story.greet,
   }, load("Family"))
 end
 
 function Training.install(mod)
   local parts, People, Meeting = engine(), load("People"), load("Meeting")
-  local people, visits = newPeople(mod, parts), newVisits(mod, parts)
+  local story = newStory(mod)
+  local people, visits = newPeople(mod, parts, story), newVisits(mod, parts, story)
   people:installLooks()
   visits:install()
   parts.Natives.ALLOW["native:" .. Meeting.NATIVE] = function()
-    mod.save:set("familymet", true)
+    story.meet()
     people:settle(require(shared .. "World").currentMap())
     return false
   end
@@ -120,7 +153,7 @@ function Training.install(mod)
   mod.events:on("map.entered", enter)
   mod.events:on("map.reloaded", enter)
   return { Family = load("Family"), People = People, Natures = load("Natures"), Stats = load("Stats"),
-    Talent = load("Talent") }
+    Talent = load("Talent"), forget = story.forget }
 end
 
 return Training
