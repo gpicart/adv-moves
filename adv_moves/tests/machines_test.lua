@@ -3,7 +3,7 @@
 -- (tests/drivers/machines.lua).
 package.path = "./?.lua;" .. (os.getenv("ENGINE") or ".upstream") .. "/?.lua;" .. package.path
 local function load(name) return require("adv_moves.src." .. name) end
-local Machines, Patch, BagSpace = load("Machines"), load("shared.Patch"), load("BagSpace")
+local Machines, Patch = load("Machines"), load("shared.Patch")
 local data, movesets = load("TeachData"), load("MovesetData")
 local records = load("NewMoves").collect(load).records
 
@@ -137,7 +137,7 @@ end
 local function testBag()
   local Items = { CAPACITY = { TM_CASE = 58, ITEMS = 42 } }
   Items.applyProfile = function() Items.CAPACITY.TM_CASE = 58 end
-  BagSpace.installTms(Items, Patch, 49)
+  Machines.installPocket({ ItemsData = Items, Patch = Patch })
   same(Items.CAPACITY.TM_CASE, 107, "a place for each new TM")
   Items.applyProfile()
   same(Items.CAPACITY.TM_CASE, 107, "and after the profile is taken up")

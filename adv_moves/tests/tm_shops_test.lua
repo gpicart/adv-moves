@@ -67,14 +67,13 @@ local function testInstall()
   local env = newEnv({ 1 })
   local own, on, map = { 4, 13 }, true, "EM_RUSTBORO_CITY_MART"
   env.Marts = { itemsFor = function(key) if key ~= "none" then return own, "entry" end end }
-  env.Patch, env.skip = Patch, "second"
+  env.Patch = Patch
   env.on, env.currentMap = function() return on end, function() return map end
   TmShops.install(env)
   local items, entry = env.Marts.itemsFor("a")
   same(table.concat(items, " "), "4 13 751 752 753", "at the end of the clerk's list")
   same(entry, "entry", "the rest of the answer is kept")
   same(#own, 2, "the game's list is not changed")
-  same(#env.Marts.itemsFor("second"), 2, "the second clerk sells none")
   same(env.Marts.itemsFor("none"), nil, "no list, no TMs")
   on = false
   same(#env.Marts.itemsFor("a"), 2, "NEW MOVES off: none")

@@ -11,7 +11,7 @@
   "games": ["gen3"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": ["adv_fairy", "adv_moves"],
+  "optional_dependencies": ["adv_fairy", "adv_moves", "adv_items"],
   "conflicts": ["adv_moves@<0.2.0"],
   "permissions": ["engine_internals"],
   "description": "Each move is physical or special by itself, not by its type, with a mark in the battle's move box, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

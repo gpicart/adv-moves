@@ -1,0 +1,33 @@
+# Advance Items
+
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+Held items of the later games, a clerk who sells them, and a bag without a limit. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
+
+It works alone, and it is one of the parts of [Advance Moves](https://github.com/gpicart/adv-moves). Its options are in MODS, Advance Items. Everything is on by default.
+
+| Option | What it does | Takes effect |
+| --- | --- | --- |
+| ITEM DATA | MODERN or ORIGINAL numbers for Sitrus Berry and the type items | At once |
+| ITEM SHOPS | A second clerk in every town mart | Next start |
+| BAG SPACE | UNLIMITED or ORIGINAL number of places in the bag's pockets | Next start |
+
+## What it changes
+
+- Eleven held items the later games added: Muscle Band and Wise Glasses (physical or special moves x1.1), Expert Belt (super effective moves x1.2), Life Orb (moves x1.3 for a tenth of the holder's HP each), Choice Specs (special moves x1.5), Choice Scarf (Speed x1.5), Eviolite (Defense and Sp. Def x1.5 while the holder can evolve), Assault Vest (Sp. Def x1.5), Focus Sash (at full HP it survives one hit; it is back after the battle), Rocky Helmet (a contact move costs the attacker 1/6 of its HP) and Fairy Feather (Fairy moves x1.2). Choice Specs and Choice Scarf lock their holder into its first move, and Assault Vest forbids status moves, in the player's menu and for the trainer AI. Each has its own picture in the bag, the marts and the PC (Ruby and Sapphire's bag shows none). The second clerk sells them. Without the mod a save that holds one still loads; the item shows as a number and does nothing.
+- A held Sitrus Berry heals a quarter of the holder's HP instead of 30, and the items that raise one type's moves (Charcoal, Mystic Water, Sea Incense, ...) give 20% instead of 10% or 5%. The ITEM DATA option (MODERN / ORIGINAL) turns it off.
+- With three badges, a second clerk stands above the first one in every town mart. They sell the new items, Leftovers, Choice Band and Shell Bell for 4,000 (Eviolite 2,000), the items that raise one type's moves for 1,000, and the rarer balls (Net, Dive, Nest, Repeat, Timer, Luxury and Premier Ball) at the game's price. The clerk who was there sells what they always did. The ITEM SHOPS option turns it off, prices included.
+- The bag's pockets hold any number of different items. How many of one item fit in a place, the PC's storage and the Battle Pyramid's bag stay as in the game. The BAG SPACE option (UNLIMITED / ORIGINAL) turns it off; a bag that is already over the limit keeps what it holds.
+
+## With the other parts
+
+- **Advance Fairy**: without it nobody sells the Fairy Feather, as no move is Fairy.
+- **Advance Split**: with it, Muscle Band, Wise Glasses, Choice Specs and Assault Vest go by each move's own category; without it, by the move's type.
+
+## For other mods
+
+`mod.find("adv_items").exports.Items` lists the items: `ROWS` in order, `BY_NUMBER` from an item's number to its id. `exports.Shops` is the second clerk.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.

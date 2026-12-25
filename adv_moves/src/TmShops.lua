@@ -63,11 +63,11 @@ function TmShops.extra(env, mapId, items)
   end)
 end
 
--- env also: Marts, Patch, on(), currentMap(), skip (the second clerk's key).
+-- env also: Marts, Patch, on(), currentMap().
 function TmShops.install(env)
   env.Patch.wrap(env.Marts, "itemsFor", "adv_moves.tms", function(original, key)
     local items, entry = original(key)
-    if not items or key == env.skip or not env.on() then return items, entry end
+    if not items or not env.on() then return items, entry end
     local more = TmShops.extra(env, env.currentMap(), items)
     if #more == 0 then return items, entry end
     local list = {}

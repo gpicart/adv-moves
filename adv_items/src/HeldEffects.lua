@@ -35,7 +35,7 @@ end
 -- Damage.base(attacker, defender, move, opts).  Hurting itself in its
 -- confusion is no move of the holder's, so only the defence counts there.
 local function wrapBase(env)
-  env.Patch.wrap(env.Damage, "base", "adv_moves.items", function(original, attacker, defender, move, opts)
+  env.Patch.wrap(env.Damage, "base", "adv_items.items", function(original, attacker, defender, move, opts)
     local damage = original(attacker, defender, move, opts)
     local aItem, dItem = env.held(attacker), env.held(defender)
     if not aItem and not dItem then return damage end
@@ -53,7 +53,7 @@ end
 -- Expert Belt: known only once the matchup is, so on the final damage.
 -- Fixed damage (Seismic Toss, Counter) is not raised.
 local function wrapCalc(env)
-  env.Patch.wrap(env.Damage, "calc", "adv_moves.items", function(original, attacker, ...)
+  env.Patch.wrap(env.Damage, "calc", "adv_items.items", function(original, attacker, ...)
     local damage, info = original(attacker, ...)
     if damage > 0 and info and not info.fixed and not info.setDamage
         and (info.effectiveness or 1) > 1 and env.held(attacker) == "EXPERT_BELT" then
@@ -104,11 +104,11 @@ end
 local function wrapSpeed(env)
   local scoped = newScarfScope(env)
   for _, name in ipairs({ "planTurnActions", "planTurnFromActions" }) do
-    env.Patch.wrap(env.Engine, name, "adv_moves.scarf", function(original, st, ...)
+    env.Patch.wrap(env.Engine, name, "adv_items.scarf", function(original, st, ...)
       return scoped(env.battlers(st), original, st, ...)
     end)
   end
-  env.Patch.wrap(env.Engine, "speedOf", "adv_moves.scarf", function(original, battler, ...)
+  env.Patch.wrap(env.Engine, "speedOf", "adv_items.scarf", function(original, battler, ...)
     return scoped({ battler }, original, battler, ...)
   end)
 end
@@ -125,7 +125,7 @@ local function lifeOrbCost(env, M)
 end
 
 local function wrapTargets(env)
-  env.Patch.wrap(env.Engine, "forEachTarget", "adv_moves.items", function(original, M, body)
+  env.Patch.wrap(env.Engine, "forEachTarget", "adv_items.items", function(original, M, body)
     local landed = false
     original(M, function(m)
       body(m)

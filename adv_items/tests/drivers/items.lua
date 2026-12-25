@@ -1,5 +1,5 @@
 -- Driver: the modern held items in a real Gen 3 battle (tools/driver.sh).
---   VERSION=emerald|firered|... tools/driver.sh adv_moves/tests/drivers/items.lua
+--   VERSION=emerald|firered|... tools/driver.sh adv_items/tests/drivers/items.lua
 -- The records in the game's item data; each item's number through the
 -- engine's own damage, turn order and moves; ITEM DATA on and off.  Prints
 -- PASS/FAIL lines.  Rounding: the engine drops fractions at several steps,
@@ -57,16 +57,24 @@ local function hit(move, mine, theirs)
     rng = function() return 100 end, adapter = E.ad, st = E.st }))
 end
 
+-- With Advance Split Crunch is physical and Shadow Ball special; by type it
+-- is the other way round.
+local function checkCategories(N, split)
+  local physical, special = split and CRUNCH or SHADOW_BALL, split and SHADOW_BALL or CRUNCH
+  local how = split and " (by the split)" or " (by type)"
+  local hard, soft = hit(physical), hit(special)
+  near(hit(physical, N.MUSCLE_BAND), hard * 1.1, "Muscle Band, a physical move" .. how)
+  near(hit(special, N.WISE_GLASSES), soft * 1.1, "Wise Glasses, a special move" .. how)
+  check(hit(special, N.MUSCLE_BAND) == soft, "Muscle Band does nothing for a special move" .. how)
+  near(hit(special, N.CHOICE_SPECS), soft * 1.5, "Choice Specs, a special move" .. how)
+  check(hit(physical, N.CHOICE_SPECS) == hard, "Choice Specs does nothing for a physical move" .. how)
+  near(hit(physical, 0, N.ASSAULT_VEST), hard, "Assault Vest, a physical move" .. how)
+  near(hit(special, 0, N.ASSAULT_VEST), soft / 1.5, "Assault Vest, a special move" .. how)
+end
+
 local function checkPower(N)
-  local crunch, flame, ball = hit(CRUNCH), hit(FLAMETHROWER), hit(SHADOW_BALL)
-  near(hit(CRUNCH, N.MUSCLE_BAND), crunch * 1.1, "Muscle Band, Crunch")
-  near(hit(SHADOW_BALL, N.WISE_GLASSES), ball * 1.1, "Wise Glasses, Shadow Ball (special by the split)")
-  check(hit(SHADOW_BALL, N.MUSCLE_BAND) == ball, "Muscle Band does nothing for Shadow Ball")
-  near(hit(SHADOW_BALL, N.CHOICE_SPECS), ball * 1.5, "Choice Specs, Shadow Ball")
-  check(hit(CRUNCH, N.CHOICE_SPECS) == crunch, "Choice Specs does nothing for Crunch")
+  local crunch, flame = hit(CRUNCH), hit(FLAMETHROWER)
   near(hit(CRUNCH, N.LIFE_ORB), crunch * 1.3, "Life Orb, Crunch")
-  near(hit(CRUNCH, 0, N.ASSAULT_VEST), crunch, "Assault Vest, a physical move")
-  near(hit(SHADOW_BALL, 0, N.ASSAULT_VEST), ball / 1.5, "Assault Vest, a special move")
   check(hit(FLAMETHROWER, N.EXPERT_BELT) == flame, "Expert Belt, not very effective or neutral")
   check(hit(DRAGON_RAGE, N.LIFE_ORB) == 40, "Dragon Rage stays at 40")
   E.them.type1, E.them.type2 = 14, 14
@@ -127,7 +135,7 @@ local function sitrus(maxHp)
   return E.me.mon.hp - 10
 end
 
-local function checkItemData(options, exports)
+local function checkItemData(options, fairy)
   local BLACKGLASSES, SEA_INCENSE = 206, 220
   local crunch, surf = hit(CRUNCH), hit(SURF)
   near(hit(CRUNCH, BLACKGLASSES), crunch * 1.2, "BlackGlasses gives 20%")
@@ -138,13 +146,13 @@ local function checkItemData(options, exports)
   near(hit(SURF, SEA_INCENSE), surf * 1.05, "ORIGINAL: Sea Incense 5%")
   check(sitrus(300) == 30, "ORIGINAL: 30 HP")
   options.itemdata = nil
-  if exports.fairy() then
-    local fairy = E.Moves.get(MOONLIGHT)
-    fairy.power, fairy.effect = 80, 0
+  if fairy then
+    local move = E.Moves.get(MOONLIGHT)
+    move.power, move.effect = 80, 0
     E.them.mon.defense, E.them.mon.spDef = 100, 100
     local function pink(item)
       E.me.item = item
-      return E.Damage.base(E.me, E.them, fairy, { adapter = E.ad, st = E.st })
+      return E.Damage.base(E.me, E.them, move, { adapter = E.ad, st = E.st })
     end
     near(pink(710), pink(0) * 1.2, "Fairy Feather, a Fairy move")
   end
@@ -158,16 +166,17 @@ return function(game)
   game:_handleBootAction({ action = "new_game", name = "ADV" })
   U.wait(240)
   local ok, err = pcall(function()
-    local exports = assert(game.mods.exports.adv_moves, "adv_moves did not load")
+    local exports = assert(game.mods.exports.adv_items, "adv_items did not load")
     local N = {}
     for _, row in ipairs(exports.Items.ROWS) do N[row[1]] = row[2] end
-    game.mods.modOptions.adv_moves = game.mods.modOptions.adv_moves or {}
+    game.mods.modOptions.adv_items = game.mods.modOptions.adv_items or {}
     checkRecords(exports.Items)
     startBattle(game)
+    checkCategories(N, game.mods.exports.adv_split ~= nil)
     checkPower(N)
     checkLifeOrb(N)
     checkScarf(N)
-    checkItemData(game.mods.modOptions.adv_moves, exports)
+    checkItemData(game.mods.modOptions.adv_items, game.mods.exports.adv_fairy)
     E.Bridge.finishPending("win")
   end)
   if not ok then check(false, "error: " .. tostring(err)) end

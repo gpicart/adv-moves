@@ -1,0 +1,125 @@
+-- Advance Learning: TMs and tutors that teach again, RELEARN in the party
+-- menu and a moves page in the Pokedex, for the Gen 3 games.  One of the
+-- mods of the Advance Moves pack (docs/dev/pack-plan.md); it needs none of
+-- the others.
+
+local OPTIONS = {
+  { key = "tms", type = "toggle", label = "REUSABLE TMS", default = true },
+  { key = "tutors", type = "toggle", label = "REUSABLE TUTORS", default = true },
+  { key = "relearn", type = "toggle", label = "RELEARN", default = true },
+  { key = "dexmoves", type = "toggle", label = "DEX MOVES", default = true },
+}
+
+-- A toggle option, read on every call.
+local function toggle(mod, key)
+  return function() return mod.options:get(key) ~= false end
+end
+
+-- REUSABLE TMS: a TM stays in the bag after it teaches.
+local function installTms(mod, load)
+  load("Teaching").installTms({
+    QuestLog = require("src.core.game3.quest_log_recorder"),
+    Bag = require("src.core.game3.bag"),
+    ItemsData = require("src.core.game3.items_data"),
+    Patch = load("shared.Patch"),
+    on = toggle(mod, "tms"),
+  })
+end
+
+-- REUSABLE TUTORS: the flag of a tutor that already taught reads unset.
+local function installTutors(mod, load)
+  local Teaching = load("Teaching")
+  local Constants = require("src.core.game3.constants")
+  local Profile = require("src.core.game3.profile")
+  local byGame = {}
+  Teaching.installTutors({
+    Flags = require("src.core.game3.scripting.flags"),
+    Patch = load("shared.Patch"),
+    on = toggle(mod, "tutors"),
+    flags = function()
+      local id = Profile.active().id
+      byGame[id] = byGame[id] or Teaching.tutorFlags(Constants.of(id).flags.byName)
+      return byGame[id]
+    end,
+  })
+end
+
+-- RELEARN: the game's own move relearner from the party menu.
+local function installRelearn(mod, load)
+  local Teaching = load("Teaching")
+  local env = {
+    MoveLearn = require("src.core.game3.move_learn"),
+    on = toggle(mod, "relearn"),
+    current = function()
+      local PartyMenu = require("src.ui.game3.party_menu")
+      return PartyMenu._party and PartyMenu._party[PartyMenu.cursor]
+    end,
+    open = function(mon)
+      local session = require("src.core.game3.runtime").getSession()
+      local id = require("src.core.game3.profile").active().id
+      require(Teaching.SCREEN[id]).show(mon, { session = session })
+    end,
+  }
+  mod.hooks:wrap("ui.party.submenu", function(next, game, rows, mon, ctx)
+    return Teaching.relearnRows(env, next(game, rows, mon, ctx), ctx)
+  end)
+end
+
+-- What both Pokedexes need for the moves page.
+local function movesPageEnv(mod, load, category)
+  local Pokemon = require("src.core.game3.pokemon")
+  local function graphics() return love and love.graphics end
+  return {
+    MovesPage = load("MovesPage"),
+    Patch = load("shared.Patch"),
+    on = toggle(mod, "dexmoves"),
+    learnset = Pokemon.learnset,
+    moveName = Pokemon.moveName,
+    speciesName = Pokemon.name,
+    move = require("src.core.game3.battle.moves").get,
+    typeName = require("src.core.game3.battle.types").name,
+    category = category,
+    drawMark = function(cat, x, y) return load("shared.CategoryMark").draw(graphics(), cat, x, y) end,
+    font = function() return require(require("src.core.game3.profile").active().font.module) end,
+    graphics = graphics,
+    sound = function(name)
+      pcall(function() require("src.core.game3.audio").playSe(require("src.core.game3.se_ids")[name]) end)
+    end,
+  }
+end
+
+-- DEX MOVES: the moves page in FireRed/LeafGreen's Pokedex.
+local function installDexFrlg(mod, load, category)
+  local env = movesPageEnv(mod, load, category)
+  env.Pokedex = require("src.ui.game3.pokedex")
+  env.Chrome = require("src.ui.game3.pokedex_chrome")
+  env.caught = require("src.core.game3.dex").isCaught
+  env.pageText = function() return require("src.core.game3.rom_text").plain("gText_Page") end
+  return load("DexFrlg").install(env)
+end
+
+-- DEX MOVES: the same page in Emerald, Ruby and Sapphire's.
+local function installDexRse(mod, load, category)
+  local env = movesPageEnv(mod, load, category)
+  env.Pokedex = require("src.ui.game3.rse.pokedex")
+  env.Gfx = require("src.ui.game3.rse.pokedex_gfx")
+  env.lr = require("src.ui.game3.rs.pokedex_policy").lr
+  env.isRs = function() return env.Gfx.manifest().assetLayout == "rs" end
+  return load("DexRse").install(env)
+end
+
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local function load(name) return require(src .. name) end
+  mod.options:define(OPTIONS)
+  local category = load("shared.Category").asker(mod.find, require("src.core.game3.battle.moves").get)
+
+  installTms(mod, load)
+  installTutors(mod, load)
+  installRelearn(mod, load)
+  local dexes = { installDexFrlg(mod, load, category), installDexRse(mod, load, category) }
+
+  mod.exports = mod.exports or {}
+  -- The Pokedex's moves page if it is open, else nil.
+  mod.exports.movesPage = function() return dexes[1].page or dexes[2].page end
+end

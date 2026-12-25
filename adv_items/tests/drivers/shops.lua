@@ -1,6 +1,6 @@
 -- Driver: the second clerk and the bag without a limit in a real Gen 3 game
 -- (tools/driver.sh).
---   VERSION=emerald|firered|... tools/driver.sh adv_moves/tests/drivers/shops.lua
+--   VERSION=emerald|firered|... tools/driver.sh adv_items/tests/drivers/shops.lua
 -- Every town mart: no new clerk with two badges, one with three, who opens
 -- a shop with our list across the register; the old clerk keeps theirs.
 -- Buys an item, fills a pocket past the game's size, saves.  Pictures of
@@ -125,7 +125,7 @@ local function fillBag()
 end
 
 local function first(game)
-  local Shops = assert(game.mods.exports.adv_moves, "adv_moves did not load").Shops
+  local Shops = assert(game.mods.exports.adv_items, "adv_items did not load").Shops
   checkPrices()
   local list = checkMarts(game, Shops)
   go(game, list[1].map, list[1].x + 2, 5)

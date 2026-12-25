@@ -44,7 +44,7 @@ end
 
 -- The player's menu, and with it Struggle once no move is left.
 local function wrapMenu(env)
-  env.Patch.wrap(env.Commands, "selectionError", "adv_moves.items", function(original, st, slot, battlerId)
+  env.Patch.wrap(env.Commands, "selectionError", "adv_items.items", function(original, st, slot, battlerId)
     local err = original(st, slot, battlerId)
     local battler = env.menuBattler(st, battlerId)
     if not battler or not slot or outOfPp(battler, slot) then return err end
@@ -55,7 +55,7 @@ end
 -- The AI, and a Pokemon that picks its own move.  The lock is already here,
 -- through held_item.trigger.
 local function wrapLimits(env)
-  env.Patch.wrap(env.Engine, "moveLimitations", "adv_moves.items", function(original, battler, ad)
+  env.Patch.wrap(env.Engine, "moveLimitations", "adv_items.items", function(original, battler, ad)
     local bad = original(battler, ad)
     if env.held(battler) ~= "ASSAULT_VEST" then return bad end
     for slot = 1, 4 do
@@ -69,7 +69,7 @@ end
 -- Ruby and Sapphire let one Focus Band save its holder from every hit of a
 -- move; a Sash saves it from the one.
 local function wrapSashHits(env)
-  env.Patch.wrap(env.AdjustRs, "adjust", "adv_moves.items", function(original, M, target, ...)
+  env.Patch.wrap(env.AdjustRs, "adjust", "adv_items.items", function(original, M, target, ...)
     if target.advSashHeld then
       target.advSashHeld = nil
       if M._rsAdjustmentBands then M._rsAdjustmentBands[target] = nil end
@@ -87,7 +87,7 @@ end
 -- end finds the item where it was.
 local function wrapSash(env)
   local spent = setmetatable({}, { __mode = "k" })
-  env.Patch.wrap(env.HeldItems, "rollFocusBand", "adv_moves.items", function(original, ad, target)
+  env.Patch.wrap(env.HeldItems, "rollFocusBand", "adv_items.items", function(original, ad, target)
     if env.held(target) == "FOCUS_SASH" and ad:hp(target) == ad:maxHp(target) then
       target.expFocusBanded = true
       target.advSashHeld = true
@@ -95,7 +95,7 @@ local function wrapSash(env)
     end
     return original(ad, target)
   end)
-  env.Patch.wrap(env.HeldItems, "focusBandMessage", "adv_moves.items", function(original, ad, target)
+  env.Patch.wrap(env.HeldItems, "focusBandMessage", "adv_items.items", function(original, ad, target)
     original(ad, target)
     if env.held(target) ~= "FOCUS_SASH" then return end
     local side = ad:ownSide(target)
@@ -105,14 +105,14 @@ local function wrapSash(env)
     local mon = env.State.partyMon(target)
     if mon then spent[mon] = true end
   end)
-  env.Patch.wrap(env.State, "makeBattler", "adv_moves.items", function(original, mon, ...)
+  env.Patch.wrap(env.State, "makeBattler", "adv_items.items", function(original, mon, ...)
     local battler = original(mon, ...)
     if mon and spent[mon] and env.held(battler) == "FOCUS_SASH" then battler.item = 0 end
     return battler
   end)
   -- Recycle and Trick write the party's item: a Sash that comes this way
   -- is good for another hit.
-  env.Patch.wrap(env.Secondary, "persistItem", "adv_moves.items", function(original, battler, item)
+  env.Patch.wrap(env.Secondary, "persistItem", "adv_items.items", function(original, battler, item)
     local mon = env.State.partyMon(battler)
     if mon then spent[mon] = nil end
     return original(battler, item)
@@ -127,7 +127,7 @@ end
 -- Rocky Helmet, where the engine answers contact with Rough Skin: once per
 -- move there, or once per hit in Ruby and Sapphire.
 local function wrapContact(env)
-  env.Patch.wrap(env.Abilities, "onDamage", "adv_moves.items", function(original, M)
+  env.Patch.wrap(env.Abilities, "onDamage", "adv_items.items", function(original, M)
     local did = original(M)
     local ad, user = M.adapter, M.user
     if not M.target or not touched(M) or env.held(M.target) ~= "ROCKY_HELMET" or ad:hp(user) <= 0 then

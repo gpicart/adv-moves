@@ -1,0 +1,133 @@
+-- Advance Items: held items of the later games, a second clerk who sells
+-- them, and a bag without a limit, for the Gen 3 games
+-- (docs/dev/items-plan.md).  One of the mods of the Advance Moves pack
+-- (docs/dev/pack-plan.md); it needs none of the others.
+--
+-- It loads after Advance Fairy, whose type decides whether the Fairy Feather
+-- is on sale, and before Advance Split, whose wrappers say which move the
+-- items are being asked about.
+
+local OPTIONS = {
+  { key = "itemdata", type = "choice", label = "ITEM DATA", default = "modern",
+    choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
+  { key = "itemshops", type = "toggle", label = "ITEM SHOPS", default = true },
+  { key = "bagspace", type = "choice", label = "BAG SPACE", default = "unlimited",
+    choices = { { "UNLIMITED", "unlimited" }, { "ORIGINAL", "original" } } },
+}
+
+local function report(what, list)
+  if #list > 0 then print("[adv_items] " .. what .. ": " .. table.concat(list, ", ")) end
+end
+
+-- The numbers of the held items: power, defences, Speed, Life Orb's cost.
+local function installHeldEffects(load, held)
+  local State = require("src.core.game3.battle.state")
+  local Pokemon = require("src.core.game3.pokemon")
+  load("HeldEffects").install({
+    Damage = require("src.core.game3.battle.damage"),
+    Engine = require("src.core.game3.battle.engine"),
+    Patch = load("shared.Patch"),
+    held = held,
+    isPhysical = function(t) return require("src.core.game3.battle.types").isPhysical(t) end,
+    canEvolve = function(species) return #Pokemon.evolutions(species) > 0 end,
+    battlers = function(st)
+      local list = {}
+      for id = 0, 3 do list[#list + 1] = State.battler(st, id) end
+      return list
+    end,
+  })
+end
+
+-- The Choice lock, Assault Vest's ban, Focus Sash and Rocky Helmet.
+local function installHeldReactions(load, held)
+  local Moves = require("src.core.game3.battle.moves")
+  local State = require("src.core.game3.battle.state")
+  load("HeldReactions").install({
+    Commands = require("src.core.game3.battle.commands"),
+    Engine = require("src.core.game3.battle.engine"),
+    AdjustRs = require("src.core.game3.battle.damage_adjustment_rs"),
+    HeldItems = require("src.core.game3.battle.held_items"),
+    Secondary = require("src.core.game3.battle.effects.secondary"),
+    Abilities = require("src.core.game3.battle.abilities"),
+    State = State,
+    Patch = load("shared.Patch"),
+    held = held,
+    isStatus = function(mv) return (tonumber(Moves.get(mv).power) or 0) == 0 end,
+    moveNumber = function(mv) return tonumber(mv) or (mv and Moves.numForName(mv)) end,
+    moveName = Moves.displayName,
+    text = function(id, fill) return require("src.core.game3.battle.battle_text").get(id, fill) end,
+    menuBattler = function(st, id) return State.battler(st, id or 0) end,
+  })
+end
+
+-- The modern held items: their records, always (a save may hold one), and
+-- what they do in battle.
+local function installItems(mod, load)
+  local Items = load("Items")
+  report("held items: refused", Items.register(mod.content))
+  local function held(b) return b and Items.BY_NUMBER[tonumber(b.item)] end
+  installHeldEffects(load, held)
+  load("HeldReactions").installLock(mod.hooks)
+  installHeldReactions(load, held)
+end
+
+-- ITEM DATA: today's numbers for Sitrus Berry and the type items.
+local function installItemData(mod, load)
+  load("ItemData").install(mod.hooks, function() return mod.options:get("itemdata") ~= "original" end)
+end
+
+-- ITEM SHOPS: the second clerk and the old items' prices; read when the
+-- game starts.
+local function installShops(mod, load)
+  if mod.options:get("itemshops") == false then return end
+  local Shops, World, ours = load("Shops"), load("shared.World"), {}
+  for _, row in ipairs(load("Items").ROWS) do ours[#ours + 1] = row[2] end
+  report("item shops: not in this game's data", Shops.setPrices(mod.content))
+  Shops.install({
+    Marts = require("src.core.game3.marts"),
+    Objects = require("src.core.game3.objects"),
+    Patch = load("shared.Patch"),
+    CELL = 16,
+    bundle = World.scriptBundle,
+    badges = World.badgeCount,
+    playerAt = function(x, y)
+      local Player = require("src.core.game3.player")
+      return Player.cellX == x and Player.cellY == y
+    end,
+    stock = Shops.stock(ours, mod.content.type_chart:get("FAIRY") ~= nil),
+  }, mod.events)
+end
+
+-- BAG SPACE: pockets without a limit; read when the game starts.
+local function installBagSpace(mod, load)
+  if mod.options:get("bagspace") == "original" then return end
+  load("BagSpace").install(require("src.core.game3.items_data"), load("shared.Patch"))
+end
+
+-- The new items' pictures.
+local function installItemIcons(load)
+  local Icons, ItemsData = load("Icons"), require("src.core.game3.items_data")
+  local env = {
+    Patch = load("shared.Patch"), art = load("IconArt"), byNumber = load("Items").BY_NUMBER,
+    love = function() return love end,
+    toNumber = function(id) return ItemsData.toNumericId(id) or tonumber(id) end,
+  }
+  Icons.installKanto(env, require("src.ui.game3.bag_chrome"))
+  Icons.installHoenn(env, require("src.ui.game3.rse.bag_chrome"))
+end
+
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local function load(name) return require(src .. name) end
+  mod.options:define(OPTIONS)
+
+  installItems(mod, load)
+  installItemData(mod, load)
+  installShops(mod, load)
+  installItemIcons(load)
+  installBagSpace(mod, load)
+
+  mod.exports = mod.exports or {}
+  mod.exports.Items = load("Items")
+  mod.exports.Shops = load("Shops")
+end

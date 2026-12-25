@@ -2,9 +2,9 @@
 -- stand-in data.  The real screens are the driver's job
 -- (tests/drivers/dexmoves.lua).
 package.path = "./?.lua;" .. package.path
-local MovesPage = require("adv_moves.src.MovesPage")
-local DexFrlg = require("adv_moves.src.DexFrlg")
-local DexRse = require("adv_moves.src.DexRse")
+local MovesPage = require("adv_learn.src.MovesPage")
+local DexFrlg = require("adv_learn.src.DexFrlg")
+local DexRse = require("adv_learn.src.DexRse")
 
 local failures, checks = 0, 0
 local function check(ok, msg)

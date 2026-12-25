@@ -2,8 +2,8 @@
 -- (src/HeldReactions.lua) on stand-in engine modules.  Real battles are the
 -- driver's job (tests/drivers/item_reactions.lua).
 package.path = "./?.lua;" .. package.path
-local HeldReactions = require("adv_moves.src.HeldReactions")
-local Patch = require("adv_moves.src.shared.Patch")
+local HeldReactions = require("adv_items.src.HeldReactions")
+local Patch = require("adv_items.src.shared.Patch")
 
 local failures, checks = 0, 0
 local function same(got, want, msg)

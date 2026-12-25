@@ -7,8 +7,8 @@
 local Shops = {}
 
 Shops.BADGES = 3
-Shops.KEY = "adv_moves:clerk"   -- the clerk's script and list
-Shops.OWNER = "adv_moves"
+Shops.KEY = "adv_items:clerk"   -- the clerk's script and list
+Shops.OWNER = "adv_items"
 
 -- Gen 3 item numbers, the same in the five games.
 Shops.STRONG = { 200, 186, 219 }  -- Leftovers, Choice Band, Shell Bell
@@ -159,7 +159,7 @@ end
 -- env = { Marts, Objects, Patch, CELL, bundle(), badges(), playerAt(x, y),
 --         stock }
 function Shops.install(env, events)
-  env.Patch.wrap(env.Marts, "itemsFor", "adv_moves.shops", function(original, key)
+  env.Patch.wrap(env.Marts, "itemsFor", "adv_items.shops", function(original, key)
     if key == Shops.KEY then return env.stock end
     return original(key)
   end)
