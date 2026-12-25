@@ -2,9 +2,9 @@
 -- (src/BagSpace.lua) on stand-in engine modules.  Real marts are the
 -- driver's job (tests/drivers/shops.lua).
 package.path = "./?.lua;" .. package.path
-local Shops = require("adv_moves.src.Shops")
-local BagSpace = require("adv_moves.src.BagSpace")
-local Patch = require("adv_moves.src.shared.Patch")
+local Shops = require("adv_items.src.Shops")
+local BagSpace = require("adv_items.src.BagSpace")
+local Patch = require("adv_items.src.shared.Patch")
 
 local failures, checks = 0, 0
 local function same(got, want, msg)

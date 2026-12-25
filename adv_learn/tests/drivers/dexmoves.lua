@@ -107,7 +107,7 @@ return function(game)
     Dex.setCaught(session.dex, species)
     Dex.setSeen(session.dex, unowned)
     local D = require("src.ui.game3.screens").get("pokedex", session)
-    local shown = game.mods.exports.adv_moves.movesPage
+    local shown = game.mods.exports.adv_learn.movesPage
     D.show(session.dex, { session = session, mode = not rse and "kanto" or nil })
     U.wait(120)
     local test = rse and testHoenn or testFrlg

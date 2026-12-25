@@ -35,7 +35,7 @@ end
 -- FireRed and LeafGreen's screens ask for an image.
 function Icons.installKanto(env, BagChrome)
   local ours = Icons.source(env)
-  env.Patch.wrap(BagChrome, "iconImage", "adv_moves.icons", function(original, id)
+  env.Patch.wrap(BagChrome, "iconImage", "adv_items.icons", function(original, id)
     return ours(env.toNumber(id)) or original(id)
   end)
 end
@@ -43,7 +43,7 @@ end
 -- Emerald, Ruby and Sapphire's screens ask for the drawing itself.
 function Icons.installHoenn(env, BagChrome)
   local ours = Icons.source(env)
-  env.Patch.wrap(BagChrome, "drawItemIcon", "adv_moves.icons", function(original, index, x, y, rotation, ox, oy)
+  env.Patch.wrap(BagChrome, "drawItemIcon", "adv_items.icons", function(original, index, x, y, rotation, ox, oy)
     local image = ours(index)
     if not image then return original(index, x, y, rotation, ox, oy) end
     local G = env.love().graphics

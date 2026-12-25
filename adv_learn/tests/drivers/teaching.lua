@@ -1,6 +1,6 @@
 -- Driver: REUSABLE TMS, REUSABLE TUTORS and RELEARN in a real Gen 3 game
 -- (tools/driver.sh).
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_moves/tests/drivers/teaching.lua
+--   VERSION=emerald|firered|leafgreen tools/driver.sh adv_learn/tests/drivers/teaching.lua
 -- A TM taught from the party menu with the buttons and through the item
 -- code stays in the bag, and tossing one still takes it; every tutor flag
 -- of the game reads unset while its value stays in the save; the party
@@ -67,7 +67,7 @@ end
 
 local function testTutors()
   local Flags = require("src.core.game3.scripting.flags")
-  local Teaching = require("mods.adv_moves.src.Teaching")
+  local Teaching = require("mods.adv_learn.src.Teaching")
   local C = require("src.core.game3.constants").of(version)
   local store = require("src.core.game3.scripting.space").getStore()
   local n, unread, kept = 0, true, true

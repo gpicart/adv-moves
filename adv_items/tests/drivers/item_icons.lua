@@ -1,5 +1,5 @@
 -- Driver: the new items' pictures in a real Gen 3 game (tools/driver.sh).
---   VERSION=emerald|firered|... tools/driver.sh adv_moves/tests/drivers/item_icons.lua
+--   VERSION=emerald|firered|... tools/driver.sh adv_items/tests/drivers/item_icons.lua
 -- Every new item has its own picture, the games' items keep theirs, and the
 -- shop's list shows each one: pictures in POKEPORT_SHOT_DIR (Ruby and
 -- Sapphire show no pictures of items).  Prints PASS/FAIL lines.
@@ -49,7 +49,7 @@ return function(game)
   game:_handleBootAction({ action = "new_game", name = "ADV" })
   U.wait(240)
   local ok, err = pcall(function()
-    local Items = assert(game.mods.exports.adv_moves, "adv_moves did not load").Items
+    local Items = assert(game.mods.exports.adv_items, "adv_items did not load").Items
     checkImages(Items)
     shop(game, Items)
   end)

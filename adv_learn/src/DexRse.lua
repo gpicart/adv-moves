@@ -185,7 +185,7 @@ local function tabInput(env, state, s, new)
 end
 
 local function wrapInput(env, state)
-  env.Patch.wrap(env.Pokedex.tasks, "infoInput", "adv_moves.dex", function(original, s, inp, ...)
+  env.Patch.wrap(env.Pokedex.tasks, "infoInput", "adv_learn.dex", function(original, s, inp, ...)
     if not env.on() then return original(s, inp, ...) end
     if state.page then return pageInput(env, state, inp) end
     local new = inp.new or {}
@@ -196,7 +196,7 @@ local function wrapInput(env, state)
     end
     showBar(env, state, s)
   end)
-  env.Patch.wrap(env.Pokedex.tasks, "loadInfo", "adv_moves.dex", function(original, s, ...)
+  env.Patch.wrap(env.Pokedex.tasks, "loadInfo", "adv_learn.dex", function(original, s, ...)
     state.page = nil
     original(s, ...)
     if env.on() then showBar(env, state, s) end
@@ -235,7 +235,7 @@ local function wrapDraw(env, state)
   for _, look in pairs(DexRse.LOOKS) do
     look.background = function(G, page) drawBackground(env, look, G, page) end
   end
-  env.Patch.wrap(env.Pokedex, "draw", "adv_moves.dex", function(original, s, ...)
+  env.Patch.wrap(env.Pokedex, "draw", "adv_learn.dex", function(original, s, ...)
     if s and state.page and s.fn == "infoInput" then
       return env.MovesPage.draw(env, DexRse.LOOKS[env.isRs() and "rs" or "emerald"], state.page)
     end

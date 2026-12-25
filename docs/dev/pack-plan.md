@@ -9,7 +9,7 @@ sees changes. It follows Advance Dex's plan (gpicart/adv-dex,
 It is done before 1.0.0, while there are no saves of other people to look
 after.
 
-Status: PR 1 coded.
+Status: PRs 1 and 2 coded.
 
 ## The mods
 

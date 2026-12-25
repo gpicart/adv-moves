@@ -2,10 +2,11 @@
 --   VERSION=emerald|firered|... tools/driver.sh adv_moves/tests/drivers/machines.lua
 -- The bag holds all 49 beside the game's own; each names its move, teaches
 -- it to a species that learns it and to no other; one is taught with the
--- buttons and stays in the bag; an egg takes one from its father; a save
--- keeps them.  ADV_PHASE=2 (after a first run) continues that save and
--- turns NEW MOVES off; ADV_PHASE=3 continues it so, and turns it on again.  Pictures of the bag in
--- POKEPORT_SHOT_DIR.  Prints PASS/FAIL lines.
+-- buttons, and stays in the bag beside Advance Learning (alone it is used
+-- up); an egg takes one from its father; a save keeps them.  ADV_PHASE=2
+-- (after a first run) continues that save and turns NEW MOVES off;
+-- ADV_PHASE=3 continues it so, and turns it on again.  Pictures of the bag
+-- in POKEPORT_SHOT_DIR.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
 local version = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -27,6 +28,7 @@ local function load(game)
   E.session = require("src.core.game3.runtime").getSession()
   local exports = assert(game.mods.exports.adv_moves, "adv_moves did not load")
   E.set, E.moves = exports.machines, exports.NewMoves
+  E.reusable = game.mods.exports.adv_learn ~= nil
 end
 
 local function numbers()
@@ -69,7 +71,8 @@ local function checkTeaching()
     local refused = not E.ItemUse.useTm(E.session, E.session.bag, number, 1)
     mon.species, mon.speciesId = yes or 0, yes
     local taught = yes and E.ItemUse.useTm(E.session, E.session.bag, number, 1)
-      and E.Pokemon.knowsMove(mon, tm.move) and E.Bag.has(E.session.bag, number, 1)
+      and E.Pokemon.knowsMove(mon, tm.move) and E.Bag.has(E.session.bag, number, 1) == E.reusable
+    if yes and not E.reusable then E.Bag.add(E.session.bag, number, 1) end
     if not (refused and taught) then bad[#bad + 1] = tm.id end
   end
   check(#bad == 0, "each teaches who learns it, and only them " .. table.concat(bad, " "))
@@ -109,7 +112,9 @@ local function checkButtons(game)
     U.tap(game, "a"); U.wait(40)
   end
   check(E.Pokemon.knowsMove(mon, E.set[TM_HEX].move), "party menu: TM63 teaches Hex")
-  check(E.Bag.has(E.session.bag, TM_HEX, 1), "party menu: TM63 stays in the bag")
+  check(E.Bag.has(E.session.bag, TM_HEX, 1) == E.reusable,
+    "party menu: TM63 " .. (E.reusable and "stays in the bag" or "is used up, without Advance Learning"))
+  if not E.reusable then E.Bag.add(E.session.bag, TM_HEX, 1) end
   if E.PartyMenu.open then E.PartyMenu.close() end
   U.wait(30)
 end

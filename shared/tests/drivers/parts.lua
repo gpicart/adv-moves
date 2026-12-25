@@ -4,7 +4,9 @@
 -- It reads which mods are in and expects accordingly.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
+local IDS = { "adv_fairy", "adv_items", "adv_learn", "adv_moves", "adv_split" }
 local CRUNCH, CHARM, FAIRY = 242, 204, 18
+local FAIRY_FEATHER, FOCUS_PUNCH_TM, HEX_TM = 710, 289, 763
 local version = os.getenv("ADV_DRIVER_VERSION") or "?"
 local fails, checks = 0, 0
 local function check(cond, msg)
@@ -25,8 +27,8 @@ end
 -- The mods' exports by id, nil for one that is not in.
 local function present(game)
   local list = {}
-  local wanted = " " .. (os.getenv("DRIVER_MODS") or "adv_fairy adv_moves adv_split") .. " "
-  for _, id in ipairs({ "adv_fairy", "adv_moves", "adv_split" }) do
+  local wanted = " " .. (os.getenv("DRIVER_MODS") or table.concat(IDS, " ")) .. " "
+  for _, id in ipairs(IDS) do
     list[id] = game.mods.exports[id]
     check((list[id] ~= nil) == (wanted:find(" " .. id .. " ", 1, true) ~= nil),
       id .. (list[id] and " is in" or " is not in"))
@@ -65,9 +67,30 @@ end
 
 -- What the second clerk sells: Fairy Feather only with the type.
 local function checkClerk(mods)
-  local Shops, feather = mods.adv_moves.Shops, false
-  for _, item in ipairs(require("src.core.game3.marts").itemsFor(Shops.KEY)) do feather = feather or item == 710 end
+  local feather, count = false, 0
+  for _, item in ipairs(require("src.core.game3.marts").itemsFor(mods.adv_items.Shops.KEY)) do
+    feather, count = feather or item == FAIRY_FEATHER, count + 1
+  end
+  check(count > 20, "the second clerk sells " .. count .. " things")
   check(feather == (mods.adv_fairy ~= nil), "Fairy Feather is " .. (feather and "" or "not ") .. "on sale")
+end
+
+-- The bag's places: without a limit, or the game's and one for each new TM.
+local function checkBag(mods)
+  local sizes = require("src.core.game3.items_data").CAPACITY
+  check((sizes.ITEMS >= 9999) == (mods.adv_items ~= nil), "places for items: " .. sizes.ITEMS)
+  check((sizes.TM_CASE >= 100) == (mods.adv_items ~= nil or mods.adv_moves ~= nil), "places for TMs: " .. sizes.TM_CASE)
+end
+
+-- A TM after it teaches, as the engine does it: the log, then the bag.
+local function checkTm(mods)
+  local Bag, session = require("src.core.game3.bag"), require("src.core.game3.runtime").getSession()
+  local tm = mods.adv_moves and HEX_TM or FOCUS_PUNCH_TM
+  check(Bag.add(session.bag, tm, 1), "a TM in the bag")
+  require("src.core.game3.quest_log_recorder").event(session, "MonLearnedMoveFromTM", {})
+  Bag.remove(session.bag, tm, 1)
+  check((Bag.has(session.bag, tm) and true or false) == (mods.adv_learn ~= nil),
+    "after teaching it is " .. (Bag.has(session.bag, tm) and "still there" or "used up"))
 end
 
 return function(game)
@@ -75,12 +98,14 @@ return function(game)
   local ok, err = pcall(function()
     local mods = present(game)
     checkGame(mods)
+    checkBag(mods)
+    checkTm(mods)
+    if mods.adv_items then checkClerk(mods) end
     if not mods.adv_moves then return end
     checkNewMove(mods, "PLAY_ROUGH", "physical")
     checkNewMove(mods, "DAZZLING_GLEAM", "special")
     checkNewMove(mods, "NIGHT_SLASH", "physical")
     checkNewMove(mods, "FLASH_CANNON", "special")
-    checkClerk(mods)
   end)
   if not ok then check(false, "error: " .. tostring(err)) end
   print(("ADV %s: %d/%d checks passed"):format(version, checks - fails, checks))

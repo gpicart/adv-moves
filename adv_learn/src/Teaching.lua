@@ -11,11 +11,11 @@ local Teaching = {}
 -- `env`: QuestLog (quest_log_recorder), Bag, ItemsData, Patch, on().
 function Teaching.installTms(env)
   local armed = false
-  env.Patch.wrap(env.QuestLog, "event", "adv_moves.tm", function(original, session, name, ...)
+  env.Patch.wrap(env.QuestLog, "event", "adv_learn.tm", function(original, session, name, ...)
     armed = name == "MonLearnedMoveFromTM" and env.on()
     return original(session, name, ...)
   end)
-  env.Patch.wrap(env.Bag, "remove", "adv_moves.tm", function(original, bag, id, qty, ...)
+  env.Patch.wrap(env.Bag, "remove", "adv_learn.tm", function(original, bag, id, qty, ...)
     local keep = armed
     armed = false
     if keep and tonumber(qty) == 1 and env.ItemsData.isTm(id) and not env.ItemsData.isHm(id) then
@@ -48,7 +48,7 @@ end
 
 -- `env`: Flags (scripting.flags), Patch, flags() -> the set above, on().
 function Teaching.installTutors(env)
-  env.Patch.wrap(env.Flags, "getFlag", "adv_moves.tutors", function(original, store, ctx, id, ...)
+  env.Patch.wrap(env.Flags, "getFlag", "adv_learn.tutors", function(original, store, ctx, id, ...)
     if env.on() then
       local n = tonumber(id) or (type(id) == "string" and env.Flags.IDS and env.Flags.IDS[id])
       if n and env.flags()[n] then return false end

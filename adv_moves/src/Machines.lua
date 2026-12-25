@@ -134,6 +134,24 @@ function Machines.installDescriptions(env, set)
   end)
 end
 
+-- The TM pocket gets a place for each of ours, as the games gave it one for
+-- each of theirs.  The engine fills the sizes in when it takes up a game's
+-- profile, so they are set again after it.
+function Machines.installPocket(env)
+  local sizes, base = env.ItemsData.CAPACITY, nil
+  local function resize()
+    if sizes.TM_CASE ~= base then base = (sizes.TM_CASE or 0) + #Machines.ROWS end
+    sizes.TM_CASE = base
+  end
+  env.Patch.wrap(env.ItemsData, "applyProfile", "adv_moves.machines", function(original, ...)
+    local bag = original(...)
+    sizes = env.ItemsData.CAPACITY
+    resize()
+    return bag
+  end)
+  resize()
+end
+
 -- The games' own TM whose disc has a type's colour.  No Gen 3 TM is Bug or
 -- Fairy: those borrow Grass's and Psychic's.
 Machines.DISC = {

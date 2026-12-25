@@ -1,6 +1,6 @@
 -- Driver: the held items that limit or answer a move, in real Gen 3 battles
 -- (tools/driver.sh).
---   VERSION=emerald|firered|... tools/driver.sh adv_moves/tests/drivers/item_reactions.lua
+--   VERSION=emerald|firered|... tools/driver.sh adv_items/tests/drivers/item_reactions.lua
 -- The Choice lock, Assault Vest, Focus Sash and Rocky Helmet in a single
 -- battle, what the party holds after it, and Life Orb and Rocky Helmet in a
 -- double one.  Prints PASS/FAIL lines.
@@ -82,7 +82,7 @@ end
 
 local function checkSash()
   reset(0, N.FOCUS_SASH)
-  E.me.mon.attack = 5000
+  E.me.mon.attack = 20000
   use(E.me, E.them, TACKLE)
   check(E.them.mon.hp == 1 and E.them.item == 0, "Focus Sash: 1 HP left, and used")
   use(E.me, E.them, TACKLE)
@@ -90,11 +90,11 @@ local function checkSash()
   reset(0, N.FOCUS_SASH)
   use(E.me, E.them, TACKLE)
   check(E.them.item == N.FOCUS_SASH and E.them.mon.hp > 1, "Focus Sash: a weak hit does not use it")
-  E.me.mon.attack = 5000
+  E.me.mon.attack = 20000
   use(E.me, E.them, TACKLE)
   check(E.them.mon.hp == 0, "Focus Sash: nothing once hurt")
   reset(0, N.FOCUS_SASH)
-  E.me.mon.attack = 5000
+  E.me.mon.attack = 20000
   use(E.me, E.them, DOUBLE_KICK)
   check(E.them.mon.hp == 0, "Focus Sash: two hits get through")
 end
@@ -104,7 +104,7 @@ local function checkSashSwitch()
   reset(N.FOCUS_SASH, 0)
   local mon = E.State.partyMon(E.me)
   mon.item, mon.heldItem = N.FOCUS_SASH, N.FOCUS_SASH
-  E.them.mon.attack, E.me.mon.defense = 5000, 5
+  E.them.mon.attack, E.me.mon.defense = 20000, 5
   use(E.them, E.me, TACKLE)
   check(E.me.mon.hp == 1 and E.me.item == 0, "Focus Sash: mine holds too")
   local again = E.State.makeBattler(E.st.playerParty[1], "player", { partyIndex = 1, st = E.st })
@@ -155,7 +155,7 @@ local function checkDoubles(game)
 end
 
 local function run(game)
-  local exports = assert(game.mods.exports.adv_moves, "adv_moves did not load")
+  local exports = assert(game.mods.exports.adv_items, "adv_items did not load")
   for _, row in ipairs(exports.Items.ROWS) do N[row[1]] = row[2] end
   E.Bridge, E.Battle = require("src.core.game3.battle_bridge"), require("src.core.game3.battle")
   E.Engine, E.State = require("src.core.game3.battle.engine"), require("src.core.game3.battle.state")
@@ -166,6 +166,10 @@ local function run(game)
   Party.giveMon(session, 151, 70)
   session.party[1].item, session.party[1].heldItem = N.FOCUS_SASH, N.FOCUS_SASH
   startBattle(game)
+  -- 95 in the game's own data: a miss here and there would fail a check.
+  local Moves = require("src.core.game3.battle.moves")
+  assert(Moves.romReady())
+  Moves._rom[TACKLE].accuracy = 100
   checkLock()
   checkVest()
   checkSash()

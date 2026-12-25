@@ -63,7 +63,7 @@ local function pageInput(env, state, original, input)
 end
 
 local function wrapInput(env, state)
-  env.Patch.wrap(env.Pokedex, "handleInput", "adv_moves.dex", function(original, input, ...)
+  env.Patch.wrap(env.Pokedex, "handleInput", "adv_learn.dex", function(original, input, ...)
     if not input then return original(input, ...) end
     local sp = species(env)
     if not sp then state.page = nil end
@@ -78,7 +78,7 @@ end
 
 local function wrapDraw(env, state)
   local dress = look(env)
-  env.Patch.wrap(env.Pokedex, "draw", "adv_moves.dex", function(original, ...)
+  env.Patch.wrap(env.Pokedex, "draw", "adv_learn.dex", function(original, ...)
     local sp = env.Pokedex.open and species(env)
     if sp and state.page then return env.MovesPage.draw(env, dress, state.page) end
     state.hint = sp ~= nil and sp ~= false
@@ -90,11 +90,11 @@ end
 
 -- While the cart draws a caught species' data pages, its two texts change.
 local function wrapHints(env, state)
-  env.Patch.wrap(env.Chrome, "drawControlInfo", "adv_moves.dex", function(original, text, ...)
+  env.Patch.wrap(env.Chrome, "drawControlInfo", "adv_learn.dex", function(original, text, ...)
     if state.hint and env.Pokedex.dataPage == 2 then text = DexFrlg.controls(text) end
     return original(text, ...)
   end)
-  env.Patch.wrap(env.Chrome, "drawHeader", "adv_moves.dex", function(original, text, ...)
+  env.Patch.wrap(env.Chrome, "drawHeader", "adv_learn.dex", function(original, text, ...)
     if state.hint then text = DexFrlg.pageLabel(text) end
     return original(text, ...)
   end)
