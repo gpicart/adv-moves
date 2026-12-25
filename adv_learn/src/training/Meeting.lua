@@ -5,7 +5,7 @@
 -- soon as the player is through the door, and it is taken out when it ends.
 local Meeting = {}
 
-Meeting.KEY = "adv_training:meeting"
+Meeting.KEY = "adv_learn:meeting"
 Meeting.CELLS = { { 7, 6 }, { 6, 6 }, { 5, 6 } }  -- the door is at 7,8
 Meeting.NATIVE = 0x7AD0100  -- the script's call when it is over
 

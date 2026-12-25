@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Advance Moves is a pack of five mods, and each works alone: Advance Split (SPLIT, CATEGORY MARK), Advance Fairy (FAIRY), Advance Movesets (MOVE DATA, MOVESETS, NEW MOVES), Advance Items (ITEM DATA, ITEM SHOPS, BAG SPACE) and Advance Learning (REUSABLE TMS, REUSABLE TUTORS, RELEARN, DEX MOVES). In a save of an earlier test build the options go back to their defaults.
+- Advance Moves is a pack of five mods, and each works alone: Advance Split (SPLIT, CATEGORY MARK), Advance Fairy (FAIRY), Advance Movesets (MOVE DATA, MOVESETS, NEW MOVES), Advance Items (ITEM DATA, ITEM SHOPS, BAG SPACE) and Advance Learning (REUSABLE TMS, REUSABLE TUTORS, RELEARN, DEX MOVES, TRAINERS). In a save of an earlier test build the options go back to their defaults.
 - With SPLIT or FAIRY off, a new TM's description says the category and the type the move has then.
 - The physical/special split in battle for Emerald, Ruby, Sapphire, FireRed and LeafGreen: the damage formula, Reflect and Light Screen, burn, stat stages, the stat items, the type-boosting items, Counter, Mirror Coat and Hustle follow each move's own category. 54 moves change. SPLIT option, on by default.
 - The battle's move box marks each move physical, special or status, in place of "TYPE/". CATEGORY MARK option, on by default.
@@ -22,4 +22,4 @@
 - 49 TMs (TM51 to TM99) for the new moves, sold in the gym towns' marts and in the department stores of Lilycove and Celadon, by badges; five tutors in purple teach 13 more, for free ([where](docs/new-moves.md)). NEW MOVES option.
 - With SPLIT on, a physical Fire move (Fire Punch, Flare Blitz) thaws a frozen target too; the game only looked at its special type.
 - With A Tale Across the Sea (adv_across_the_sea), where Kanto and Hoenn are one game, a town's mart sells its TMs for that region's badge (the department stores, the second clerk and the tutors count the badges of both), Kanto's second clerk has the clothes of Kanto's clerks, and REUSABLE TUTORS covers Kanto's tutors too. Without that mod nothing changes.
-- Advance Training, a new mod: from three badges Mr. EV waits in the Pokemon Center of Mauville or Celadon City and moves a Pokemon's effort values, for money. TRAINERS option (NORMAL, CHEAP or OFF).
+- Mr. EV, Mr. IV and Mrs. Nature: from three badges a family in the Pokemon Center of Mauville or Celadon City changes a Pokemon's effort values, individual values and nature, for money. TRAINERS option of Advance Learning (NORMAL, CHEAP or OFF).

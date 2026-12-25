@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Moves are easier to teach and to look up. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
+Moves are easier to teach and to look up, and EVs, IVs and natures can be changed. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
 
 It works alone, and it is one of the parts of [Advance Moves](https://github.com/gpicart/adv-moves). Its options are in MODS, Advance Learning. Everything is on by default.
 
@@ -12,12 +12,18 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 | REUSABLE TUTORS | Tutors that teach once teach again | At once |
 | RELEARN | A free move relearner in the party menu | At once |
 | DEX MOVES | The moves page in the Pokedex | At once |
+| TRAINERS | The people who change EVs, IVs and natures: NORMAL prices, CHEAP (100 a visit) or OFF | Prices at once; OFF on entering the Pokemon Center |
 
 ## What it changes
 
 - TMs are not used up (REUSABLE TMS), and tutors that teach once, Emerald's and FireRed/LeafGreen's (both regions' with [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)), teach again (REUSABLE TUTORS), also in a save where they already did. Both work at once and can be turned off.
 - RELEARN in the party menu: opens the game's own move relearner on that Pokemon, free, outside battle. The RELEARN option hides it.
 - A moves page in the Pokedex, for caught species: every move it learns by level, with category, type, power and accuracy. In FireRed and LeafGreen it is a third page (A on page 2, whose bottom line says MOVES); in Emerald, Ruby and Sapphire, a MOVES tab after SIZE (START opens it too). The DEX MOVES option hides it.
+- With three badges, a family waits in the Pokemon Center of Mauville City (Ruby, Sapphire, Emerald) or Celadon City (FireRed, LeafGreen). The first time you come in the old man says who they are; from then on they stand by the right wall. Each has a screen that shows the stats as they will be, and you pay only when you confirm a change (TRAINERS).
+  - **Mr. EV** (red) moves effort values, 500 a visit: by four, up to 252 a stat and 510 in all. SELECT empties a stat, or fills it with what is left.
+  - **Mr. IV** (blue) sets individual values from 0 to 31, 1,000 for each stat changed, and shows the Hidden Power they give. SELECT is 31.
+  - **Mrs. Nature** (green) gives another nature, 500 a visit. Gender, ability, shininess, Unown's letter and what Wurmple becomes stay as they were; Spinda's spots change, and she says so first.
+  - Eggs are refused. The changes are in the game's own values: they stay without the mod.
 
 ## With the other parts
 
@@ -25,7 +31,7 @@ The Pokedex page and RELEARN show the lists the game has: its own, or Advance Mo
 
 ## For other mods
 
-`mod.find("adv_learn").exports.movesPage()` is the Pokedex's moves page while it is open, else nil.
+`mod.find("adv_learn").exports.movesPage()` is the Pokedex's moves page while it is open, else nil. `exports.training` has the family's tables (`Family`: places, prices, words).
 
 ## License
 

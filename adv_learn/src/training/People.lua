@@ -4,8 +4,8 @@
 local People = {}
 People.__index = People
 
-People.OWNER = "adv_training"
-local TAG = "adv_training.people"
+People.OWNER = "adv_learn.training"
+local TAG = "adv_learn.training"
 local FACE_DOWN, FACE_LEFT, ELEVATION = 8, 9, 3
 
 -- env = { Objects, OwSprites, Space, Patch, kind ("rse" or "frlg"),

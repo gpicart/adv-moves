@@ -1,13 +1,14 @@
-# Advance Training: plan
+# Mr. EV, Mr. IV and Mrs. Nature: plan
 
 Three people who change what a Pokemon was born or trained with: MR. EV,
-his grandson MR. IV and his wife MRS. NATURE. A new mod, the sixth part of
-the Advance Moves pack. The Crystal mods have the same three services; this
+his grandson MR. IV and his wife MRS. NATURE. A part of Advance Learning
+(`adv_learn`). The Crystal mods have the same three services; this
 is their Gen 3 version, for the five games and for both regions of A Tale
 Across the Sea.
 
-Status: approved (2026-12-25). Pull request 1 is coded: the mod, the people,
-the scene and Mr. EV.
+Status: approved (2026-12-25). Pull requests 1 and 2 are coded: the three
+people, the scene and the three screens. Pull request 1 had them in a mod of
+their own, `adv_training`; gpicart preferred one mod less (2026-12-25).
 
 ## What gpicart asked for (2026-12-25)
 
@@ -23,12 +24,11 @@ the scene and Mr. EV.
 The rest below is a proposal: Mrs. Nature as his wife, the places, the three
 badges, the normal prices.
 
-## The mod
+## The option
 
-`adv_training`, "Advance Training", in this repository, with the version and
-the Release of the others. It works alone and needs no other mod: in Crystal
-these people only came with an option of another pack, and whoever lacked it
-never saw them. The pack lists it, so whoever installs Advance Moves has it.
+In Advance Learning, `adv_learn/src/training/`. It needs no other mod: in
+Crystal these people only came with an option of another pack, and whoever
+lacked it never saw them.
 
 | Row | Values | Default |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ when they fall; A asks to confirm, B goes back.
   own limit is 255) keeps it until it is changed.
 - **IV**: six bars, any value from 0 to 31, SELECT for 31. It shows Hidden
   Power's type and power, which in Gen 3 come from the IVs: with 31 in all
-  it is always Dark 70.
+  it is always Dark 70. SELECT on a 31 is 0.
 - **Nature**: the 25 in a table, the stat that rises by the row and the one
   that falls by the column.
 
@@ -121,9 +121,8 @@ the changes stay.
    there.
 2. **Mr. IV and Mrs. Nature**: their screens, the search for the
    personality number, the whole scene.
-3. **Both regions and the closing**: A Tale Across the Sea, the pack's
-   dependency, the index entry, a row in the debug menu (gpicart/adv-dex),
-   README and CHANGELOG.
+3. **Both regions**: A Tale Across the Sea, and a row in the debug menu
+   (gpicart/adv-dex).
 
 Functions stay under 40 lines, as `function_length_test.lua` asks.
 
