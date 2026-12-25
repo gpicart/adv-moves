@@ -1,5 +1,5 @@
 -- Driver: the split in a real Gen 3 battle (tools/driver.sh).
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_moves/tests/drivers/split.lua
+--   VERSION=emerald|firered|leafgreen tools/driver.sh adv_split/tests/drivers/split.lua
 -- A new game, a trainer battle started headless, then the engine's own
 -- damage and move code with the player's Pokemon: a Dark move (Crunch) uses
 -- Attack and is recorded as a physical hit, a Ghost move (Shadow Ball) uses
@@ -32,8 +32,8 @@ return function(game)
     local Damage = require("src.core.game3.battle.damage")
     local Engine = require("src.core.game3.battle.engine")
     local Moves = require("src.core.game3.battle.moves")
-    local exports = game.mods and game.mods.exports and game.mods.exports.adv_moves
-    check(exports ~= nil, "adv_moves loaded")
+    local exports = game.mods and game.mods.exports and game.mods.exports.adv_split
+    check(exports ~= nil, "adv_split loaded")
     local session = assert(Runtime.getSession())
     Party.giveMon(session, 150, 70)  -- Mewtwo: any species will do
     -- The first trainer of the game data, whoever that is.
@@ -82,8 +82,8 @@ return function(game)
     check(spec ~= nil and phys == nil, "Shadow Ball's hit is special (Mirror Coat answers it): " .. tostring(spec))
 
     -- SPLIT off: the type rule again.
-    game.mods.modOptions.adv_moves = game.mods.modOptions.adv_moves or {}
-    local opts = game.mods.modOptions.adv_moves
+    game.mods.modOptions.adv_split = game.mods.modOptions.adv_split or {}
+    local opts = game.mods.modOptions.adv_split
     opts.split = false
     check(not exports.enabled(), "SPLIT off")
     them.stages = {}

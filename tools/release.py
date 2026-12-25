@@ -12,7 +12,7 @@ import zipfile
 # The mod index's categories (gen1recomp-mod-index schema/mod.schema.json).
 INDEX_CATEGORIES = {"GAMEPLAY", "CONTENT", "BALANCE", "ART", "AUDIO", "UI", "QOL", "TRANSLATION",
                     "TOTAL_CONVERSION", "LIBRARY", "TOOL", "OTHER"}
-# From the repository's root into the mod's folder.
+# From the repository's root into the mod's folder, unless it has its own.
 SHARED = ("LICENSE.md", "README.md", "CHANGELOG.md")
 # What the listing takes from the manifest, so the two cannot disagree.
 FROM_MANIFEST = ("version", "api", "game_version", "profile", "permissions", "games")
@@ -43,7 +43,8 @@ def find_mods(tree):
 
 def zip_entries(tree, mod_id):
     """Sorted (name in the zip, file or None for a folder), without tests/."""
-    entries = [(f"{mod_id}/{name}", os.path.join(tree, name)) for name in SHARED]
+    entries = [(f"{mod_id}/{name}", os.path.join(tree, name)) for name in SHARED
+               if not os.path.exists(os.path.join(tree, mod_id, name))]
     for folder, dirs, files in os.walk(os.path.join(tree, mod_id)):
         rel = os.path.relpath(folder, tree).replace(os.sep, "/")
         if rel == mod_id and "tests" in dirs:

@@ -2,7 +2,7 @@
 -- Real people and menus are the driver's job (tests/drivers/tutors.lua).
 package.path = "./?.lua;" .. package.path
 local function load(name) return require("adv_moves.src." .. name) end
-local Tutors, Machines, Patch = load("Tutors"), load("Machines"), load("Patch")
+local Tutors, Machines, Patch = load("Tutors"), load("Machines"), load("shared.Patch")
 local data, records = load("TeachData"), load("NewMoves").collect(load).records
 local set = Tutors.collect(records)
 

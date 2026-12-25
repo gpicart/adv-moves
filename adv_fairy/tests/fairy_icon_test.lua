@@ -1,9 +1,9 @@
 -- The FAIRY icon (src/FairyIcon.lua): its rows, and which calls get it, on
 -- stand-in modules.  The real screens: tests/drivers/fairy_icon.lua.
 package.path = "./?.lua;" .. package.path
-local Pixels = require("adv_moves.src.Pixels")
-local FairyIcon = require("adv_moves.src.FairyIcon")
-local Patch = require("adv_moves.src.Patch")
+local Pixels = require("adv_fairy.src.shared.Pixels")
+local FairyIcon = require("adv_fairy.src.FairyIcon")
+local Patch = require("adv_fairy.src.shared.Patch")
 
 local failures, checks = 0, 0
 local function check(ok, msg)

@@ -1,7 +1,7 @@
 {
   "id": "adv_moves",
   "name": "Advance Moves",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "github": "gpicart/adv-moves",
   "api": 3,
   "game_version": ">=0.4.20",
@@ -11,8 +11,8 @@
   "games": ["gen3"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": [],
-  "conflicts": ["types_mod_gen1recomp"],
+  "optional_dependencies": ["adv_fairy"],
+  "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): the physical/special split, the Fairy type, current move numbers and movesets, reusable TMs and tutors, RELEARN in the party menu and a moves page in the Pokedex. Each part has its own option. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): current move numbers and movesets, 75 new moves with their TMs and tutors, modern held items, reusable TMs and tutors, RELEARN in the party menu and a moves page in the Pokedex. Each part has its own option. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

@@ -79,10 +79,15 @@ local function sortedIds(set)
   return ids
 end
 
-local function registryRow(rec, hasFairy)
+-- A move's type in this game: a Fairy one is Normal without the type.
+function NewMoves.typeOf(rec, hasFairy)
+  return rec.type == "FAIRY" and not hasFairy and "NORMAL" or rec.type
+end
+
+local function registryRow(rec, moveType)
   return {
     name = rec.name, index = rec.number,
-    type = (rec.type == "FAIRY" and not hasFairy) and "NORMAL" or rec.type,
+    type = moveType,
     power = rec.power, accuracy = rec.accuracy, pp = rec.pp,
     priority = rec.priority or 0, secondaryChance = rec.chance or 0,
     effect = rec.status and ("ADV_" .. rec.id) or "NO_ADDITIONAL_EFFECT",
@@ -99,14 +104,16 @@ local function registerEffect(content, rec)
   })
 end
 
--- Puts the records in the registries; returns the ones refused.
+-- Puts the records in the registries; returns the ones refused.  From then
+-- on `set.typeOf(rec)` says the type a move has.
 function NewMoves.register(content, set)
   local refused = {}
   local hasFairy = content.type_chart:get("FAIRY") ~= nil
+  function set.typeOf(rec) return NewMoves.typeOf(rec, hasFairy) end
   for _, id in ipairs(sortedIds(set)) do
     local rec = set.records[id]
     registerEffect(content, rec)
-    local ok, err = content.moves:register(id, registryRow(rec, hasFairy))
+    local ok, err = content.moves:register(id, registryRow(rec, set.typeOf(rec)))
     if not ok then refused[#refused + 1] = id .. " (" .. tostring(err) .. ")" end
   end
   return refused
@@ -127,10 +134,9 @@ function NewMoves.installRows(env, set)
   end)
 end
 
--- Categories, and Soundproof's list.
+-- Soundproof's list.
 function NewMoves.installTraits(env, set)
   for number, rec in pairs(set.byNumber) do
-    env.Categories.register(number, rec.category)
     if rec.sound then env.Abilities.SOUND_MOVES[number] = true end
   end
 end

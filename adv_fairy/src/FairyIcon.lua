@@ -5,7 +5,7 @@
 -- The icon is drawn here, from the letters below on a pink plate, in the
 -- two sizes the games use (gpicart saw the mock, 2026-12-24).  Nothing is
 -- taken from the ROM.
-local Pixels = require((...):gsub("FairyIcon$", "Pixels"))
+local Pixels = require((...):gsub("FairyIcon$", "shared.Pixels"))
 
 local FairyIcon = {}
 
@@ -63,7 +63,7 @@ end
 function FairyIcon.installBadges(env)
   local draw = drawer(env, "frlg")
   for _, chrome in ipairs(env.Badges) do
-    env.Patch.wrap(chrome, "drawTypeBadge", "adv_moves.fairy", function(original, id, x, y, ...)
+    env.Patch.wrap(chrome, "drawTypeBadge", "adv_fairy.fairy", function(original, id, x, y, ...)
       if id == "FAIRY" or tonumber(id) == FairyIcon.TYPE then return draw(x, y) end
       return original(id, x, y, ...)
     end)
@@ -94,14 +94,14 @@ end
 function FairyIcon.installSheets(env)
   local draw, sheets, active = drawer(env, "rse"), {}, false
   for _, summary in ipairs(env.Summaries) do
-    env.Patch.wrap(summary.module, "draw", "adv_moves.fairy", function(original, ...)
+    env.Patch.wrap(summary.module, "draw", "adv_fairy.fairy", function(original, ...)
       active = not summary.contest()
       local ok, err = pcall(original, ...)
       active = false
       if not ok then error(err, 0) end
     end)
   end
-  env.Patch.wrap(env.Kit, "image", "adv_moves.fairy", function(original, path, ...)
+  env.Patch.wrap(env.Kit, "image", "adv_fairy.fairy", function(original, path, ...)
     local sheet = original(path, ...)
     if not (active and sheet and tostring(path):find("move_types%.png$")) then return sheet end
     sheets[sheet] = sheets[sheet] or fairySheet(env, sheet, draw)

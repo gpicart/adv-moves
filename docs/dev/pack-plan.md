@@ -9,8 +9,7 @@ sees changes. It follows Advance Dex's plan (gpicart/adv-dex,
 It is done before 1.0.0, while there are no saves of other people to look
 after.
 
-Status: waiting for approval. Merging this plan is the go-ahead for the
-code.
+Status: PR 1 coded.
 
 ## The mods
 
@@ -116,8 +115,10 @@ Release there is nothing to pull from: test builds are the six zips.
 
 ## Pull requests
 
-adv_moves keeps working after each one: a part leaves it, and it asks for
-that part as a dependency until only the pack is left. In order, one at a
+adv_moves keeps working after each one: a part leaves it, and it finds that
+part when it is installed. It asks for all of them only in PR 4, as the pack:
+Advance Split loads after the new moves, so adv_moves cannot depend on it
+while it still holds them. In order, one at a
 time, as each takes its part out of the same `main.lua`.
 
 | # | What |

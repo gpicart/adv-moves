@@ -4,8 +4,9 @@
 -- type's name right instead.  The real screen is the driver's job
 -- (tests/drivers/mark.lua).
 package.path = "./?.lua;" .. package.path
-local Mark = require("adv_moves.src.Mark")
-local Patch = require("adv_moves.src.Patch")
+local Mark = require("adv_split.src.Mark")
+local Art = require("adv_split.src.shared.CategoryMark")
+local Patch = require("adv_split.src.shared.Patch")
 
 local failures, checks = 0, 0
 local function check(ok, msg)
@@ -14,12 +15,12 @@ local function check(ok, msg)
 end
 
 -- Every mark: 8 rows of 16, only known colour letters.
-for cat, rows in pairs(Mark.MARKS) do
+for cat, rows in pairs(Art.MARKS) do
   check(#rows == Mark.H, cat .. " has 8 rows")
   for i, line in ipairs(rows) do
     check(#line == Mark.W, ("%s row %d is 16 wide"):format(cat, i))
     for c in line:gmatch(".") do
-      check(c == "." or Mark.COLORS[c] ~= nil, ("%s row %d: colour %s"):format(cat, i, c))
+      check(c == "." or Art.COLORS[c] ~= nil, ("%s row %d: colour %s"):format(cat, i, c))
     end
   end
 end

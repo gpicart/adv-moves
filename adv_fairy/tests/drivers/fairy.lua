@@ -1,5 +1,5 @@
 -- Driver: the Fairy type in a real Gen 3 game (tools/driver.sh).
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_moves/tests/drivers/fairy.lua
+--   VERSION=emerald|firered|leafgreen tools/driver.sh adv_fairy/tests/drivers/fairy.lua
 -- With FAIRY on (the default): the type's name and index, its matchups in
 -- the engine's chart (and the Gen 6 Steel change), the species and moves
 -- that became Fairy, as the engine's own modules read them.  Then the
@@ -29,8 +29,8 @@ return function(game)
     local Pokemon = require("src.core.game3.pokemon")
     local Moves = require("src.core.game3.battle.moves")
     local C = require("src.core.game3.constants").of(version)
-    local exports = game.mods and game.mods.exports and game.mods.exports.adv_moves
-    if not check(exports ~= nil and exports.fairy and exports.fairy(), "adv_moves loaded, FAIRY on") then return end
+    local exports = game.mods and game.mods.exports and game.mods.exports.adv_fairy
+    if not check(exports ~= nil and exports.fairy and exports.fairy(), "adv_fairy loaded, FAIRY on") then return end
 
     local T = Types.ID
     local F = 18
@@ -67,7 +67,7 @@ return function(game)
       check(def and tonumber(def.type) == F, n .. " is Fairy: " .. tostring(def and def.type))
     end
     check(tonumber(Moves.get(mv("TACKLE")).type) == T.NORMAL, "Tackle unchanged")
-    check(exports.category(mv("CHARM")) == "status", "Charm stays a status move")
+    check(Moves.get(mv("CHARM")).power == 0, "Charm stays a status move")
 
     -- For the eye: the summary of a Clefairy, and the move box with Charm.
     local Runtime = require("src.core.game3.runtime")

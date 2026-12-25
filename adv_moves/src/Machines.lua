@@ -42,9 +42,9 @@ function Machines.priceOf(power)
 end
 
 -- What the box of a mart or a bag says: a mart's list has only "TM66".
-function Machines.describe(rec, category)
+function Machines.describe(rec, moveType, category)
   local power = rec.power == 0 and "" or rec.power == 1 and "  POWER VARIES" or "  POWER " .. rec.power
-  return ("%s\n%s%s\n%s"):format(rec.name, rec.type, power, category:upper())
+  return ("%s\n%s%s\n%s"):format(rec.name, moveType, power, category:upper())
 end
 
 -- { item number = { tm, move id, move number, badge } }
@@ -58,14 +58,15 @@ function Machines.collect(records)
 end
 
 -- Adds the items to `content` (mod.content).  `env`: pocket (the name this
--- game gives the TM pocket), category(rec).  Returns the refused ones.
+-- game gives the TM pocket).  Returns the refused ones.  The description is
+-- installDescriptions' job: Advance Split may load later.
 function Machines.register(content, set, env)
   local refused = {}
   for number, tm in pairs(set) do
     local name = "TM" .. tm.tm
     local ok, reason = content.items:register(name, {
       name = name, index = number, price = Machines.priceOf(tm.rec.power), pocket = env.pocket,
-      description = Machines.describe(tm.rec, env.category(tm.rec)),
+      description = tm.rec.name,
     })
     if not ok then refused[#refused + 1] = name .. " (" .. tostring(reason) .. ")" end
   end
@@ -123,6 +124,16 @@ function Machines.install(env, set)
   end)
 end
 
+-- What a TM says when it is shown, with the category the move has then.
+-- `env`: ItemsData, Patch, typeOf(rec), category(move number).
+function Machines.installDescriptions(env, set)
+  env.Patch.wrap(env.ItemsData, "description", "adv_moves.machines", function(original, id)
+    local tm = set[tonumber(id) or env.ItemsData.toNumericId(id) or 0]
+    if not tm then return original(id) end
+    return Machines.describe(tm.rec, env.typeOf(tm.rec), env.category(tm.move))
+  end)
+end
+
 -- The games' own TM whose disc has a type's colour.  No Gen 3 TM is Bug or
 -- Fairy: those borrow Grass's and Psychic's.
 Machines.DISC = {
@@ -132,11 +143,11 @@ Machines.DISC = {
 }
 
 -- Pictures: `Kanto` and `Hoenn` are the two bag_chrome modules, `Case`
--- FireRed and LeafGreen's TM case, which has no disc for Fairy.
+-- FireRed and LeafGreen's TM case, which has no disc for Fairy; typeOf(rec).
 function Machines.installPictures(env, set)
   local function disc(id)
     local tm = set[tonumber(id) or env.ItemsData.toNumericId(id) or 0]
-    return tm and Machines.DISC[tm.rec.type] or id
+    return tm and Machines.DISC[env.typeOf(tm.rec)] or id
   end
   env.Patch.wrap(env.Kanto, "iconImage", "adv_moves.discs", function(original, id)
     return original(disc(id))

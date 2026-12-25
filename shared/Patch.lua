@@ -1,7 +1,9 @@
--- The one way this mod changes an engine function (permission
+-- The one way these mods change an engine function (permission
 -- engine_internals), for the places no public hook reaches.
 --
---   Patch.wrap(Battle, "useMove", function(original, self, ...) ... end)
+--   Patch.wrap(Battle, "useMove", "adv_split.scope", function(original, self, ...) ... end)
+--
+-- The tag is the mod's id, a dot and the part it is for.
 --
 -- The target is checked when the patch is made: a missing function stops
 -- the load with its name, instead of a nil that fails in the middle of a
@@ -15,8 +17,8 @@ function Patch.wrap(owner, name, tag, fn)
   assert(type(owner) == "table", "Patch.wrap: no table to patch for " .. tostring(name))
   local original = owner[name]
   if type(original) ~= "function" then
-    error(("adv_moves needs the engine's %s, which is a %s here (written for gen1recomp v0.4.20)")
-      :format(name, type(original)), 0)
+    error(("%s needs the engine's %s, which is a %s here (written for gen1recomp v0.4.20)")
+      :format(tag:match("^[^.]+"), name, type(original)), 0)
   end
   -- Walk down our own wrappers: the same tag on any of them means done.
   local f = original
