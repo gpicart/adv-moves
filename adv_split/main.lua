@@ -19,7 +19,7 @@ end
 
 -- The moves the pack adds: each record knows its own category.
 local function registerNewMoves(mod, Categories)
-  local found = mod.find("adv_moves")
+  local found = mod.find("adv_movesets")
   local set = found and found.exports.NewMoves
   for number, rec in pairs(set and set.byNumber or {}) do Categories.register(number, rec.category) end
 end

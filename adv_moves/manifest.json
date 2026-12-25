@@ -10,9 +10,9 @@
   "category": "GAMEPLAY",
   "games": ["gen3"],
   "priority": 100,
-  "dependencies": [],
-  "optional_dependencies": ["adv_fairy"],
+  "dependencies": ["adv_fairy@>=0.2.0#gpicart/adv-moves", "adv_movesets@>=0.2.0#gpicart/adv-moves", "adv_items@>=0.2.0#gpicart/adv-moves", "adv_split@>=0.2.0#gpicart/adv-moves", "adv_learn@>=0.2.0#gpicart/adv-moves"],
+  "optional_dependencies": [],
   "conflicts": [],
-  "permissions": ["engine_internals"],
-  "description": "Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): current move numbers and movesets, and 75 new moves with their TMs and tutors. Each part has its own option. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "permissions": [],
+  "description": "Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). A pack, with no code of its own: it needs Advance Split, Advance Fairy, Advance Movesets, Advance Items and Advance Learning, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

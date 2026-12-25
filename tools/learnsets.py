@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Build adv_moves' level-up lists from the later games (MOVESETS ADVANCE).
+"""Build adv_movesets' level-up lists from the later games (MOVESETS ADVANCE).
 
 Inputs:
   --pokeapi DIR   PokeAPI CSVs (pokemon_moves.csv, moves.csv), from
                   https://github.com/PokeAPI/pokeapi data/v2/csv
-  --new-ids FILE  adv_moves/src/newmoves/Ids.lua, the new moves
+  --new-ids FILE  adv_movesets/src/newmoves/Ids.lua, the new moves
   --new-rows FILE tools/learnsets/newmoves.tsv, who else learns them
   --dump FILE...  what tools/learnsets/adv_dump prints on each ROM, Emerald
                   first, then FireRed (tools/learnsets.sh runs it)
 Outputs:
-  --out FILE      adv_moves/src/data/learnsets.lua
+  --out FILE      adv_movesets/src/data/learnsets.lua
   --report FILE   docs/dev/learnsets.md, the review table
 
 Rules (docs/dev/moves-plan.md, PR 8):
   1. The list is the newest game that has the species: Scarlet/Violet, else
      Sword/Shield, else Brilliant Diamond/Shining Pearl. Only moves 1-354
-     (the moves the Gen 3 games have) and adv_moves' new moves are kept.
+     (the moves the Gen 3 games have) and adv_movesets' new moves are kept.
   2. Levels follow the Gen 3 pace of the species: the new level times the
      median of ROM level / new level over the moves both lists teach
      (between 0.8 and 2). A species with no shared move takes the median

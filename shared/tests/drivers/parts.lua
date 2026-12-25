@@ -1,10 +1,10 @@
 -- Driver: any set of the pack's mods in a real Gen 3 game, and what each
 -- does without the others (docs/dev/pack-plan.md, "Each one alone").
---   DRIVER_MODS="adv_split adv_moves" VERSION=emerald tools/driver.sh shared/tests/drivers/parts.lua
+--   DRIVER_MODS="adv_split adv_movesets" VERSION=emerald tools/driver.sh shared/tests/drivers/parts.lua
 -- It reads which mods are in and expects accordingly.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
-local IDS = { "adv_fairy", "adv_items", "adv_learn", "adv_moves", "adv_split" }
+local IDS = { "adv_fairy", "adv_items", "adv_learn", "adv_movesets", "adv_split" }
 local CRUNCH, CHARM, FAIRY = 242, 204, 18
 local FAIRY_FEATHER, FOCUS_PUNCH_TM, HEX_TM = 710, 289, 763
 local version = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -27,6 +27,7 @@ end
 -- The mods' exports by id, nil for one that is not in.
 local function present(game)
   local list = {}
+  check((game.mods.exports.adv_moves or {}).NewMoves == nil, "nothing of its own in the pack")
   local wanted = " " .. (os.getenv("DRIVER_MODS") or table.concat(IDS, " ")) .. " "
   for _, id in ipairs(IDS) do
     list[id] = game.mods.exports[id]
@@ -48,15 +49,15 @@ end
 -- A new move's category and type, wherever they are said.
 local function checkNewMove(mods, id, own)
   local Moves, ItemsData = require("src.core.game3.battle.moves"), require("src.core.game3.items_data")
-  local rec = mods.adv_moves.NewMoves.records[id]
+  local rec = mods.adv_movesets.NewMoves.records[id]
   local moveType = rec.type == "FAIRY" and not mods.adv_fairy and "NORMAL" or rec.type
   local want = own
   if not mods.adv_split then
     want = require("src.core.game3.battle.types").isPhysical(Moves.get(rec.number).type) and "physical" or "special"
   end
   check(Moves.get(rec.number).category == want, id .. " plays as " .. tostring(Moves.get(rec.number).category))
-  check(mods.adv_moves.category(rec.number) == want, id .. "'s category is " .. want)
-  for item, tm in pairs(mods.adv_moves.machines) do
+  if mods.adv_split then check(mods.adv_split.category(rec.number) == want, id .. "'s category is " .. want) end
+  for item, tm in pairs(mods.adv_movesets.machines) do
     if tm.id == id then
       local text = ItemsData.description(item)
       check(text:find("\n" .. moveType .. " ", 1, true) and text:find(want:upper(), 1, true),
@@ -79,13 +80,14 @@ end
 local function checkBag(mods)
   local sizes = require("src.core.game3.items_data").CAPACITY
   check((sizes.ITEMS >= 9999) == (mods.adv_items ~= nil), "places for items: " .. sizes.ITEMS)
-  check((sizes.TM_CASE >= 100) == (mods.adv_items ~= nil or mods.adv_moves ~= nil), "places for TMs: " .. sizes.TM_CASE)
+  local roomy = mods.adv_items ~= nil or mods.adv_movesets ~= nil
+  check((sizes.TM_CASE >= 100) == roomy, "places for TMs: " .. sizes.TM_CASE)
 end
 
 -- A TM after it teaches, as the engine does it: the log, then the bag.
 local function checkTm(mods)
   local Bag, session = require("src.core.game3.bag"), require("src.core.game3.runtime").getSession()
-  local tm = mods.adv_moves and HEX_TM or FOCUS_PUNCH_TM
+  local tm = mods.adv_movesets and HEX_TM or FOCUS_PUNCH_TM
   check(Bag.add(session.bag, tm, 1), "a TM in the bag")
   require("src.core.game3.quest_log_recorder").event(session, "MonLearnedMoveFromTM", {})
   Bag.remove(session.bag, tm, 1)
@@ -101,7 +103,7 @@ return function(game)
     checkBag(mods)
     checkTm(mods)
     if mods.adv_items then checkClerk(mods) end
-    if not mods.adv_moves then return end
+    if not mods.adv_movesets then return end
     checkNewMove(mods, "PLAY_ROUGH", "physical")
     checkNewMove(mods, "DAZZLING_GLEAM", "special")
     checkNewMove(mods, "NIGHT_SLASH", "physical")

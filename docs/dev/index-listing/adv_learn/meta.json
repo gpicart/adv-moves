@@ -4,7 +4,7 @@
   "author": "gpicart",
   "summary": "TMs that are not used up, tutors that teach again, a move relearner in the party menu and a moves page in the Pokedex, for Gen 3.",
   "categories": ["QOL"],
-  "tags": ["gen3", "emerald", "ruby", "sapphire", "firered", "leafgreen", "reusable tms", "move relearner", "move tutors", "pokedex"],
+  "tags": ["emerald", "ruby", "sapphire", "firered", "leafgreen", "reusable tms", "move relearner", "pokedex"],
   "repo": "https://github.com/gpicart/adv-moves",
   "github": "gpicart/adv-moves",
   "automatic_version_check": true,

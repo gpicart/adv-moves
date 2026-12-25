@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuilds adv_moves/src/MovesetData.lua and docs/dev/learnsets.md
+# Rebuilds adv_movesets/src/MovesetData.lua and docs/dev/learnsets.md
 # (MOVESETS ADVANCE) from PokeAPI's CSVs and the ROMs' own lists.
 #
 #   EMERALD_ROM=... FIRERED_ROM=... tools/learnsets.sh [--keep stab|none|all]
@@ -35,6 +35,6 @@ done
 
 python3 -I tools/learnsets.py --pokeapi "$POKEAPI_DIR" \
   --dump "$WORK/emerald.tsv" "$WORK/firered.tsv" \
-  --new-ids adv_moves/src/newmoves/Ids.lua --new-rows tools/learnsets/newmoves.tsv \
-  --out adv_moves/src/MovesetData.lua --report docs/dev/learnsets.md "$@"
-echo "learnsets.sh: wrote adv_moves/src/MovesetData.lua and docs/dev/learnsets.md"
+  --new-ids adv_movesets/src/newmoves/Ids.lua --new-rows tools/learnsets/newmoves.tsv \
+  --out adv_movesets/src/MovesetData.lua --report docs/dev/learnsets.md "$@"
+echo "learnsets.sh: wrote adv_movesets/src/MovesetData.lua and docs/dev/learnsets.md"

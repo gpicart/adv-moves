@@ -21,7 +21,7 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 
 ## With the other parts
 
-The Pokedex page and RELEARN show the lists the game has: its own, or Advance Moves' when they are on. The page's mark follows Advance Split when it is there, and the move's type when it is not.
+The Pokedex page and RELEARN show the lists the game has: its own, or Advance Movesets' when they are on. The page's mark follows Advance Split when it is there, and the move's type when it is not.
 
 ## For other mods
 

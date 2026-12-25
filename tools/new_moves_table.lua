@@ -1,6 +1,6 @@
 -- The list of the new moves in Markdown, by type (tools/new_moves_table.sh).
 package.path = "./?.lua;" .. (os.getenv("ENGINE") or ".upstream") .. "/?.lua;" .. package.path
-local function load(name) return require("adv_moves.src." .. name) end
+local function load(name) return require("adv_movesets.src." .. name) end
 local Ids = load("newmoves.Ids")
 local Machines, Tutors = load("Machines"), load("Tutors")
 local set = load("NewMoves").collect(load)
