@@ -26,21 +26,37 @@ local function installTms(mod, load)
   })
 end
 
--- REUSABLE TUTORS: the flag of a tutor that already taught reads unset.
-local function installTutors(mod, load)
-  local Teaching = load("Teaching")
+-- flags(): the tutors' flags of the game being played, or of all its regions,
+-- read once each.
+local function tutorFlags(mod, load)
+  local Teaching, World = load("Teaching"), load("shared.World")
   local Constants = require("src.core.game3.constants")
   local Profile = require("src.core.game3.profile")
   local byGame = {}
-  Teaching.installTutors({
+  local function ofRegions(regions)
+    local out = {}
+    for _, region in ipairs(regions) do
+      local names = Constants.of(region.game).flags.byName
+      for id in pairs(Teaching.tutorFlags(names, region.flag)) do out[id] = true end
+    end
+    return out
+  end
+  return function()
+    local id = Profile.active().id
+    if byGame[id] then return byGame[id] end
+    local regions = World.regions(mod.find)
+    byGame[id] = #regions > 0 and ofRegions(regions) or Teaching.tutorFlags(Constants.of(id).flags.byName)
+    return byGame[id]
+  end
+end
+
+-- REUSABLE TUTORS: the flag of a tutor that already taught reads unset.
+local function installTutors(mod, load)
+  load("Teaching").installTutors({
     Flags = require("src.core.game3.scripting.flags"),
     Patch = load("shared.Patch"),
     on = toggle(mod, "tutors"),
-    flags = function()
-      local id = Profile.active().id
-      byGame[id] = byGame[id] or Teaching.tutorFlags(Constants.of(id).flags.byName)
-      return byGame[id]
-    end,
+    flags = tutorFlags(mod, load),
   })
 end
 

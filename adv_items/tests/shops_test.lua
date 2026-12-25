@@ -15,7 +15,7 @@ local function same(got, want, msg)
 end
 
 local function clerk(script)
-  return { x = 1, y = 3, movementType = 10, graphicsId = 83, elevation = 3, scriptKey = script }
+  return { x = 1, y = 3, movementType = 10, graphicsId = 83, elevation = 3, scriptKey = script, region = "kanto" }
 end
 
 local function world()
@@ -55,6 +55,7 @@ local function testClerk()
   local def = w.Objects.runtimeByMap.BB_TOWN_MART[1]
   same(def.x .. "," .. def.y, "1,2", "stands above the clerk")
   same(def.scriptKey, Shops.KEY, "has our script")
+  same(def.graphicsId .. def.region, "83kanto", "dressed as the clerk, of the same region")
   local rows = w.bundle.scripts[Shops.KEY]
   same(#rows, 5, "script starts at its lock, no jumps")
   same(rows[3][1], Shops.KEY, "script opens our list")

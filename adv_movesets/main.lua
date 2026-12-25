@@ -154,7 +154,7 @@ local function applyMovesets(mod, load, newMoves)
 end
 
 -- The new TMs in the marts.
-local function installTmShops(load, state)
+local function installTmShops(mod, load, state)
   local World = load("shared.World")
   local ItemsData, Pokemon = require("src.core.game3.items_data"), require("src.core.game3.pokemon")
   load("TmShops").install({
@@ -162,7 +162,7 @@ local function installTmShops(load, state)
     Patch = load("shared.Patch"),
     set = state.machines,
     on = function() return state.newMoves.on end,
-    badges = World.badgeCount, hasBadge = World.hasBadge, currentMap = World.currentMap,
+    badges = World.badgeCount, hasBadge = World.badgeAsker(mod.find), currentMap = World.currentMap,
     isTm = function(id) return ItemsData.isTm(id) end,
     powerOf = function(id)
       return tonumber(require("src.core.game3.battle.moves").get(Pokemon.moveFromTmItem(id)).power) or 0
@@ -231,7 +231,7 @@ return function(mod)
   state.newMoves = applyNewMoves(mod, load)
   state.movesets = applyMovesets(mod, load, state.newMoves)
   state.machines = installMachines(mod, load, state.newMoves, category)
-  installTmShops(load, state)
+  installTmShops(mod, load, state)
   state.tutorMoves = installNewTutors(mod, load, state.newMoves)
   publish(mod, load, state)
 end
