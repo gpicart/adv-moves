@@ -3,7 +3,7 @@
 -- driver's job (tests/drivers/item_reactions.lua).
 package.path = "./?.lua;" .. package.path
 local HeldReactions = require("adv_moves.src.HeldReactions")
-local Patch = require("adv_moves.src.Patch")
+local Patch = require("adv_moves.src.shared.Patch")
 
 local failures, checks = 0, 0
 local function same(got, want, msg)

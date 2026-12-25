@@ -5,7 +5,7 @@ package.path = "./?.lua;" .. package.path
 local Items = require("adv_moves.src.Items")
 local HeldEffects = require("adv_moves.src.HeldEffects")
 local ItemData = require("adv_moves.src.ItemData")
-local Patch = require("adv_moves.src.Patch")
+local Patch = require("adv_moves.src.shared.Patch")
 
 local failures, checks = 0, 0
 local function check(ok, msg)

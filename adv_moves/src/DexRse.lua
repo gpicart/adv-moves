@@ -3,7 +3,7 @@
 -- AREA CRY SIZE in Ruby and Sapphire.  MOVES is one more, after SIZE, so
 -- the page can be seen from there (gpicart, 2026-12-24); START opens it
 -- too.  Only for owned species, as SIZE.
-local Pixels = require((...):gsub("DexRse$", "Pixels"))
+local Pixels = require((...):gsub("DexRse$", "shared.Pixels"))
 
 local DexRse = {}
 

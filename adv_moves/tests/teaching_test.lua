@@ -3,7 +3,7 @@
 -- (tests/drivers/teaching.lua).
 package.path = "./?.lua;" .. package.path
 local Teaching = require("adv_moves.src.Teaching")
-local Patch = require("adv_moves.src.Patch")
+local Patch = require("adv_moves.src.shared.Patch")
 
 local failures, checks = 0, 0
 local function check(ok, msg)

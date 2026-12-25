@@ -3,7 +3,7 @@
 -- moves patched, and what a game lacks reported.  The real chart is the
 -- driver's job (tests/drivers/fairy.lua).
 package.path = "./?.lua;" .. package.path
-local Fairy = require("adv_moves.src.Fairy")
+local Fairy = require("adv_fairy.src.Fairy")
 
 local failures, checks = 0, 0
 local function check(ok, msg)

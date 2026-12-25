@@ -1,6 +1,6 @@
 -- Driver: the category mark in a real Gen 3 battle's move box
 -- (tools/driver.sh).
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_moves/tests/drivers/mark.lua
+--   VERSION=emerald|firered|leafgreen tools/driver.sh adv_split/tests/drivers/mark.lua
 -- A new game, a wild battle, the move list opened with the buttons; each
 -- move under the cursor draws its mark (once per drawn frame) in place of "TYPE/",
 -- with the type's name where the game puts it.  Screenshots go to
@@ -33,8 +33,8 @@ return function(game)
     local Battle = require("src.core.game3.battle")
     local Ui = require("src.core.game3.battle.ui")
     local C = require("src.core.game3.constants").of(version)
-    local exports = game.mods and game.mods.exports and game.mods.exports.adv_moves
-    if not check(exports ~= nil and exports.Mark ~= nil, "adv_moves loaded with its mark") then return end
+    local exports = game.mods and game.mods.exports and game.mods.exports.adv_split
+    if not check(exports ~= nil and exports.Mark ~= nil, "adv_split loaded with its mark") then return end
 
     -- Count the marks drawn and keep the last one's category and place.
     local Mark = exports.Mark
@@ -87,17 +87,17 @@ return function(game)
     check(a and c and a.x == c.x and a.y == c.y, "the mark stays in one place")
 
     game.mods.modOptions = game.mods.modOptions or {}
-    game.mods.modOptions.adv_moves = game.mods.modOptions.adv_moves or {}
-    game.mods.modOptions.adv_moves.split = false
+    game.mods.modOptions.adv_split = game.mods.modOptions.adv_split or {}
+    game.mods.modOptions.adv_split.split = false
     U.tap(game, "up"); U.tap(game, "right"); look(5, "special", "SPLIT off: Crunch by its type")
-    game.mods.modOptions.adv_moves.split = true
+    game.mods.modOptions.adv_split.split = true
 
-    game.mods.modOptions.adv_moves.mark = false
+    game.mods.modOptions.adv_split.mark = false
     drawn = 0
     U.wait(5)
     if dir then U.still(game, ("%s/%s_mark6.png"):format(dir, version)) end
     check(drawn == 0, "CATEGORY MARK off: the box is the game's own")
-    game.mods.modOptions.adv_moves.mark = true
+    game.mods.modOptions.adv_split.mark = true
   end)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   print(("ADV %s: %d/%d checks passed"):format(version, checks - fails, checks))

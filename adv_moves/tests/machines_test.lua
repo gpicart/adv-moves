@@ -3,7 +3,7 @@
 -- (tests/drivers/machines.lua).
 package.path = "./?.lua;" .. (os.getenv("ENGINE") or ".upstream") .. "/?.lua;" .. package.path
 local function load(name) return require("adv_moves.src." .. name) end
-local Machines, Patch, BagSpace = load("Machines"), load("Patch"), load("BagSpace")
+local Machines, Patch, BagSpace = load("Machines"), load("shared.Patch"), load("BagSpace")
 local data, movesets = load("TeachData"), load("MovesetData")
 local records = load("NewMoves").collect(load).records
 
@@ -39,18 +39,40 @@ local function testRecords()
     count = count + 1
     same(rec.index, 700 + tonumber(name:match("%d+")), name .. "'s item number")
     check(rec.price >= 2000 and rec.price <= 5500, name .. "'s price")
-    local lines = 0
-    for line in rec.description:gmatch("[^\n]+") do
-      lines = lines + 1
-      check(#line <= 20, name .. "'s line fits: " .. line)
-    end
-    same(lines, 3, name .. "'s lines")
     if name == "TM51" then return nil, "taken" end
     return rec
-  end } }, Machines.collect(records), { pocket = "TM_HM", category = function(rec) return rec.category end })
+  end } }, Machines.collect(records), { pocket = "TM_HM" })
   same(count, 49, "records")
   same(table.concat(refused), "TM51 (taken)", "a refused one is reported")
-  same(Machines.describe(records.HEX, "special"), "HEX\nGHOST  POWER 65\nSPECIAL", "a description")
+end
+
+-- Fairy or not, split or not: what the text says is asked when it is shown.
+local function testDescriptions()
+  local category, fairy = "special", true
+  local env = {
+    Patch = Patch,
+    ItemsData = { toNumericId = function() end, description = function(id) return "item " .. id end },
+    typeOf = function(rec) return rec.type == "FAIRY" and not fairy and "NORMAL" or rec.type end,
+    category = function(move) return move == records.HEX.number and category or "status" end,
+  }
+  local set = Machines.collect(records)
+  Machines.installDescriptions(env, set)
+  local text = env.ItemsData.description
+  same(text(763), "HEX\nGHOST  POWER 65\nSPECIAL", "a description")
+  category = "physical"
+  same(text(763), "HEX\nGHOST  POWER 65\nPHYSICAL", "the category it has now")
+  check(text(784):find("\nFAIRY  ", 1, true), "Play Rough is Fairy")
+  fairy = false
+  check(text(784):find("\nNORMAL  ", 1, true), "and Normal without the type")
+  same(text(200), "item 200", "other items keep theirs")
+  for number in pairs(set) do
+    local lines = 0
+    for line in text(number):gmatch("[^\n]+") do
+      lines = lines + 1
+      check(#line <= 20, number .. "'s line fits: " .. line)
+    end
+    same(lines, 3, number .. "'s lines")
+  end
 end
 
 local function testData()
@@ -100,6 +122,7 @@ end
 local function testPictures()
   local env = {
     Patch = Patch, ItemsData = { toNumericId = function() end }, PSYCHIC = 14,
+    typeOf = function(rec) return rec.type end,
     Kanto = { iconImage = function(id) return id end },
     Hoenn = { drawItemIcon = function(id, x) return id, x end },
     Case = { loadDisc = function(t) return t < 18 and t or nil end },
@@ -121,6 +144,6 @@ local function testBag()
   same(Items.CAPACITY.ITEMS, 42, "the other pockets stay")
 end
 
-testRows(); testRecords(); testData(); testAnswers(); testPictures(); testBag()
+testRows(); testRecords(); testDescriptions(); testData(); testAnswers(); testPictures(); testBag()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

@@ -1,4 +1,4 @@
--- The code rule: no function of the mod longer than 40 lines (gpicart,
+-- The code rule: no function of the mods longer than 40 lines (gpicart,
 -- 2026-12-24).  Reads the line numbers LuaJIT keeps for every function;
 -- a file's own body (tables of data included) does not count.
 local jutil = require("jit.util")
@@ -24,7 +24,7 @@ local function visit(proto, file, isChunk)
   end
 end
 
-local files = assert(io.popen("ls adv_moves/*.lua adv_moves/src/*.lua adv_moves/src/newmoves/*.lua"))
+local files = assert(io.popen("find shared adv_*/main.lua adv_*/src -name '*.lua' -not -path '*/tests/*'"))
 for file in files:lines() do visit(assert(loadfile(file)), file, true) end
 files:close()
 

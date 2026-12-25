@@ -4,7 +4,7 @@
 package.path = "./?.lua;" .. package.path
 local Shops = require("adv_moves.src.Shops")
 local BagSpace = require("adv_moves.src.BagSpace")
-local Patch = require("adv_moves.src.Patch")
+local Patch = require("adv_moves.src.shared.Patch")
 
 local failures, checks = 0, 0
 local function same(got, want, msg)

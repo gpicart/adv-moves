@@ -1,0 +1,13 @@
+{
+  "id": "adv_split",
+  "title": "Advance Split",
+  "author": "gpicart",
+  "summary": "The physical/special split for Gen 3: each move is physical or special by itself, with a mark in the battle's move box.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["gen3", "emerald", "ruby", "sapphire", "firered", "leafgreen", "physical special split"],
+  "repo": "https://github.com/gpicart/adv-moves",
+  "github": "gpicart/adv-moves",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

@@ -2,7 +2,7 @@
 -- modules.  Real marts are the driver's job (tests/drivers/tm_shops.lua).
 package.path = "./?.lua;" .. package.path
 local function load(name) return require("adv_moves.src." .. name) end
-local TmShops, Machines, Patch = load("TmShops"), load("Machines"), load("Patch")
+local TmShops, Machines, Patch = load("TmShops"), load("Machines"), load("shared.Patch")
 local set = Machines.collect(load("NewMoves").collect(load).records)
 
 local failures, checks = 0, 0

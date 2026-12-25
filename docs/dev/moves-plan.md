@@ -137,7 +137,7 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
     listing, drafts on gpicart's PC; drivers on the five ROMs.
 
 Code rule (gpicart, 2026-12-24): one job per function, 40 lines at most;
-`adv_moves/tests/function_length_test.lua` checks the mod's files.
+`shared/tests/function_length_test.lua` checks the mods' files.
 
 PRs 5 and 7 can run in parallel; 8 needs 5 and 7; 6 and 9 need only 5.
 

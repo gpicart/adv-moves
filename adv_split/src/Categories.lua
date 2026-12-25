@@ -13,22 +13,14 @@
 -- Moves are keyed by their number, the same in all five games (1 Pound to
 -- 354 Psycho Boost); the name in the comment is only for the reader.  The
 -- engine names moves by the ROM's own text, which this file never relies on.
+local Category = require((...):gsub("Categories$", "shared.Category"))
+
 local Categories = {}
 
 Categories.COUNT = 354
 
 -- The Gen 3 rule: the type's category, by the engine's type ids.
-Categories.TYPE_ID = {
-  NORMAL = 0, FIGHTING = 1, FLYING = 2, POISON = 3, GROUND = 4,
-  ROCK = 5, BUG = 6, GHOST = 7, STEEL = 8, MYSTERY = 9,
-  FIRE = 10, WATER = 11, GRASS = 12, ELECTRIC = 13, PSYCHIC = 14,
-  ICE = 15, DRAGON = 16, DARK = 17,
-}
-
-function Categories.byType(typeId)
-  typeId = tonumber(typeId) or 0
-  return (typeId >= 0 and typeId <= 8) and "physical" or "special"
-end
+Categories.TYPE_ID, Categories.byType = Category.TYPE_ID, Category.byType
 
 -- The damaging moves whose own category is not their type's.
 -- [number] = { category, type }

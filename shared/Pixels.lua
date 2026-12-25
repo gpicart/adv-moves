@@ -1,5 +1,5 @@
--- Draws the mod's own small pictures from rows of letters, one letter per
--- pixel, so the mod carries no picture file.
+-- Draws the mods' own small pictures from rows of letters, one letter per
+-- pixel, so no mod carries a picture file.
 local Pixels = {}
 
 -- `rows`: strings of equal length; `colors`: letter -> { r, g, b } in

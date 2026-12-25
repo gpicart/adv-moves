@@ -1,7 +1,8 @@
--- Advance Moves: move changes for the Gen 3 games: the physical/special
--- split (docs/dev/split-plan.md), then Fairy, modern move data and
--- movesets (docs/dev/moves-plan.md), new moves (docs/dev/new-moves.md) and
--- the modern held items (docs/dev/items-plan.md).
+-- Advance Moves: modern move data and movesets (docs/dev/moves-plan.md), new
+-- moves (docs/dev/new-moves.md) and the modern held items
+-- (docs/dev/items-plan.md) for the Gen 3 games.  It is being split into the
+-- mods of a pack (docs/dev/pack-plan.md): Advance Split and Advance Fairy
+-- are already out, and are found with `mod.find` when they are there.
 --
 -- This file loads the modules, connects each to its option and to the
 -- engine, and gives other mods what they need through
@@ -9,9 +10,6 @@
 -- is this mod's src/<name>.lua.
 
 local OPTIONS = {
-  { key = "split", type = "toggle", label = "SPLIT", default = true },
-  { key = "mark", type = "toggle", label = "CATEGORY MARK", default = true },
-  { key = "fairy", type = "toggle", label = "FAIRY", default = true },
   { key = "movedata", type = "choice", label = "MOVE DATA", default = "modern",
     choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
   { key = "movesets", type = "choice", label = "MOVESETS", default = "advance",
@@ -32,32 +30,6 @@ local function report(what, list)
   if #list > 0 then print("[adv_moves] " .. what .. ": " .. table.concat(list, ", ")) end
 end
 
--- FAIRY: the type, its matchups, species and moves, through the content
--- registries; read when the game starts.  Returns whether it is on.
-local function applyFairy(mod, load)
-  if mod.options:get("fairy") == false then return false end
-  report("Fairy: not in this game's data", load("Fairy").apply(mod.content))
-  return true
-end
-
--- FAIRY's icon, wherever a screen shows a type as a picture.
-local function installFairyIcon(load)
-  local Rse, Rs = require("src.ui.game3.rse.summary_menu"), require("src.ui.game3.rs.summary_menu")
-  local env = {
-    Patch = load("Patch"),
-    graphics = function() return love and love.graphics end,
-    Badges = { require("src.ui.game3.summary_chrome"), require("src.ui.game3.pokedex_chrome") },
-    Kit = require("src.ui.game3.rse.scene_kit"),
-    Summaries = {
-      { module = Rse, contest = function() return Rse.page() == Rse.PAGE.CONTEST_MOVES end },
-      { module = Rs, contest = function() return Rs._page == 3 end },
-    },
-  }
-  local FairyIcon = load("FairyIcon")
-  FairyIcon.installBadges(env)
-  FairyIcon.installSheets(env)
-end
-
 -- MOVE DATA: modern power, accuracy, PP and type; read when the game
 -- starts.  Returns whether it is on.
 local function applyMoveData(mod, load)
@@ -70,7 +42,7 @@ end
 local function newMovesEnv(load)
   local Moves = require("src.core.game3.battle.moves")
   return {
-    Patch = load("Patch"), Categories = load("Categories"),
+    Patch = load("shared.Patch"),
     Fx = load("newmoves.Fx"), AnimKit = load("newmoves.AnimKit"),
     Moves = Moves,
     EffectIds = require("src.core.game3.battle.effect_ids"),
@@ -96,7 +68,7 @@ local function installStandIns(load, set)
   local Daycare = require("src.core.game3.daycare")
   load("newmoves.StandIn").install({
     Game3 = require("src.core.Game3"),
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     dayCare = function(session)
       local pair, single = Daycare.stateOf(session) or {}, Daycare.route5Of(session) or {}
       return { a = Daycare.mon(pair, 1), b = Daycare.mon(pair, 2), c = single.mon }
@@ -129,16 +101,6 @@ local function applyNewMoves(mod, load)
   return set
 end
 
--- What a TM's description calls the move: its category with SPLIT on, its
--- type's with it off.  Read when the game starts.
-local function categoryLabel(mod, load)
-  local Categories, split = load("Categories"), mod.options:get("split") ~= false
-  return function(rec)
-    if split or rec.power == 0 then return rec.category end
-    return Categories.byType(Categories.TYPE_ID[rec.type] or Categories.TYPE_ID.PSYCHIC)
-  end
-end
-
 -- { move id = { species number = true } }: who a TM or a tutor teaches.
 local function learnersOf(mod, load)
   return load("Machines").learners(load("TeachData"), function(name)
@@ -149,12 +111,12 @@ end
 
 -- The TMs of the new moves (src/Machines.lua): always there, as a save may
 -- hold one; with NEW MOVES off no Pokemon can learn them.
-local function installMachines(mod, load, newMoves)
+local function installMachines(mod, load, newMoves, category)
   local Machines, ItemsData = load("Machines"), require("src.core.game3.items_data")
   local set = Machines.collect(newMoves.records)
   local frlg = require("src.core.game3.profile").active().family == "frlg"
   report("TMs: refused", Machines.register(mod.content, set, {
-    pocket = frlg and "TM_CASE" or "TM_HM", category = categoryLabel(mod, load),
+    pocket = frlg and "TM_CASE" or "TM_HM",
   }))
   local env = {
     ItemsData = ItemsData,
@@ -163,12 +125,15 @@ local function installMachines(mod, load, newMoves)
     Kanto = require("src.ui.game3.bag_chrome"),
     Hoenn = require("src.ui.game3.rse.bag_chrome"),
     Case = require("src.ui.game3.tm_case_chrome"),
-    Patch = load("Patch"),
-    PSYCHIC = load("Categories").TYPE_ID.PSYCHIC,
+    Patch = load("shared.Patch"),
+    PSYCHIC = load("shared.Category").TYPE_ID.PSYCHIC,
+    category = category,
+    typeOf = newMoves.typeOf,
     learners = learnersOf(mod, load),
     on = function() return newMoves.on end,
   }
   Machines.install(env, set)
+  Machines.installDescriptions(env, set)
   Machines.installPictures(env, set)
   return set
 end
@@ -189,65 +154,16 @@ local function applyMovesets(mod, load, newMoves)
   end
   Movesets.install({
     MoveLearn = require("src.core.game3.move_learn"),
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     tutors = tutors,
     moveName = function(n) return moveName[n] end,
   })
   return true
 end
 
--- SPLIT: the engine's battle modules (permission engine_internals): the
--- one question they all ask, and the places that know which move it is
--- about.
-local function installSplit(load, enabled)
-  load("Split").install({
-    Types = require("src.core.game3.battle.types"),
-    Damage = require("src.core.game3.battle.damage"),
-    Hit = require("src.core.game3.battle.effects.hit"),
-    Engine = require("src.core.game3.battle.engine"),
-    Moves = require("src.core.game3.battle.moves"),
-    Categories = load("Categories"),
-    Patch = load("Patch"),
-    enabled = enabled,
-  })
-end
-
--- category(move number or name): "physical", "special" or "status" as the
--- battle plays it now (the type rule with SPLIT off); nil for a move the
--- game lacks.
-local function newCategory(Categories, enabled)
-  local Moves = require("src.core.game3.battle.moves")
-  return function(moveId)
-    local ok, def = pcall(Moves.get, moveId)
-    if not ok or type(def) ~= "table" then return nil end
-    if enabled() then return Categories.of(def.numId, def.power, def.type) end
-    if (tonumber(def.power) or 0) == 0 then return "status" end
-    return Categories.byType(def.type)
-  end
-end
-
 -- A toggle option, read on every call.
 local function toggle(mod, key)
   return function() return mod.options:get(key) ~= false end
-end
-
--- CATEGORY MARK: the mark in the battle move box, beside the type's name.
-local function installMark(mod, load, category)
-  local BattleUi = require("src.core.game3.battle.ui")
-  load("Mark").install({
-    Ui = BattleUi,
-    RomText = require("src.core.game3.rom_text"),
-    Types = require("src.core.game3.battle.types"),
-    Chrome = require("src.ui.game3.battle_chrome"),
-    font = function()
-      local P = require("src.core.game3.profile").forSession(BattleUi._session)
-      return require(P.font.module)
-    end,
-    category = category,
-    on = toggle(mod, "mark"),
-    Patch = load("Patch"),
-    graphics = function() return love and love.graphics end,
-  })
 end
 
 -- REUSABLE TMS: a TM stays in the bag after it teaches.
@@ -256,7 +172,7 @@ local function installTms(mod, load)
     QuestLog = require("src.core.game3.quest_log_recorder"),
     Bag = require("src.core.game3.bag"),
     ItemsData = require("src.core.game3.items_data"),
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     on = toggle(mod, "tms"),
   })
 end
@@ -269,7 +185,7 @@ local function installTutors(mod, load)
   local byGame = {}
   Teaching.installTutors({
     Flags = require("src.core.game3.scripting.flags"),
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     on = toggle(mod, "tutors"),
     flags = function()
       local id = Profile.active().id
@@ -307,7 +223,7 @@ local function installHeldEffects(load, held)
   load("HeldEffects").install({
     Damage = require("src.core.game3.battle.damage"),
     Engine = require("src.core.game3.battle.engine"),
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     held = held,
     isPhysical = function(t) return require("src.core.game3.battle.types").isPhysical(t) end,
     canEvolve = function(species) return #Pokemon.evolutions(species) > 0 end,
@@ -331,7 +247,7 @@ local function installHeldReactions(load, held)
     Secondary = require("src.core.game3.battle.effects.secondary"),
     Abilities = require("src.core.game3.battle.abilities"),
     State = State,
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     held = held,
     isStatus = function(mv) return (tonumber(Moves.get(mv).power) or 0) == 0 end,
     moveNumber = function(mv) return tonumber(mv) or (mv and Moves.numForName(mv)) end,
@@ -342,8 +258,7 @@ local function installHeldReactions(load, held)
 end
 
 -- The modern held items: their records, always (a save may hold one), and
--- what they do in battle.  Installed before the split, whose wrappers say
--- which move is being asked about.
+-- what they do in battle.
 local function installItems(mod, load)
   local Items = load("Items")
   report("held items: refused", Items.register(mod.content))
@@ -388,7 +303,7 @@ local function installShops(mod, load, fairy)
   Shops.install({
     Marts = require("src.core.game3.marts"),
     Objects = require("src.core.game3.objects"),
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     CELL = 16,
     bundle = scriptBundle,
     badges = badgeCount,
@@ -405,7 +320,7 @@ local function installTmShops(load, state)
   local ItemsData, Pokemon = require("src.core.game3.items_data"), require("src.core.game3.pokemon")
   load("TmShops").install({
     Marts = require("src.core.game3.marts"),
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     set = state.machines,
     skip = load("Shops").KEY,
     on = function() return state.newMoves.on end,
@@ -419,7 +334,7 @@ end
 
 -- The tutors of the new moves.  With NEW MOVES off nobody is there.
 local function installNewTutors(mod, load, newMoves)
-  local Tutors, Patch = load("Tutors"), load("Patch")
+  local Tutors, Patch = load("Tutors"), load("shared.Patch")
   local set = Tutors.collect(newMoves.records)
   local look = Tutors.LOOK[require("src.core.game3.profile").active().family == "frlg" and "frlg" or "rse"]
   Tutors.installMoves({
@@ -449,9 +364,9 @@ end
 local function installBagSpace(mod, load)
   local BagSpace, ItemsData = load("BagSpace"), require("src.core.game3.items_data")
   if mod.options:get("bagspace") == "original" then
-    BagSpace.installTms(ItemsData, load("Patch"), #load("Machines").ROWS)
+    BagSpace.installTms(ItemsData, load("shared.Patch"), #load("Machines").ROWS)
   else
-    BagSpace.install(ItemsData, load("Patch"))
+    BagSpace.install(ItemsData, load("shared.Patch"))
   end
 end
 
@@ -459,7 +374,7 @@ end
 local function installItemIcons(load)
   local Icons, ItemsData = load("Icons"), require("src.core.game3.items_data")
   local env = {
-    Patch = load("Patch"), art = load("IconArt"), byNumber = load("Items").BY_NUMBER,
+    Patch = load("shared.Patch"), art = load("IconArt"), byNumber = load("Items").BY_NUMBER,
     love = function() return love end,
     toNumber = function(id) return ItemsData.toNumericId(id) or tonumber(id) end,
   }
@@ -473,7 +388,7 @@ local function movesPageEnv(mod, load, category)
   local function graphics() return love and love.graphics end
   return {
     MovesPage = load("MovesPage"),
-    Patch = load("Patch"),
+    Patch = load("shared.Patch"),
     on = toggle(mod, "dexmoves"),
     learnset = Pokemon.learnset,
     moveName = Pokemon.moveName,
@@ -481,7 +396,7 @@ local function movesPageEnv(mod, load, category)
     move = require("src.core.game3.battle.moves").get,
     typeName = require("src.core.game3.battle.types").name,
     category = category,
-    drawMark = function(cat, x, y) return load("Mark").draw(graphics(), cat, x, y) end,
+    drawMark = function(cat, x, y) return load("shared.CategoryMark").draw(graphics(), cat, x, y) end,
     font = function() return require(require("src.core.game3.profile").active().font.module) end,
     graphics = graphics,
     sound = function(name)
@@ -516,13 +431,13 @@ end
 local function publish(mod, load, state)
   local exports = mod.exports or {}
   mod.exports = exports
-  local Categories = load("Categories")
-  exports.enabled = state.enabled
+  -- Advance Split's and Advance Fairy's answers, for the mods that still ask
+  -- here.
+  exports.enabled = function()
+    local split = mod.find("adv_split")
+    return split ~= nil and split.exports.enabled()
+  end
   exports.category = state.category
-  exports.Categories = Categories
-  exports.register = Categories.register
-  exports.Mark = load("Mark")
-  exports.Fairy = load("Fairy")
   exports.fairy = function() return state.fairy end
   exports.MoveData = load("MoveData")
   exports.modernMoves = function() return state.moveData end
@@ -548,16 +463,15 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local function load(name) return require(src .. name) end
   mod.options:define(OPTIONS)
-  -- Read on every call, so turning SPLIT off works on the next hit.
-  local function enabled() return mod.options:get("split") ~= false end
 
-  local state = { enabled = enabled, category = newCategory(load("Categories"), enabled) }
-  state.fairy = applyFairy(mod, load)
+  local state = {
+    category = load("shared.Category").asker(mod.find, require("src.core.game3.battle.moves").get),
+    fairy = mod.content.type_chart:get("FAIRY") ~= nil,
+  }
   state.moveData = applyMoveData(mod, load)
   state.newMoves = applyNewMoves(mod, load)
   state.movesets = applyMovesets(mod, load, state.newMoves)
-  state.machines = installMachines(mod, load, state.newMoves)
-  if state.fairy then installFairyIcon(load) end
+  state.machines = installMachines(mod, load, state.newMoves, state.category)
   installItems(mod, load)
   installItemData(mod, load)
   installShops(mod, load, state.fairy)
@@ -565,8 +479,6 @@ return function(mod)
   state.tutorMoves = installNewTutors(mod, load, state.newMoves)
   installItemIcons(load)
   installBagSpace(mod, load)
-  installSplit(load, enabled)
-  installMark(mod, load, state.category)
   installTms(mod, load)
   installTutors(mod, load)
   installRelearn(mod, load)

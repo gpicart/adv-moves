@@ -67,18 +67,18 @@ end
 -- The question itself, and the calls that know which move it is about.
 local function wrapScopes(env, stack, scoped)
   local wrap = env.Patch.wrap
-  wrap(env.Types, "isPhysical", "adv_moves.scope", function(original, typeId)
+  wrap(env.Types, "isPhysical", "adv_split.scope", function(original, typeId)
     local top = stack[#stack]
     if top then return top == "physical" end
     return original(typeId)
   end)
-  wrap(env.Damage, "calc", "adv_moves.scope", function(original, attacker, defender, moveId, opts)
+  wrap(env.Damage, "calc", "adv_split.scope", function(original, attacker, defender, moveId, opts)
     return scoped(moveId, original, attacker, defender, moveId, opts)
   end)
-  wrap(env.Damage, "base", "adv_moves.scope", function(original, attacker, defender, move, opts)
+  wrap(env.Damage, "base", "adv_split.scope", function(original, attacker, defender, move, opts)
     return scoped(move, original, attacker, defender, move, opts)
   end)
-  wrap(env.Engine, "resolveMove", "adv_moves.scope", function(original, user, target, moveId, ...)
+  wrap(env.Engine, "resolveMove", "adv_split.scope", function(original, user, target, moveId, ...)
     return scoped(moveId, original, user, target, moveId, ...)
   end)
 end
@@ -88,7 +88,7 @@ end
 -- always special), so a physical one sets it here; the engine checks the
 -- type itself.  Not when a Substitute took the hit.
 local function wrapHitRecord(env, answer, scoped)
-  env.Patch.wrap(env.Hit, "dealDamage", "adv_moves.record", function(original, M, dmg, info)
+  env.Patch.wrap(env.Hit, "dealDamage", "adv_split.record", function(original, M, dmg, info)
     local cat = M and answer(M.move)
     if cat then
       local own = {}
@@ -106,7 +106,7 @@ end
 -- row on every call, so changing it touches nothing else).
 local function wrapMoveRow(env, answer)
   if not env.Moves then return end
-  env.Patch.wrap(env.Moves, "get", "adv_moves.view", function(original, ...)
+  env.Patch.wrap(env.Moves, "get", "adv_split.view", function(original, ...)
     local row = original(...)
     if type(row) == "table" and row.category ~= "status" then
       local cat = answer(row)
