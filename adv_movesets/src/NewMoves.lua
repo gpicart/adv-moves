@@ -134,6 +134,23 @@ function NewMoves.installRows(env, set)
   end)
 end
 
+-- Pokemon.install reads the species tables from the cache again each time a
+-- save is entered, and the engine then writes the mods' moves once more:
+-- the new names table lacks ours while the move table kept its rows, so it
+-- takes their numbers for somebody else's and writes nothing.  Every new
+-- move in a level-up list was number 0 after going back to the title and
+-- choosing CONTINUE, once a battle had been fought (gen1recomp v0.4.20).
+-- Our rows go first; the engine puts them back.
+function NewMoves.installReload(env, set)
+  env.Patch.wrap(env.Pokemon, "install", "adv_movesets.newmoves", function(original, ...)
+    local rows = env.Moves._rom
+    if rows then
+      for number in pairs(set.byNumber) do rows[number] = nil end
+    end
+    return original(...)
+  end)
+end
+
 -- Soundproof's list.
 function NewMoves.installTraits(env, set)
   for number, rec in pairs(set.byNumber) do
