@@ -34,6 +34,7 @@ local function newMovesEnv(load)
     Patch = load("shared.Patch"),
     Fx = load("newmoves.Fx"), AnimKit = load("newmoves.AnimKit"),
     Moves = Moves,
+    Pokemon = require("src.core.game3.pokemon"),
     EffectIds = require("src.core.game3.battle.effect_ids"),
     Abilities = require("src.core.game3.battle.abilities"),
     Hit = require("src.core.game3.battle.effects.hit"),
@@ -80,6 +81,7 @@ local function applyNewMoves(mod, load)
   set.on = mod.options:get("newmoves") ~= false
   report("new moves: refused", NewMoves.register(mod.content, set))
   NewMoves.installRows(env, set)
+  NewMoves.installReload(env, set)
   NewMoves.installTraits(env, set)
   NewMoves.installText(env, set)
   NewMoves.installContest(env, set)
