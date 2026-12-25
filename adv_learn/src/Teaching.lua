@@ -35,12 +35,13 @@ Teaching.TUTOR_FLAGS = {
   "^FLAG_MOVE_TUTOR_TAUGHT_",   -- Emerald
 }
 
--- {flag number = true} out of a game's {name = number}.
-function Teaching.tutorFlags(byName)
+-- {flag number = true} out of a game's {name = number}.  `flagOf(name)`: the
+-- number in the save, for a region whose flags are not numbered as in its game.
+function Teaching.tutorFlags(byName, flagOf)
   local out = {}
   for name, id in pairs(byName or {}) do
     for _, pattern in ipairs(Teaching.TUTOR_FLAGS) do
-      if tostring(name):find(pattern) then out[tonumber(id)] = true end
+      if tostring(name):find(pattern) then out[flagOf and flagOf(name) or tonumber(id)] = true end
     end
   end
   return out

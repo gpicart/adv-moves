@@ -39,6 +39,9 @@ local function testTutors()
     FLAG_LEARNED_ALL_MOVES_AT_CAPE_BRINK = 0x2E1, FLAG_MET_FRONTIER_BEAUTY_MOVE_TUTOR = 0x15A, FLAG_BADGE01 = 0x820 })
   check(ids[0x2CD] and ids[0x1B2] and ids[0x2E1], "the tutors' flags")
   check(not ids[0x15A] and not ids[0x820], "no other flag")
+  local moved = Teaching.tutorFlags({ FLAG_TUTOR_MIMIC = 0x2CD },
+    function(name) return name == "FLAG_TUTOR_MIMIC" and 0x22CD or nil end)
+  check(moved[0x22CD] and not moved[0x2CD], "a region's flags by their number in the save")
   local on = true
   local Flags = { IDS = { MIMIC = 0x2CD }, getFlag = function() return true end }
   Teaching.installTutors({ Flags = Flags, Patch = Patch, on = function() return on end,

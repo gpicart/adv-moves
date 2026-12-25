@@ -15,7 +15,7 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 
 ## What it changes
 
-- TMs are not used up (REUSABLE TMS), and tutors that teach once, Emerald's and FireRed/LeafGreen's, teach again (REUSABLE TUTORS), also in a save where they already did. Both work at once and can be turned off.
+- TMs are not used up (REUSABLE TMS), and tutors that teach once, Emerald's and FireRed/LeafGreen's (both regions' with [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)), teach again (REUSABLE TUTORS), also in a save where they already did. Both work at once and can be turned off.
 - RELEARN in the party menu: opens the game's own move relearner on that Pokemon, free, outside battle. The RELEARN option hides it.
 - A moves page in the Pokedex, for caught species: every move it learns by level, with category, type, power and accuracy. In FireRed and LeafGreen it is a third page (A on page 2, whose bottom line says MOVES); in Emerald, Ruby and Sapphire, a MOVES tab after SIZE (START opens it too). The DEX MOVES option hides it.
 

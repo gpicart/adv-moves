@@ -38,6 +38,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
     VERSION=ruby RUBY_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
     VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
+    EMERALD_ROM=<path> tools/driver.sh shared/tests/drivers/regions.lua ../adv-across-the-sea/adv_across_the_sea
 
 `DRIVER_MODS="adv_split adv_movesets"` installs only those. `shared/tests/drivers/parts.lua` checks what any set of them does.
 

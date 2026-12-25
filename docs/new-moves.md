@@ -17,6 +17,8 @@ A town's mart sells its TMs, at the end of the clerk's list, once its
 leader is beaten. The TMs of the fifth to seventh towns also need five
 badges, and those of the last one eight, whichever they are. The department
 stores of Lilycove and Celadon sell every TM up to the number of badges.
+With A Tale Across the Sea, a town's leader is their own region's and every
+count is of both regions' badges.
 
 | Badge | Hoenn / Kanto | TMs |
 | --- | --- | --- |

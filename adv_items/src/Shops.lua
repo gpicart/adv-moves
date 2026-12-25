@@ -152,6 +152,7 @@ function Shops.refresh(env, mapId)
   return env.Objects.addRuntimeObject(mapId, {
     x = clerk.x, y = clerk.y - 1, elevation = clerk.elevation,
     graphicsId = clerk.graphicsId, graphics = clerk.graphicsId,
+    region = clerk.region,  -- whose pictures the number is of, with A Tale Across the Sea
     movementType = FACE_RIGHT, rangeX = 0, rangeY = 0, scriptKey = Shops.KEY,
   }, Shops.OWNER)
 end
