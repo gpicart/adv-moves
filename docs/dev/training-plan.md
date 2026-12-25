@@ -6,7 +6,8 @@ the Advance Moves pack. The Crystal mods have the same three services; this
 is their Gen 3 version, for the five games and for both regions of A Tale
 Across the Sea.
 
-Status: proposed (2026-12-25), nothing coded.
+Status: approved (2026-12-25). Pull request 1 is coded: the mod, the people,
+the scene and Mr. EV.
 
 ## What gpicart asked for (2026-12-25)
 
@@ -78,8 +79,8 @@ Pokemon and show its stats as they would be, green when they rise and orange
 when they fall; A asks to confirm, B goes back.
 
 - **EV**: six bars, steps of 4, at most 252 a stat and 510 in all, SELECT
-  for 0. A stat the game took over 252 (its own limit is 255) keeps it until
-  it is changed.
+  for 0, or for all there is room for. A stat the game took over 252 (its
+  own limit is 255) keeps it until it is changed.
 - **IV**: six bars, any value from 0 to 31, SELECT for 31. It shows Hidden
   Power's type and power, which in Gen 3 come from the IVs: with 31 in all
   it is always Dark 70.
