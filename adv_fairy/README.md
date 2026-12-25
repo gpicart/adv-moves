@@ -24,6 +24,10 @@ It cannot run beside another mod that adds Fairy (types_mod_gen1recomp). It adds
 
 The type is in the engine's own chart, as `FAIRY` with the number 18. `mod.find("adv_fairy").exports.fairy()` says whether the option is on.
 
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.

@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-25)
 
-- Advance Moves is a pack of five mods, and each works alone: Advance Split (SPLIT, CATEGORY MARK), Advance Fairy (FAIRY), Advance Movesets (MOVE DATA, MOVESETS, NEW MOVES), Advance Items (ITEM DATA, ITEM SHOPS, BAG SPACE) and Advance Learning (REUSABLE TMS, REUSABLE TUTORS, RELEARN, DEX MOVES, TRAINERS). In a save of an earlier test build the options go back to their defaults.
+The first release.
+
+- Advance Moves is a pack of five mods, and each works alone: Advance Split (SPLIT, CATEGORY MARK), Advance Fairy (FAIRY), Advance Movesets (MOVE DATA, MOVESETS, NEW MOVES), Advance Items (ITEM DATA, ITEM SHOPS, BAG SPACE) and Advance Learning (REUSABLE TMS, REUSABLE TUTORS, RELEARN, DEX MOVES, TRAINERS).
 - With SPLIT or FAIRY off, a new TM's description says the category and the type the move has then.
 - The physical/special split in battle for Emerald, Ruby, Sapphire, FireRed and LeafGreen: the damage formula, Reflect and Light Screen, burn, stat stages, the stat items, the type-boosting items, Counter, Mirror Coat and Hustle follow each move's own category. 54 moves change. SPLIT option, on by default.
 - The battle's move box marks each move physical, special or status, in place of "TYPE/". CATEGORY MARK option, on by default.

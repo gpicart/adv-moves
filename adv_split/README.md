@@ -32,6 +32,10 @@ Both are on by default.
 
 `category` follows the SPLIT option: off, it answers the type rule. `enabled()` says whether it is on.
 
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.
