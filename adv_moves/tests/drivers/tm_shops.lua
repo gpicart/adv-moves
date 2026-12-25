@@ -34,7 +34,7 @@ local function load()
 end
 
 local function setBadges(keep)
-  for i = 1, 8 do E.Flags.setFlag(E.Space.getStore(), nil, 0x81F + i, keep(i)) end
+  for i = 1, 8 do E.Flags.setBadge(E.Space.getStore(), i, keep(i)) end
 end
 
 local function mapOf(place)

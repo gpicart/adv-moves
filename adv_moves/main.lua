@@ -357,19 +357,22 @@ local function installItemData(mod, load)
   load("ItemData").install(mod.hooks, function() return mod.options:get("itemdata") ~= "original" end)
 end
 
+-- The save's flags and the engine's own badge list: a badge's flag is not
+-- the same in Hoenn's games as in Kanto's.
+local function badgeFlags()
+  return require("src.core.game3.scripting.flags"), require("src.core.game3.scripting.space").getStore()
+end
+
 -- Whether the player has the game's badge `n` (1 to 8).
 local function hasBadge(n)
-  local store = require("src.core.game3.scripting.space").getStore()
-  return store ~= nil and require("src.core.game3.scripting.flags").getFlag(store, nil, 0x81F + n) == true
+  local Flags, store = badgeFlags()
+  return store ~= nil and Flags.hasBadge(store, n) == true
 end
 
 -- How many of the game's eight badges the player has.
 local function badgeCount()
-  local count = 0
-  for n = 1, 8 do
-    if hasBadge(n) then count = count + 1 end
-  end
-  return count
+  local Flags, store = badgeFlags()
+  return store and Flags.countBadges(store) or 0
 end
 
 local function currentMap() return require("src.core.game3.objects")._mapId end
