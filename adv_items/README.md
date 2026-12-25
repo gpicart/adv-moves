@@ -28,6 +28,10 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 
 `mod.find("adv_items").exports.Items` lists the items: `ROWS` in order, `BY_NUMBER` from an item's number to its id. `exports.Shops` is the second clerk.
 
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.

@@ -34,6 +34,10 @@ The Pokedex page and RELEARN show the lists the game has: its own, or Advance Mo
 
 `mod.find("adv_learn").exports.movesPage()` is the Pokedex's moves page while it is open, else nil. `exports.training` has the family's tables (`Family`: places, prices, words) and `forget()`, to meet them again.
 
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.

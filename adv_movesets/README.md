@@ -31,6 +31,10 @@ With MOVESETS on ADVANCE the new lists are the engine's own, so a mod asks the e
 
 `exports.NewMoves` has the new moves: `records` by name and `byNumber`; `exports.newMoves()` says whether Pokemon learn them.
 
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author. The later games' movesets and numbers come from [PokeAPI](https://github.com/PokeAPI/pokeapi).
+
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.
