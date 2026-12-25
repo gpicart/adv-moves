@@ -26,7 +26,7 @@ local function load()
 end
 
 local function badges(n)
-  for i = 0, 7 do E.Flags.setFlag(E.Space.getStore(), nil, 0x820 + i, i < n) end
+  for i = 1, 8 do E.Flags.setBadge(E.Space.getStore(), i, i <= n) end
 end
 
 local function go(game, map, x, y)
