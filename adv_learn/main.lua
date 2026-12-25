@@ -1,6 +1,6 @@
 -- Advance Learning: TMs and tutors that teach again, RELEARN in the party
--- menu and a moves page in the Pokedex, for the Gen 3 games.  One of the
--- mods of the Advance Moves pack (docs/dev/pack-plan.md); it needs none of
+-- menu, a moves page in the Pokedex and the people who change EVs, IVs and
+-- natures, for the Gen 3 games.  One of the mods of the Advance Moves pack (docs/dev/pack-plan.md); it needs none of
 -- the others.
 
 local OPTIONS = {
@@ -8,6 +8,8 @@ local OPTIONS = {
   { key = "tutors", type = "toggle", label = "REUSABLE TUTORS", default = true },
   { key = "relearn", type = "toggle", label = "RELEARN", default = true },
   { key = "dexmoves", type = "toggle", label = "DEX MOVES", default = true },
+  { key = "trainers", type = "choice", label = "TRAINERS", default = "normal",
+    choices = { { "NORMAL", "normal" }, { "CHEAP", "cheap" }, { "OFF", "off" } } },
 }
 
 -- A toggle option, read on every call.
@@ -136,6 +138,7 @@ return function(mod)
   local dexes = { installDexFrlg(mod, load, category), installDexRse(mod, load, category) }
 
   mod.exports = mod.exports or {}
+  mod.exports.training = load("training.Training").install(mod)
   -- The Pokedex's moves page if it is open, else nil.
   mod.exports.movesPage = function() return dexes[1].page or dexes[2].page end
 end

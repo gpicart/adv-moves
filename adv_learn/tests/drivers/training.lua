@@ -1,8 +1,9 @@
--- Driver: Mr. EV in a real Gen 3 game (tools/driver.sh).
---   VERSION=emerald|firered|... tools/driver.sh adv_training/tests/drivers/visits.lua
+-- Driver: Mr. EV and his family in a real Gen 3 game (tools/driver.sh).
+--   VERSION=emerald|firered|... tools/driver.sh adv_learn/tests/drivers/training.lua
 -- Nobody with two badges; with three, coming in by the door, the meeting and
--- the walk to the wall, once; a visit with the buttons (paying, going back,
--- without money, an Egg), CHEAP and OFF; saves inside the center.  Pictures
+-- the walk to the wall, once; a visit to each with the buttons, going back,
+-- without money and with an Egg; CHEAP and OFF; many natures by the engine's
+-- own functions; saves inside the center.  Pictures
 -- in POKEPORT_SHOT_DIR.  ADV_PHASE=2 (after a first run) continues that
 -- save.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
@@ -17,7 +18,7 @@ local function check(cond, msg)
   if not cond then fails = fails + 1 end
   print((cond and "PASS " or "FAIL ") .. version .. ": " .. msg)
 end
-local function shot(game, name) U.shot(game, ("%s/%s_visits_%s.png"):format(dir, version, name)) end
+local function shot(game, name) U.shot(game, ("%s/%s_training_%s.png"):format(dir, version, name)) end
 
 local function load(game)
   E.Runtime, E.Objects = require("src.core.game3.runtime"), require("src.core.game3.objects")
@@ -26,8 +27,9 @@ local function load(game)
   E.Party, E.PartyMenu = require("src.core.game3.party"), require("src.ui.game3.party_menu")
   E.Pokemon, E.Message = require("src.core.game3.pokemon"), require("src.ui.game3.message")
   E.Player, E.Stack = require("src.core.game3.player"), require("src.ui.game3.stack")
-  local exports = assert(game.mods.exports.adv_training, "adv_training did not load")
-  E.Family, E.People = exports.Family, exports.People
+  local exports = assert(game.mods.exports.adv_learn, "adv_learn did not load").training
+  E.Family, E.People, E.Natures = exports.Family, exports.People, exports.Natures
+  E.Stats, E.Talent = exports.Stats, exports.Talent
 end
 
 local function setBadges(n)
@@ -172,7 +174,7 @@ local function walkTo(game, row)
   U.wait(20)
 end
 
-local function onScreen() return E.Stack.has("adv_training") end
+local function onScreen() return E.Stack.has("adv_learn.training") end
 local function party() return E.PartyMenu.open or E.Stack.has("party") end
 
 -- Says hello and YES, and picks a Pokemon.
@@ -233,17 +235,127 @@ local function checkFree(game, mon)
   finish(game)
   session.money = 99
   ask(game, 1)
+  U.wait(200)
+  shot(game, "poor")
   check(not onScreen() and not party() and session.money == 99, "without money there is no visit")
   finish(game)
   check(not busy(), "the talk ends")
 end
 
+-- Three stats to 31 with Mr. IV.
+local function checkTalent(game, mon, price)
+  local session, field = E.Runtime.getSession(), { hp = 14, atk = 23, def = 9, spa = 31, spd = 6, spe = 27 }
+  mon.ivs, session.money = field, 9000
+  E.Pokemon.applyStats(mon)
+  walkTo(game, E.Family.TOP + 1)
+  ask(game, 1)
+  shot(game, "iv")
+  press(game, "select", "down", "right", "down", "select", "a")
+  shot(game, "ivquestion")
+  press(game, "a")
+  local ivs = mon.ivs
+  check(ivs.hp == 31 and ivs.atk == 24 and ivs.def == 31 and ivs.spe == 27, "the talent is changed")
+  check(session.money == 9000 - price, "it costs " .. 9000 - session.money)
+  finish(game)
+end
+
+local function checkHiddenPower()
+  local Damage, Types = require("src.core.game3.battle.damage"), require("src.core.game3.battle.types")
+  local wrong = 0
+  for n = 0, 4095 do
+    local ivs = {}
+    for i, key in ipairs({ "hp", "atk", "def", "spa", "spd", "spe" }) do ivs[key] = math.floor(n / 4 ^ (i - 1)) % 4 end
+    local power, number = Damage.hiddenPower({ ivs = ivs })
+    local kind, mine = E.Talent.hiddenPower(ivs)
+    if mine ~= power or Types.name(number):sub(1, 3) ~= E.Talent.TYPES[kind][1]:sub(1, 3) then wrong = wrong + 1 end
+  end
+  check(wrong == 0, "Hidden Power as the game's: " .. wrong .. " wrong of 4096")
+end
+
+-- One nature up with Mrs. Nature.
+local function checkNature(game, mon, price)
+  local session, P = E.Runtime.getSession(), E.Pokemon
+  local was, gender = P.natureId(mon.personality), P.gender(P.speciesOf(mon), mon.personality)
+  session.money = 9000
+  walkTo(game, E.Family.TOP + 2)
+  ask(game, 1)
+  shot(game, "naturehello")
+  press(game, "right", "down")
+  shot(game, "nature")
+  press(game, "a")
+  shot(game, "naturequestion")
+  press(game, "a")
+  local want = (math.floor(was / 5) + 1) % 5 * 5 + (was + 1) % 5
+  check(P.natureId(mon.personality) == want, "the nature is the one chosen")
+  check(P.gender(P.speciesOf(mon), mon.personality) == gender, "the gender is as it was")
+  check(session.money == 9000 - price, "it costs " .. 9000 - session.money)
+  finish(game)
+end
+
+local function sameMon(before, after, wurmple)
+  local P = E.Pokemon
+  local a, b, species = before.personality, after.personality, before.species
+  return P.gender(species, a) == P.gender(species, b) and P.abilityId(species, a) == P.abilityId(species, b)
+    and P.isShiny(before) == P.isShiny(after) and P.picSpecies(species, a) == P.picSpecies(species, b)
+    and (not wurmple or (math.floor(a / 65536) % 10 > 4) == (math.floor(b / 65536) % 10 > 4))
+end
+
+-- Many numbers, all the natures: Unown (201), Wurmple (290), Ralts (392)
+-- and Bulbasaur, one in eight of them shiny.
+local function checkNumbers()
+  local seed, failed, slowest = 99, 0, 0
+  for n = 1, 40 do
+    for _, species in ipairs({ 201, 290, 392, 1 }) do
+      seed = (seed * 69069 + 1) % 4294967296
+      local otId = n % 8 == 0 and require("bit").bxor(math.floor(seed / 65536), seed % 65536) or 54321
+      local before = { species = species, level = 20, personality = seed, otId = otId, otSecretId = 0,
+        hp = 20, maxHp = 20, ivs = {}, evs = {} }
+      local after, nature = {}, (n * 7 + species) % 25
+      for key, value in pairs(before) do after[key] = value end
+      local start = os.clock()
+      local done = E.Natures.change(E.Pokemon, E.Stats, after, nature)
+      slowest = math.max(slowest, os.clock() - start)
+      if not (done and after.personality % 25 == nature and sameMon(before, after, species == 290)) then
+        failed = failed + 1
+      end
+    end
+  end
+  check(failed == 0, ("160 numbers to other natures: %d failed, %.0f ms the slowest"):format(failed, slowest * 1000))
+end
+
+-- Spinda is told about its spots; Mr. IV without money for three stats.
+local function checkWarnings(game, mon)
+  local session = E.Runtime.getSession()
+  session.party[1] = nil
+  E.Party.giveMon(session, 308, 20)
+  local spinda = table.remove(session.party)
+  session.party[1] = spinda
+  session.money = 1500
+  walkTo(game, E.Family.TOP + 2)
+  ask(game, 1)
+  press(game, "right", "a")
+  shot(game, "spinda")
+  press(game, "b", "b")
+  check(session.money == 1500, "nothing paid for Spinda")
+  finish(game)
+  walkTo(game, E.Family.TOP + 1)
+  spinda.ivs = { hp = 1, atk = 2, def = 3, spa = 4, spd = 5, spe = 6 }
+  ask(game, 1)
+  press(game, "select", "down", "select", "a")
+  shot(game, "short")
+  press(game, "a", "b")
+  check(not onScreen() and session.money == 1500 and spinda.ivs.hp == 1, "two stats are 2,000: not enough")
+  finish(game)
+  session.party[1] = mon
+  walkTo(game, E.Family.TOP)
+end
+
 local function setTrainers(game, value)
   local options = game.options
   options.modOptions = options.modOptions or {}
-  options.modOptions.adv_training = options.modOptions.adv_training or {}
-  options.modOptions.adv_training.trainers = value
-  game.mods.modOptions.adv_training = options.modOptions.adv_training
+  options.modOptions.adv_learn = options.modOptions.adv_learn or {}
+  options.modOptions.adv_learn.trainers = value
+  game.mods.modOptions.adv_learn = options.modOptions.adv_learn
 end
 
 local function first(game)
@@ -254,7 +366,14 @@ local function first(game)
   shot(game, "wall")
   checkPaying(game, mon, 500)
   checkFree(game, mon)
+  checkTalent(game, mon, 3000)
+  checkNature(game, mon, 500)
+  checkWarnings(game, mon)
+  checkHiddenPower()
+  checkNumbers()
   setTrainers(game, "cheap")
+  checkTalent(game, mon, 100)
+  walkTo(game, E.Family.TOP)
   checkPaying(game, mon, 100)
   setTrainers(game, "off")
   comeIn(game)

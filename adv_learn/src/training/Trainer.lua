@@ -1,19 +1,23 @@
 -- The screen of the six bars: what was, what will be, and the question
--- before paying.  `rules` says how a value moves (Effort.lua).
-local Stats = require((...):gsub("[^.]+$", "") .. "Stats")
+-- before paying.  `rules` says how a value moves (Effort.lua, Talent.lua).
+local folder = (...):gsub("[^.]+$", "")
+local Stats, Question = require(folder .. "Stats"), require(folder .. "Question")
 
 local Trainer = {}
 Trainer.__index = Trainer
 
 local HOLD, EVERY = 20, 3  -- frames before a held direction repeats, and between
 
--- env = { calc(mon, field, values) -> stats, sound(name), close() }
--- shown = { title, price }; done(changed) is called once, on leaving.
+-- env = { calc(mon, field, values) -> stats, apply(mon, field, values),
+--         sound(name), close() }
+-- shown = { title, price, name, names, natureId, bill(count), money() }
+-- done(cost) is called once, on leaving: nil when nothing changed.
 function Trainer.new(env, rules, mon, shown, done)
   local was = Stats.copy(mon[rules.field])
   local self = setmetatable({ env = env, rules = rules, mon = mon, shown = shown, done = done,
     was = was, values = Stats.copy(was), cursor = 1, held = 0 }, Trainer)
   self.before = env.calc(mon, rules.field, was)
+  self.question = Question.new(env, shown.money)
   self:work()
   return self
 end
@@ -28,24 +32,10 @@ function Trainer:set(value)
   return true
 end
 
-function Trainer:leave(changed)
+function Trainer:leave(cost)
   self.env.close()
-  if changed then self.env.apply(self.mon, self.rules.field, self.values) end
-  self.done(changed)
-end
-
--- YES is 1 and NO is 2.
-function Trainer:answer(input)
-  if input:wasPressed("up") or input:wasPressed("down") then
-    self.asking = 3 - self.asking
-    self.env.sound("SE_SELECT")
-  elseif input:wasPressed("b") or input:wasPressed("a") and self.asking == 2 then
-    self.asking = nil
-    self.env.sound("SE_SELECT")
-  elseif input:wasPressed("a") then
-    self.env.sound("SE_SHOP")
-    self:leave(true)
-  end
+  if cost then self.env.apply(self.mon, self.rules.field, self.values) end
+  self.done(cost)
 end
 
 -- Left and right, once and then repeating while held.
@@ -72,19 +62,20 @@ function Trainer:choose(input)
     self.env.sound("SE_SELECT")
   elseif input:wasPressed("b") then
     self.env.sound("SE_SELECT")
-    self:leave(false)
+    self:leave(nil)
   elseif input:wasPressed("a") then
     self.env.sound("SE_SELECT")
-    if Stats.same(self.was, self.values) then return self:leave(false) end
-    self.asking = 1
+    local count = Stats.changes(self.was, self.values)
+    if count == 0 then return self:leave(nil) end
+    self.question:ask(self.shown.bill(count))
   else
     self:sideways(input)
   end
 end
 
 function Trainer:handleInput(input)
-  if self.asking then return self:answer(input) end
-  return self:choose(input)
+  if not self.question.cost then return self:choose(input) end
+  if self.question:handleInput(input) then self:leave(self.question.cost) end
 end
 
 return Trainer

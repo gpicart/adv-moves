@@ -1,14 +1,17 @@
 -- The rules of the effort values, the screen's buttons, the walk to the
--- wall and who pays (adv_training/src).  The people in a real game are the
--- driver's job (tests/drivers/visits.lua).
+-- wall and who pays (adv_learn/src/training).  The people in a real game are the
+-- driver's job (tests/drivers/training.lua).
 package.path = "./?.lua;" .. package.path
 local t = require("shared.tests.kit").new()
-local Stats = require("adv_training.src.Stats")
-local Effort = require("adv_training.src.Effort")
-local Trainer = require("adv_training.src.Trainer")
-local Meeting = require("adv_training.src.Meeting")
-local Visits = require("adv_training.src.Visits")
-local Family = require("adv_training.src.Family")
+local Stats = require("adv_learn.src.training.Stats")
+local Effort = require("adv_learn.src.training.Effort")
+local Talent = require("adv_learn.src.training.Talent")
+local Natures = require("adv_learn.src.training.Natures")
+local NatureTable = require("adv_learn.src.training.NatureTable")
+local Trainer = require("adv_learn.src.training.Trainer")
+local Meeting = require("adv_learn.src.training.Meeting")
+local Visits = require("adv_learn.src.training.Visits")
+local Family = require("adv_learn.src.training.Family")
 
 local function same(got, want, msg) t.check(got == want, ("%s: %s, expected %s"):format(msg, tostring(got), want)) end
 local function values(hp, atk, def, spa, spd, spe)
@@ -48,12 +51,14 @@ local function testStats()
   same(hpAfter(5, 100, 80), 1, "nobody faints")
 end
 
-local function newScreen(evs)
+local function newScreen(evs, money)
   local log = { applied = nil, done = {} }
   local screen = Trainer.new({
     calc = function() return {} end, sound = function() end, close = function() log.closed = true end,
     apply = function(_, _, new) log.applied = new end,
-  }, Effort, { evs = evs }, {}, function(changed) log.done[#log.done + 1] = changed end)
+  }, Effort, { evs = evs }, {
+    bill = function(count) log.count = count; return 500 end, money = function() return money or 500 end,
+  }, function(cost) log.done[#log.done + 1] = cost or "free" end)
   return screen, log
 end
 
@@ -68,19 +73,25 @@ local function testScreen()
   local evs = values(10, 20)
   local screen, log = newScreen(evs)
   press(screen, "a")
-  t.check(log.closed and log.done[1] == false and not log.applied, "nothing changed: out, for free")
+  t.check(log.closed and log.done[1] == "free" and not log.applied, "nothing changed: out, for free")
   screen, log = newScreen(evs)
   press(screen, "select")
   press(screen, "a")
-  t.check(screen.asking == 1 and not log.closed, "it asks before paying")
+  t.check(screen.question.cost == 500 and not log.closed, "it asks before paying")
   press(screen, "b")
   press(screen, "a")
   press(screen, "down")
   press(screen, "a")
-  t.check(not screen.asking and not log.closed, "NO goes back to the bars")
+  t.check(not screen.question.cost and not log.closed, "NO goes back to the bars")
   press(screen, "a")
   press(screen, "a")
-  t.check(log.applied and log.applied.hp == 0 and log.done[1] == true and #log.done == 1, "YES pays, once")
+  t.check(log.applied and log.applied.hp == 0 and log.done[1] == 500 and #log.done == 1, "YES pays, once")
+  same(log.count, 1, "for one stat")
+  screen, log = newScreen(evs, 499)
+  press(screen, "select")
+  press(screen, "a")
+  press(screen, "a")
+  t.check(not log.closed and not screen.question.cost, "without the money it only says so")
   same(evs.hp, 10, "the screen itself writes nothing")
   screen = newScreen(evs)
   press(screen, "up")
@@ -113,15 +124,69 @@ local function testMeetingOnce()
   same(#rows, 0, "and is taken out")
 end
 
+local function testTalent()
+  same(Talent.step(values(0, 31), "atk", 1), 31, "31 at most")
+  same(Talent.step(values(0, 0), "atk", -1), 0, "0 at least")
+  same(Talent.jump(values(0, 14), "atk"), 31, "SELECT is 31")
+  same(Talent.jump(values(0, 31), "atk"), 0, "and then 0")
+  local kind, power = Talent.hiddenPower(values(31, 31, 31, 31, 31, 31))
+  same(Talent.TYPES[kind][1] .. power, "DARK70", "Hidden Power with 31 in all")
+  kind, power = Talent.hiddenPower(values(31, 30, 30, 31, 31, 31))
+  same(Talent.TYPES[kind][1] .. power, "ICE70", "the best one of Ice")
+end
+
+-- Numbers of every kind: the search keeps what `same` asks, and the
+-- ability's bit and the shininess by itself.
+local function testNatureSearch()
+  local bit = require("bit")
+  local function shiny(p) return bit.bxor(math.floor(p / 65536), p % 65536) end
+  local seed = 12345
+  for _ = 1, 200 do
+    seed = (seed * 1103515245 + 12345) % 4294967296
+    local p, nature = seed, seed % 97 % 25
+    local q = Natures.find(p, nature, function(n) return n % 256 == p % 256 end)
+    if not t.check(q and q % 25 == nature and q % 256 == p % 256
+      and math.floor(shiny(q) / 8) == math.floor(shiny(p) / 8), p .. " to nature " .. nature) then return end
+  end
+  local wide = Natures.find(77, 3, function(n) return n % 256 ~= 77 end)
+  t.check(wide and wide % 2 == 1 and wide % 25 == 3, "and looks further when it must")
+  same(Natures.find(77, 3, function() return false end), nil, "none will do")
+end
+
+local function testNatureTable()
+  local log = { done = {} }
+  local function open(works)
+    log = { done = {} }
+    return NatureTable.new({
+      calcNature = function() return {} end, sound = function() end, close = function() end,
+      changeNature = function(_, nature) log.nature = nature; return works end,
+    }, {}, { natureId = 0, bill = function() return 500 end, money = function() return 500 end },
+    function(cost, stuck) log.done = { cost, stuck } end)
+  end
+  local table_ = open(true)
+  press(table_, "left")
+  same(table_.nature, 4, "left of the first is the row's last")
+  press(table_, "up")
+  same(table_.nature, 24, "up of the first row is the last")
+  press(table_, "a")
+  press(table_, "a")
+  t.check(log.nature == 24 and log.done[1] == 500, "a nature for its price")
+  table_ = open(false)
+  press(table_, "down")
+  press(table_, "a")
+  press(table_, "a")
+  t.check(log.done[1] == nil and log.done[2] == true, "free when it can't be done")
+end
+
 local function newVisits(money, cheap)
-  local w = { session = { money = money, party = { { evs = {} }, { egg = true } } }, changed = true }
+  local w = { session = { money = money, party = { { evs = {} }, { egg = true } } }, count = 1 }
   w.visits = Visits.new({
     isEgg = function(mon) return mon.egg end, session = function() return w.session end,
     setVar = function(_, _, value) w.result = value end, cheap = function() return cheap end,
-    open = function(_, _, done) w.opened = true; done(w.changed) end,
+    open = function(_, _, offer, done) w.opened = true; done(w.count and offer.bill(w.count), w.stuck) end,
   }, Family)
-  function w.go(slot)
-    w.visits:start(Family.ROWS[1], {}, { chooseParty = function(_, done) done(slot) end }, function() end)
+  function w.go(slot, who)
+    w.visits:start(Family.ROWS[who or 1], {}, { chooseParty = function(_, done) done(slot) end }, function() end)
     return w.result
   end
   return w
@@ -140,9 +205,19 @@ local function testVisits()
   same(w.go(nil), R.CANCELLED, "nobody chosen")
   same(w.go(1), R.EGG, "an Egg")
   t.check(not w.opened, "without the screen")
-  w.changed = false
+  w.count = nil
   same(w.go(0), R.CANCELLED, "nothing changed")
+  w.stuck = true
+  same(w.go(0), R.STUCK, "nothing could be changed")
   same(w.session.money, 600, "all of it for free")
+  w = newVisits(9000)
+  w.count = 3
+  w.go(0, 2)
+  same(w.session.money, 6000, "Mr. IV charges for each stat")
+  w = newVisits(9000, true)
+  w.count = 3
+  w.go(0, 2)
+  same(w.session.money, 8900, "but not with CHEAP")
 end
 
 testEffort()
@@ -150,5 +225,8 @@ testStats()
 testScreen()
 testWalk()
 testMeetingOnce()
+testTalent()
+testNatureSearch()
+testNatureTable()
 testVisits()
 t.finish()

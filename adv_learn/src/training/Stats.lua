@@ -27,11 +27,13 @@ function Stats.copy(values)
   return copy
 end
 
-function Stats.same(a, b)
+-- How many of the six are different.
+function Stats.changes(a, b)
+  local count = 0
   for _, row in ipairs(Stats.ROWS) do
-    if a[row.key] ~= b[row.key] then return false end
+    if a[row.key] ~= b[row.key] then count = count + 1 end
   end
-  return true
+  return count
 end
 
 function Stats.total(values)

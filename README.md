@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): the physical/special split, the Fairy type, current move numbers and movesets, new moves, held items, reusable TMs and tutors, RELEARN in the party menu and a moves page in the Pokedex.
+Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): the physical/special split, the Fairy type, current move numbers and movesets, new moves, held items, reusable TMs and tutors, RELEARN in the party menu, a moves page in the Pokedex, and people who change EVs, IVs and natures.
 
 Work in progress: no release yet.
 
@@ -16,7 +16,7 @@ Advance Moves is a pack: it has no code of its own and asks for five mods of thi
 | [Advance Fairy](https://github.com/gpicart/adv-moves/blob/main/adv_fairy/README.md) (`adv_fairy`) | The Fairy type, its matchups, species, moves and icon | FAIRY |
 | [Advance Movesets](https://github.com/gpicart/adv-moves/blob/main/adv_movesets/README.md) (`adv_movesets`) | Modern move numbers and movesets, 75 new moves with their TMs and tutors | MOVE DATA, MOVESETS, NEW MOVES |
 | [Advance Items](https://github.com/gpicart/adv-moves/blob/main/adv_items/README.md) (`adv_items`) | Eleven held items of the later games, a second clerk who sells them, and a bag without a limit | ITEM DATA, ITEM SHOPS, BAG SPACE |
-| [Advance Learning](https://github.com/gpicart/adv-moves/blob/main/adv_learn/README.md) (`adv_learn`) | TMs and tutors that teach again, RELEARN in the party menu, a moves page in the Pokedex | REUSABLE TMS, REUSABLE TUTORS, RELEARN, DEX MOVES |
+| [Advance Learning](https://github.com/gpicart/adv-moves/blob/main/adv_learn/README.md) (`adv_learn`) | TMs and tutors that teach again, RELEARN in the party menu, a moves page in the Pokedex, and Mr. EV, Mr. IV and Mrs. Nature | REUSABLE TMS, REUSABLE TUTORS, RELEARN, DEX MOVES, TRAINERS |
 
 None of them needs another. Without Advance Fairy, the new Fairy moves are Normal and the Fairy Feather is not on sale. Without Advance Split, a move is physical or special by its type, as in the games. Without Advance Learning, the new TMs are used up; their tutors still teach as often as asked.
 

@@ -6,6 +6,7 @@ Modern moves for Emerald, Ruby, Sapphire, FireRed and LeafGreen. Every part has 
 - **75 new moves**, each with its own effect and animation, learned by level, from 49 TMs and from five tutors.
 - **Eleven held items** of the later games, a second clerk who sells them, and a bag without a limit.
 - **Reusable TMs and tutors**, RELEARN in the party menu, and a moves page in the Pokedex.
+- **Mr. EV, Mr. IV and Mrs. Nature**, who change EVs, IVs and natures for money.
 
 A pack of five mods, each one also on its own: Advance Split, Advance Fairy, Advance Movesets, Advance Items and Advance Learning. After installing it, press "Check dependencies" and then "Pull All Available" in the launcher to bring them.
 

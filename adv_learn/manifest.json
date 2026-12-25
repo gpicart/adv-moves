@@ -14,5 +14,5 @@
   "optional_dependencies": ["adv_fairy", "adv_movesets", "adv_items", "adv_split"],
   "conflicts": ["adv_moves@<0.2.0"],
   "permissions": ["engine_internals"],
-  "description": "TMs that are not used up, tutors that teach again, RELEARN in the party menu and a moves page in the Pokedex, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "TMs that are not used up, tutors that teach again, RELEARN in the party menu, a moves page in the Pokedex and three people who change EVs, IVs and natures, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }
