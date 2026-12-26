@@ -84,6 +84,16 @@ local function installRelearn(mod, load)
   end)
 end
 
+-- A species' level-up moves for the page: with Advance Movesets, its
+-- pre-evolutions' too, as its Pokemon learn them.
+local function lineMoves(mod, Pokemon)
+  return function(species)
+    local movesets = mod.find("adv_movesets")
+    local full = movesets and movesets.exports and movesets.exports.lineMoves
+    return (full or Pokemon.learnset)(species)
+  end
+end
+
 -- What both Pokedexes need for the moves page.
 local function movesPageEnv(mod, load, category)
   local Pokemon = require("src.core.game3.pokemon")
@@ -92,7 +102,7 @@ local function movesPageEnv(mod, load, category)
     MovesPage = load("MovesPage"),
     Patch = load("shared.Patch"),
     on = toggle(mod, "dexmoves"),
-    learnset = Pokemon.learnset,
+    learnset = lineMoves(mod, Pokemon),
     moveName = Pokemon.moveName,
     speciesName = Pokemon.name,
     move = require("src.core.game3.battle.moves").get,
