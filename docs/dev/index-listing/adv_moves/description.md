@@ -1,13 +1,15 @@
-Modern moves for Emerald, Ruby, Sapphire, FireRed and LeafGreen. Every part has its own option, all on by default.
+Brings moves, types and items from the later games to Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 
-- **Physical/special split.** Each move is physical or special by itself, not by its type, with a mark in the battle's move box.
-- **Fairy type**, with the Gen 6 chart, 18 species, 3 moves and its own icon.
-- **Movesets and move data from the latest games**, at Gen 3's pace.
-- **75 new moves**, each with its own effect and animation, learned by level, from 49 TMs and from five tutors.
-- **Eleven held items** of the later games, a second clerk who sells them, and a bag without a limit.
-- **Reusable TMs and tutors**, RELEARN in the party menu, and a moves page in the Pokedex.
-- **Mr. EV, Mr. IV and Mrs. Nature**, who change EVs, IVs and natures for money.
+- Physical/special split. Each move is physical or special on its own, and an icon in battle shows which.
+- Fairy type, with its matchups, its Pokemon and its icon.
+- 75 new moves, such as Moonblast, Play Rough, Scald, U-turn and Trick Room, with their effects and animations. Pokemon learn them by level, from 49 new TMs and from five tutors.
+- Movesets, power, accuracy and PP from the latest games.
+- Eleven held items, such as Life Orb and Focus Sash. A second clerk sells them. The bag no longer fills up.
+- TMs and tutors can be used as many times as you want. RELEARN in the party menu teaches forgotten moves for free. The Pokedex shows what each Pokemon learns.
+- Mr. EV, Mr. IV and Mrs. Nature change your Pokemon's EVs, IVs and nature for money. They are in Mauville or Celadon City.
 
-A pack of five mods, each one also on its own: Advance Split, Advance Fairy, Advance Movesets, Advance Items and Advance Learning. After installing it, press "Check dependencies" and then "Pull All Available" in the launcher to bring them.
+Everything is on by default, and you can turn each part off in MODS.
 
-Not together with types_mod_gen1recomp, which also adds Fairy. Works beside Advance Challenge and Advance Dex. By gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+This is a pack of five mods: Advance Split, Advance Fairy, Advance Movesets, Advance Items and Advance Learning. After installing it, press "Check dependencies" and then "Pull All Available" in the launcher to get them.
+
+It does not work together with types_mod_gen1recomp, which also adds the Fairy type. By gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
