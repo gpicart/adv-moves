@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 (2026-12-26)
 
 - Struggle Bug has a new animation: thin rays of green light shoot out of the user, hang round it and close in on the target together.
 - Aqua Jet has a new animation and new sounds: water coils round the user, which flies inside a jet of water and bursts on the target.
