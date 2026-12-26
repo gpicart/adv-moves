@@ -2,6 +2,7 @@
 
 ## 1.0.2 (2026-12-26)
 
+- Leaving RELEARN with B or CANCEL goes straight back to the party menu, without asking whether to give up teaching. The move relearners in the towns still ask.
 - Struggle Bug has a new animation: thin rays of green light shoot out of the user, hang round it and close in on the target together.
 - Aqua Jet has a new animation and new sounds: water coils round the user, which flies inside a jet of water and bursts on the target.
 - An evolved Pokemon can still learn the level-up moves of its pre-evolutions, at their levels: Ninetales learns Vulpix's Will-O-Wisp, Shiftry Nuzleaf's Faint Attack. By level, by Rare Candy, at the Day Care and in the move relearner, and the Pokedex's moves page lists them. With MOVESETS on ADVANCE or ORIGINAL. Wild Pokemon and trainers keep their own moves.

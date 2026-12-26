@@ -4,8 +4,8 @@
 -- A TM taught from the party menu with the buttons and through the item
 -- code stays in the bag, and tossing one still takes it; every tutor flag
 -- of the game reads unset while its value stays in the save; the party
--- menu's RELEARN row opens the game's relearner and teaches.  Prints
--- PASS/FAIL lines.
+-- menu's RELEARN row opens the game's relearner, teaches, and is left with no
+-- question.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
 local TM_ROAR, HM_CUT = 293, 339
@@ -128,6 +128,46 @@ local function testRelearn(game, session)
   PartyMenu.close()
 end
 
+-- RELEARN, then B (or CANCEL, the row after the last move): the party menu.
+local function testLeave(game, session, button)
+  local PartyMenu = require("src.ui.game3.party_menu")
+  local Stack = require("src.ui.game3.stack")
+  local mon = session.party[1]
+  setMoves(mon, { 15 })
+  PartyMenu.show(session.party, { session = session })
+  U.wait(60)
+  U.tap(game, "a"); U.wait(20)
+  PartyMenu.actionCursor = relearnRow(PartyMenu)
+  U.tap(game, "a"); U.wait(60)
+  check(Stack.has("move_relearner"), button .. ": the relearner is open")
+  if button == "CANCEL" then
+    local screen = require(version:find("^[fl]") and "src.ui.game3.move_relearner" or "src.ui.game3.rse.move_relearner")
+    for _ = 1, #screen.moves() do U.tap(game, "down"); U.wait(4) end
+    -- A Tale Across the Sea's list has no CANCEL row.
+    if screen.cursor <= #screen.moves() then return screen.finish(false), PartyMenu.close() end
+  end
+  U.tap(game, button == "B" and "b" or "a"); U.wait(40)
+  check(not Stack.has("move_relearner"), button .. " leaves without a question")
+  check(PartyMenu.open and PartyMenu.mode == "list", button .. ": back on the party menu")
+  shot(game, "relearn_left_" .. button)
+  PartyMenu.close()
+end
+
+-- A person's relearner, opened without the row, asks as in the game.
+local function testPerson(game, session)
+  local Stack = require("src.ui.game3.stack")
+  local Teaching = require("mods.adv_learn.src.Teaching")
+  local mon = session.party[1]
+  setMoves(mon, { 15 })
+  local base = require(Teaching.BASE[version] or Teaching.SCREEN[version])
+  require(Teaching.SCREEN[version]).show(mon, { session = session })
+  U.wait(60)
+  U.tap(game, "b"); U.wait(40)
+  check(Stack.has("move_relearner") and base.state == "yesno", "a person's relearner still asks")
+  U.tap(game, "a"); U.wait(40)
+  check(not Stack.has("move_relearner"), "and YES leaves it")
+end
+
 -- Four field moves: RELEARN is the ninth row, the last that fits.
 local function testFullMenu(game, session)
   local PartyMenu = require("src.ui.game3.party_menu")
@@ -158,6 +198,9 @@ return function(game)
     testTmScreen(game, session)
     testTutors()
     testRelearn(game, session)
+    testLeave(game, session, "B")
+    testLeave(game, session, "CANCEL")
+    testPerson(game, session)
     testFullMenu(game, session)
   end)
   if not ok then check(false, "driver error: " .. tostring(err)) end

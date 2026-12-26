@@ -76,7 +76,9 @@ local function installRelearn(mod, load)
     open = function(mon)
       local session = require("src.core.game3.runtime").getSession()
       local id = require("src.core.game3.profile").active().id
-      require(Teaching.SCREEN[id]).show(mon, { session = session })
+      local screen = Teaching.SCREEN[id]
+      Teaching.openRelearner({ Patch = load("shared.Patch"), Screen = require(screen),
+        Base = require(Teaching.BASE[id] or screen) }, mon, session)
     end,
   }
   mod.hooks:wrap("ui.party.submenu", function(next, game, rows, mon, ctx)

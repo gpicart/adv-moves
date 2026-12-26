@@ -85,7 +85,7 @@ function Teaching.relearnRows(env, rows, ctx)
   return out
 end
 
--- The relearner screen of each game.
+-- The relearner screen of each game, and the one it is built on if another.
 Teaching.SCREEN = {
   emerald = "src.ui.game3.rse.move_relearner",
   ruby = "src.ui.game3.rs.move_relearner",
@@ -93,5 +93,26 @@ Teaching.SCREEN = {
   firered = "src.ui.game3.move_relearner",
   leafgreen = "src.ui.game3.move_relearner",
 }
+
+Teaching.BASE = {
+  ruby = "src.ui.game3.rse.move_relearner",
+  sapphire = "src.ui.game3.rse.move_relearner",
+}
+
+-- What the row's relearner calls when it is left; it also says that the
+-- relearner on screen is the row's, and not a person's in the game.
+local function leaveRow() end
+
+-- Opens the relearner without its "Give up trying to teach?" question: B and
+-- CANCEL go straight back to the party menu.
+-- `env`: Patch, Screen (what menus open), Base (the table with the engine's
+-- giveUpPrompt and finish: Ruby and Sapphire's screen borrows Emerald's).
+function Teaching.openRelearner(env, mon, session)
+  env.Patch.wrap(env.Base, "giveUpPrompt", "adv_learn.relearn", function(original, ...)
+    if env.Base._onDone == leaveRow then return env.Base.finish(false) end
+    return original(...)
+  end)
+  env.Screen.show(mon, { session = session, onDone = leaveRow })
+end
 
 return Teaching

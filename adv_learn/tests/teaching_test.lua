@@ -77,8 +77,27 @@ local function testRelearn()
   check(#Teaching.relearnRows(env, rows(4), {}) == 4, "option off: no row")
 end
 
+-- A stand-in of the engine's relearner: B asks through giveUpPrompt.
+local function testLeaving()
+  local asked, finished = 0, 0
+  local Base = { giveUpPrompt = function() asked = asked + 1 end }
+  function Base.show(_, opts) Base._onDone = opts and opts.onDone end
+  function Base.finish() finished = finished + 1; Base._onDone = nil end
+  local env = { Patch = Patch, Base = Base, Screen = { show = Base.show } }
+  Teaching.openRelearner(env, {}, {})
+  Base.giveUpPrompt()
+  check(asked == 0 and finished == 1, "RELEARN: B leaves without asking")
+  Base.show({}, { onDone = function() end })
+  Base.giveUpPrompt()
+  check(asked == 1 and finished == 1, "a relearner in a town still asks")
+  Teaching.openRelearner(env, {}, {})
+  Base.giveUpPrompt()
+  check(asked == 1 and finished == 2, "opened a second time, B leaves too")
+end
+
 testTms()
 testTutors()
 testRelearn()
+testLeaving()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
