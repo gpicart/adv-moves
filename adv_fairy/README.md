@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The Fairy type, as in the sixth generation and later. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
 
-It works alone, and it is one of the parts of [Advance Moves](https://github.com/gpicart/adv-moves). Its options are in MODS, Advance Fairy.
+It works alone, and it is one of the parts of [Advance Moves](https://github.com/gpicart/adv-moves). Its options are in the game's OPTION screen, under ADVANCE MOVES, and in MODS, Advance Fairy.
 
 | Option | What it does | Takes effect |
 | --- | --- | --- |

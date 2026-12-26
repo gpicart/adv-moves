@@ -56,8 +56,9 @@ Two things need care because of the order:
 
 ## Options
 
-Each mod has its own rows in MODS > MOD OPTIONS, where today's are. There is
-no page in the game's OPTIONS to share, unlike Advance Dex.
+Each mod has its own rows in MODS > MOD OPTIONS, where today's are. Since
+2026-12-26 they are also in one ADVANCE MOVES page of the game's OPTIONS
+(shared/OptionsPage.lua), which reads and writes the same values.
 
 ## What they share
 

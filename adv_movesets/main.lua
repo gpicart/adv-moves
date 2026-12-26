@@ -7,12 +7,13 @@
 -- Advance Split, which asks it for the new moves' categories.  Other mods
 -- use `mod.find("adv_movesets").exports`.
 
+-- `place` and `atStart`: src/shared/OptionsPage.lua.
 local OPTIONS = {
-  { key = "movedata", type = "choice", label = "MOVE DATA", default = "modern",
-    choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
-  { key = "movesets", type = "choice", label = "MOVESETS", default = "advance",
-    choices = { { "ADVANCE", "advance" }, { "ORIGINAL", "original" } } },
-  { key = "newmoves", type = "toggle", label = "NEW MOVES", default = true },
+  { key = "movedata", place = 4, atStart = true, type = "choice", label = "MOVE DATA",
+    default = "modern", choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
+  { key = "movesets", place = 5, atStart = true, type = "choice", label = "MOVESETS",
+    default = "advance", choices = { { "ADVANCE", "advance" }, { "ORIGINAL", "original" } } },
+  { key = "newmoves", place = 6, atStart = true, type = "toggle", label = "NEW MOVES", default = true },
 }
 
 local function report(what, list)
@@ -224,6 +225,7 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local function load(name) return require(src .. name) end
   mod.options:define(OPTIONS)
+  load("shared.OptionsPage").add(mod, OPTIONS)
 
   local category = load("shared.Category").asker(mod.find, require("src.core.game3.battle.moves").get)
   local state = {}
