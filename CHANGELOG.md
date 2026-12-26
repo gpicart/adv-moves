@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- An evolved Pokemon can still learn the level-up moves of its pre-evolutions, at their levels: Ninetales learns Vulpix's Will-O-Wisp, Shiftry Nuzleaf's Faint Attack. By level, by Rare Candy, at the Day Care and in the move relearner, and the Pokedex's moves page lists them. With MOVESETS on ADVANCE or ORIGINAL. Wild Pokemon and trainers keep their own moves.
+
 ## 1.0.1 (2026-12-26)
 
 - The game's OPTION screen has an ADVANCE MOVES row, with the options of every part installed on one page. A change that waits for the next start of the game says NEXT START. The options are still in MODS too, with the same values.
