@@ -9,8 +9,13 @@ TmShops.TOWNS = {
   PETALBURG_CITY_MART = 5, FORTREE_CITY_MART = 6, MOSSDEEP_CITY_MART = 7, SOOTOPOLIS_CITY_MART = 8,
   PEWTER_CITY_MART = 1, CERULEAN_CITY_MART = 2, VERMILION_CITY_MART = 3,
   FUCHSIA_CITY_MART = 5, SAFFRON_CITY_MART = 6, CINNABAR_ISLAND_MART = 7, VIRIDIAN_CITY_MART = 8,
+  -- Johto, of A Tale Across the Sea.  Two of its towns have a shop but no mart.
+  VIOLET_MART = 1, AZALEA_MART = 2, ECRUTEAK_MART = 4, CIANWOOD_PHARMACY = 5, OLIVINE_MART = 6,
+  MAHOGANY_SHOP = 7, BLACKTHORN_MART = 8,
 }
-TmShops.STORES = { LILYCOVE_CITY_DEPARTMENT_STORE_4F = true, CELADON_CITY_DEPARTMENT_STORE_2F = true }
+TmShops.STORES = {
+  LILYCOVE_CITY_DEPARTMENT_STORE_4F = true, CELADON_CITY_DEPARTMENT_STORE_2F = true, GOLDENROD_STORE_5F = true,
+}
 
 -- Badges a player needs for a TM of each badge, whichever they won first:
 -- the power rule (60 below five badges, 80 below eight).
@@ -34,7 +39,8 @@ local function pick(set, keep)
 end
 
 -- A department store's clerk sells the kinds of TM they already have:
--- Lilycove has one for attacks and one for the rest, Celadon one for both.
+-- Lilycove has one for attacks and one for the rest, Celadon and Goldenrod
+-- one for both.
 local function kinds(env, items)
   local attacks, others = false, false
   for _, id in ipairs(items) do

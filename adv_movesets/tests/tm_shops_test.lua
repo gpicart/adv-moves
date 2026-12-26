@@ -35,6 +35,9 @@ local function testTowns()
   same(count({ 1, 2, 3, 5 }, "FR_FUCHSIA_CITY_MART"), 0, "Koga beaten as the fourth: too strong yet")
   same(count({ 1, 2, 3, 4, 5 }, "FR_FUCHSIA_CITY_MART"), 8, "Koga beaten as the fifth")
   same(count({ 1, 2, 3, 4, 5, 6, 7, 8 }, "RU_SOOTOPOLIS_CITY_MART"), 16, "Sootopolis")
+  same(count({ 1 }, "JO_VIOLET_MART"), 3, "Violet, in Johto")
+  same(count({ 1, 2, 3, 4, 5 }, "JO_CIANWOOD_PHARMACY"), 8, "Cianwood, whose shop is a pharmacy")
+  same(count({ 1, 2, 3 }, "JO_CHERRYGROVE_MART"), 0, "Cherrygrove has no gym")
   same(count({ 1, 2, 3 }, "EM_OLDALE_TOWN_MART"), 0, "a town without a gym")
   same(count({ 1, 2, 3 }, "EM_BATTLE_FRONTIER_MART"), 0, "the Frontier")
 end
@@ -46,6 +49,8 @@ local function testStores()
   same(count(all, lilycove, { 305 }), 5, "one of them those that do not attack")
   same(count(all, celadon, { 293, 319 }), 49, "Celadon's one sells every TM")
   same(count(all, celadon, { 3, 22 }), 0, "a clerk without TMs gets none")
+  same(count(all, "JO_GOLDENROD_STORE_5F", { 293, 319 }), 49, "Goldenrod's one too")
+  same(count(all, "JO_GOLDENROD_STORE_2F", { 3, 22 }), 0, "but not on another floor")
   same(count({ 1, 2, 4 }, celadon, { 293, 319 }), 8, "three badges: the TMs of the first three")
 end
 
@@ -54,13 +59,16 @@ local function testAllSold()
   local all = newEnv({ 1, 2, 3, 4, 5, 6, 7, 8 })
   local hoenn = { RUSTBORO_CITY_MART = 1, SLATEPORT_CITY_MART = 1, MAUVILLE_CITY_MART = 1, LAVARIDGE_TOWN_MART = 1,
     PETALBURG_CITY_MART = 1, FORTREE_CITY_MART = 1, MOSSDEEP_CITY_MART = 1, SOOTOPOLIS_CITY_MART = 1 }
-  local sold = { hoenn = 0, kanto = 0 }
+  local johto = { VIOLET_MART = 1, AZALEA_MART = 1, ECRUTEAK_MART = 1, CIANWOOD_PHARMACY = 1, OLIVINE_MART = 1,
+    MAHOGANY_SHOP = 1, BLACKTHORN_MART = 1 }
+  local sold = { hoenn = 0, kanto = 0, johto = 0 }
   for place in pairs(TmShops.TOWNS) do
-    local region = hoenn[place] and "hoenn" or "kanto"
+    local region = hoenn[place] and "hoenn" or johto[place] and "johto" or "kanto"
     sold[region] = sold[region] + #TmShops.extra(all, "XX_" .. place, {})
   end
   same(sold.hoenn, 49, "sold in Hoenn's towns")
   same(sold.kanto, 47, "sold in Kanto's (the other two in Celadon's store)")
+  same(sold.johto, 47, "sold in Johto's (the other two in Goldenrod's store)")
 end
 
 local function testInstall()

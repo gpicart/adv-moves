@@ -9,12 +9,15 @@ local function check(cond, msg)
   if not cond then failures = failures + 1; print("FAIL " .. msg) end
 end
 
-package.loaded["src.core.game3.scripting.flags"] = { hasBadge = function(_, n) return n == 1 end }
+package.loaded["src.core.game3.scripting.flags"] = {
+  hasBadge = function(_, n) return n == 1 end, countBadges = function() return 1 end,
+}
 package.loaded["src.core.game3.scripting.space"] = { getStore = function() return {} end }
 
-local rows
+local rows, badges
 local function find(id)
-  return id == "adv_across_the_sea" and rows and { exports = { regions = function() return rows end } } or nil
+  if id ~= "adv_across_the_sea" or not rows then return nil end
+  return { exports = { regions = function() return rows end, badges = badges } }
 end
 local hasBadge = World.badgeAsker(find)
 check(hasBadge(1) and not hasBadge(2), "without the mod: the game's own badges")
@@ -27,7 +30,13 @@ check(hasBadge(1) and not hasBadge(2), "asked every time")
 rows[1].owns = function(map) return map == "HERE" end
 rows[2].owns = function(map) return map == "THERE" end
 check(World.regionOf(find, "THERE") == rows[2], "a map's region")
+local count = World.badgeCounter(find)
+check(count() == 1 and World.badgeCounter(nil)() == 1, "a version that says nothing of badges: the game's count")
+badges = { has = function(n) return n == 5 end, count = function() return 19 end }
+check(count() == 19 and World.badgeCount() == 1, "how many, with Johto's")
+check(hasBadge(5) and not hasBadge(1), "and one of the region the player is in, Johto too")
 rows = nil
+check(count() == 1 and hasBadge(1), "without the mod, the game's again")
 check(World.regionOf(find, "THERE") == nil, "none without the mod")
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
