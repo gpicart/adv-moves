@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The game's OPTION screen has an ADVANCE MOVES row, with the options of every part installed on one page. A change that waits for the next start of the game says NEXT START. The options are still in MODS too, with the same values.
+
 ## 1.0.0 (2026-12-25)
 
 The first release.

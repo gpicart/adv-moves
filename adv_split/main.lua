@@ -7,9 +7,10 @@
 -- which move the others are being asked about.  Other mods use
 -- `mod.find("adv_split").exports`.
 
+-- `place` and `atStart`: src/shared/OptionsPage.lua.
 local OPTIONS = {
-  { key = "split", type = "toggle", label = "SPLIT", default = true },
-  { key = "mark", type = "toggle", label = "CATEGORY MARK", default = true },
+  { key = "split", place = 1, type = "toggle", label = "SPLIT", default = true },
+  { key = "mark", place = 2, type = "toggle", label = "CATEGORY MARK", default = true },
 }
 
 -- An option, read on every call, so that a change counts from the next hit.
@@ -77,6 +78,7 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local function load(name) return require(src .. name) end
   mod.options:define(OPTIONS)
+  load("shared.OptionsPage").add(mod, OPTIONS)
   local Categories, enabled = load("Categories"), toggle(mod, "split")
   local category = newCategory(load, enabled)
 

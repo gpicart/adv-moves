@@ -7,12 +7,13 @@
 -- is on sale, and before Advance Split, whose wrappers say which move the
 -- items are being asked about.
 
+-- `place` and `atStart`: src/shared/OptionsPage.lua.
 local OPTIONS = {
-  { key = "itemdata", type = "choice", label = "ITEM DATA", default = "modern",
-    choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
-  { key = "itemshops", type = "toggle", label = "ITEM SHOPS", default = true },
-  { key = "bagspace", type = "choice", label = "BAG SPACE", default = "unlimited",
-    choices = { { "UNLIMITED", "unlimited" }, { "ORIGINAL", "original" } } },
+  { key = "itemdata", place = 7, type = "choice", label = "ITEM DATA",
+    default = "modern", choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
+  { key = "itemshops", place = 8, atStart = true, type = "toggle", label = "ITEM SHOPS", default = true },
+  { key = "bagspace", place = 9, atStart = true, type = "choice", label = "BAG SPACE",
+    default = "unlimited", choices = { { "UNLIMITED", "unlimited" }, { "ORIGINAL", "original" } } },
 }
 
 local function report(what, list)
@@ -120,6 +121,7 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local function load(name) return require(src .. name) end
   mod.options:define(OPTIONS)
+  load("shared.OptionsPage").add(mod, OPTIONS)
 
   installItems(mod, load)
   installItemData(mod, load)

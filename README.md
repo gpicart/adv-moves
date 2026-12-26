@@ -16,7 +16,7 @@ Brings moves, types and items from the later games to Ruby, Sapphire, Emerald, F
 - TMs and tutors can be used as many times as you want. RELEARN in the party menu teaches forgotten moves for free. The Pokedex shows what each Pokemon learns.
 - Mr. EV, Mr. IV and Mrs. Nature change your Pokemon's EVs, IVs and nature for money. They are in Mauville or Celadon City.
 
-Everything is on by default. You can turn each part off in MODS.
+Everything is on by default. You can turn each part off in the game's OPTION screen, under ADVANCE MOVES. Some changes count from the next start of the game: the row says NEXT START.
 
 ## The mods
 

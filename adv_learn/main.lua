@@ -3,13 +3,14 @@
 -- natures, for the Gen 3 games.  One of the mods of the Advance Moves pack (docs/dev/pack-plan.md); it needs none of
 -- the others.
 
+-- `place` and `atStart`: src/shared/OptionsPage.lua.
 local OPTIONS = {
-  { key = "tms", type = "toggle", label = "REUSABLE TMS", default = true },
-  { key = "tutors", type = "toggle", label = "REUSABLE TUTORS", default = true },
-  { key = "relearn", type = "toggle", label = "RELEARN", default = true },
-  { key = "dexmoves", type = "toggle", label = "DEX MOVES", default = true },
-  { key = "trainers", type = "choice", label = "TRAINERS", default = "normal",
-    choices = { { "NORMAL", "normal" }, { "CHEAP", "cheap" }, { "OFF", "off" } } },
+  { key = "tms", place = 10, type = "toggle", label = "REUSABLE TMS", default = true },
+  { key = "tutors", place = 11, type = "toggle", label = "REUSABLE TUTORS", default = true },
+  { key = "relearn", place = 12, type = "toggle", label = "RELEARN", default = true },
+  { key = "dexmoves", place = 13, type = "toggle", label = "DEX MOVES", default = true },
+  { key = "trainers", place = 14, type = "choice", label = "TRAINERS",
+    default = "normal", choices = { { "NORMAL", "normal" }, { "CHEAP", "cheap" }, { "OFF", "off" } } },
 }
 
 -- A toggle option, read on every call.
@@ -130,6 +131,7 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local function load(name) return require(src .. name) end
   mod.options:define(OPTIONS)
+  load("shared.OptionsPage").add(mod, OPTIONS)
   local category = load("shared.Category").asker(mod.find, require("src.core.game3.battle.moves").get)
 
   installTms(mod, load)

@@ -4,8 +4,9 @@
 --
 -- It loads before them, so that they find the type in the game's chart.
 
+-- `place` and `atStart`: src/shared/OptionsPage.lua.
 local OPTIONS = {
-  { key = "fairy", type = "toggle", label = "FAIRY", default = true },
+  { key = "fairy", place = 3, atStart = true, type = "toggle", label = "FAIRY", default = true },
 }
 
 -- The type, its matchups, species and moves, through the content
@@ -37,6 +38,7 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local function load(name) return require(src .. name) end
   mod.options:define(OPTIONS)
+  load("shared.OptionsPage").add(mod, OPTIONS)
   -- Read when the game starts.
   local on = mod.options:get("fairy") ~= false
   if on then
