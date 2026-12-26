@@ -1,5 +1,7 @@
 -- The Pokedex's moves page on the real screens: how it is announced, how it
--- opens, scrolls and closes, and that it lists the engine's learnset.
+-- opens, scrolls and closes, and that it lists what the species learns by
+-- level: with Advance Movesets its pre-evolution's moves too, without it
+-- the engine's learnset.
 local U = require("tests.drivers.util")
 local version = os.getenv("ADV_DRIVER_VERSION")
 local dir = os.getenv("POKEPORT_SHOT_DIR")
@@ -23,12 +25,13 @@ end
 
 local function testPage(game, shown, species)
   local P = require("src.core.game3.pokemon")
-  local list = P.learnset(species)
+  local movesets = game.mods.exports.adv_movesets
+  local list = (movesets and movesets.lineMoves or P.learnset)(species)
   local page = shown()
   if not check(page ~= nil, "the moves page opens") then return end
-  check(#page.rows == #list, ("it lists the engine's %d moves (%d)"):format(#list, #page.rows))
+  check(#page.rows == #list, ("it lists the species' %d moves (%d)"):format(#list, #page.rows))
   local last = list[#list]
-  check(page.rows[#list].name == P.moveName(last[2] or last.move), "in the engine's order")
+  check(page.rows[#list].name == P.moveName(last[2] or last.move), "in order")
   shot(game, "dexmoves_top")
   for _ = 1, 30 do tap(game, "down", 3) end
   check(page.first == math.max(1, #list - 7), "it scrolls to the last row and stops")
@@ -102,7 +105,7 @@ return function(game)
     local session = require("src.core.game3.runtime").getSession()
     local Dex = require("src.core.game3.dex")
     local rse = version ~= "firered" and version ~= "leafgreen"
-    local species, unowned = rse and 277 or 1, rse and 278 or 2
+    local species, unowned = rse and 278 or 2, rse and 279 or 3
     Dex.setSeen(session.dex, species)
     Dex.setCaught(session.dex, species)
     Dex.setSeen(session.dex, unowned)
@@ -110,6 +113,7 @@ return function(game)
     local shown = game.mods.exports.adv_learn.movesPage
     D.show(session.dex, { session = session, mode = not rse and "kanto" or nil })
     U.wait(120)
+    tap(game, "down", 60)  -- the second of the list
     local test = rse and testHoenn or testFrlg
     test(game, D, shown, species, unowned)
   end)
