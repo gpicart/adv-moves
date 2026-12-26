@@ -170,6 +170,29 @@ for _, way in ipairs({ 1, -1 }) do
   check(Shapes.tailAt(27, way) == nil, "the tail ends")
 end
 
+-- Aqua Jet's jet leaves from the user, gets to the target without going
+-- past it, and ends, as its burst does; Struggle Bug's rays start at the
+-- user and all go through the target.
+local Jet, Rays = load("newmoves.AquaJet"), load("newmoves.BugRays")
+for _, way in ipairs({ 1, -1 }) do
+  local dx, dy = 104 * way, -40 * way
+  local function jet(frame)
+    local part = math.min(1, frame / Jet.FLIGHT)
+    return Jet.jetAt(frame, 72 * way * part, -28 * way * part, dx, dy)
+  end
+  check(touches(jet(0), 0, 0) and not touches(jet(0), dx, dy), "the jet starts over the user")
+  check(touches(jet(Jet.FLIGHT), dx, dy) and not touches(jet(Jet.FLIGHT), dx * 1.2, dy * 1.2),
+    "the jet stops at the target")
+  check(jet(40) == nil and Jet.burstAt(40) == nil and Jet.coilAt(40, true) == nil, "Aqua Jet's water ends")
+  for i = 1, 13 do
+    local ray = Rays.way(i, 0, 0, dx, dy)
+    local x, y = Rays.at(ray, Rays.head(ray, i, 0))
+    local tx, ty = Rays.at(ray, Rays.head(ray, i, 80))
+    check(math.abs(x) + math.abs(y) < 16 and math.abs(tx - dx) + math.abs(ty - dy) < 24,
+      "ray " .. i .. " goes from the user to the target")
+  end
+end
+
 local over = AnimKit.build(function(kit)
   return kit.script({ kit.background(9, { kit.delay(1) }, { 256, 0 }) })
 end, native, labels)

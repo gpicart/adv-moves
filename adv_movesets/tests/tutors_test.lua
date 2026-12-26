@@ -29,6 +29,21 @@ local function testRows()
   same(Tutors.lessons(set, 2)[3].name, records.DUAL_CHOP.name, "a tutor's moves keep their order")
 end
 
+-- Each region has the five, in centers of its own.
+local function testRegions()
+  local regions = {
+    { "AZALEA_CENTER", "GOLDENROD_CENTER", "CIANWOOD_CENTER", "BLACKTHORN_CENTER", "LEAGUE_CENTER", prefix = "JO_" },
+    { "LAVENDER_TOWN_POKEMON_CENTER_1F", "FUCHSIA_CITY_POKEMON_CENTER_1F", "SAFFRON_CITY_POKEMON_CENTER_1F",
+      "VIRIDIAN_CITY_POKEMON_CENTER_1F", "INDIGO_PLATEAU_POKEMON_CENTER_1F", prefix = "FR_" },
+  }
+  for _, maps in ipairs(regions) do
+    for tutor, map in ipairs(maps) do
+      local place = Tutors.at(maps.prefix .. map)
+      same(place and place[1], tutor, map .. ": whose place it is")
+    end
+  end
+end
+
 local function world(badges)
   local w = { badges = badges, painted = 0 }
   w.bundle = { scripts = {}, text = {} }
@@ -123,6 +138,6 @@ local function testLook()
   for family, look in pairs(Tutors.LOOK) do same(#look.from, #look.colours, family .. ": a colour for each") end
 end
 
-testRows(); testPlaces(); testMenu(); testMoves(); testLook()
+testRows(); testRegions(); testPlaces(); testMenu(); testMoves(); testLook()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

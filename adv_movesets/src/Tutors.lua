@@ -29,6 +29,10 @@ Tutors.PLACES = {
   SOOTOPOLIS_CITY_POKEMON_CENTER_1F = { 4, 11, 5 }, VIRIDIAN_CITY_POKEMON_CENTER_1F = { 4, 11, 5 },
   EVER_GRANDE_CITY_POKEMON_LEAGUE_1F = { 5, 6, 4 }, EVER_GRANDE_CITY_POKEMON_LEAGUE = { 5, 6, 4 },
   INDIGO_PLATEAU_POKEMON_CENTER_1F = { 5, 10, 12 },
+  -- Johto, of A Tale Across the Sea.  Somebody stands beside the usual seat
+  -- in two of its centers: there it is the next one, talked to from above.
+  AZALEA_CENTER = { 1, 11, 5 }, GOLDENROD_CENTER = { 2, 11, 5 }, CIANWOOD_CENTER = { 3, 12, 5 },
+  BLACKTHORN_CENTER = { 4, 12, 5 }, LEAGUE_CENTER = { 5, 10, 12 },
 }
 
 local HELLO = "I teach moves that were thought up\nfar from here. Which will it be?"

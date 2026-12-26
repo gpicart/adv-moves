@@ -50,6 +50,26 @@ Ever Grande), who teaches as often as asked, for free.
 | 4 | Sootopolis | Viridian | 8 badges | Aqua Tail, Foul Play, Power Whip |
 | 5 | Ever Grande | Indigo Plateau | 8 badges | Phantom Force, Triple Axel, Draco Meteor |
 
+## Johto
+
+Johto, the third region of A Tale Across the Sea, is not open yet: the
+README and [the list](../new-moves.md) name it when it is. Same rules, with
+the badges of its own leaders (`exports.badges` of that mod counts them).
+
+| Badge | Sold at | Tutor | At the Pokemon Center of |
+| --- | --- | --- | --- |
+| 1 | Violet's mart | 1 | Azalea |
+| 2 | Azalea's mart | 2 | Goldenrod |
+| 3 | Goldenrod's department store, 5F | 3 | Cianwood |
+| 4 | Ecruteak's mart | 4 | Blackthorn |
+| 5 | Cianwood's pharmacy | 5 | the League |
+| 6 | Olivine's mart | | |
+| 7 | Mahogany's shop | | |
+| 8 | Blackthorn's mart | | |
+
+The store in Goldenrod sells every TM the count allows, as Celadon's does.
+`adv_movesets/tests/drivers/johto.lua` goes to all of them.
+
 ## Engine facts (gen1recomp v0.4.20, tried on Emerald, FireRed and Ruby)
 
 - An item registered in the TM pocket ("TM_HM" on Emerald, Ruby and

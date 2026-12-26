@@ -174,7 +174,7 @@ local function installTmShops(mod, load, state)
     Patch = load("shared.Patch"),
     set = state.machines,
     on = function() return state.newMoves.on end,
-    badges = World.badgeCount, hasBadge = World.badgeAsker(mod.find), currentMap = World.currentMap,
+    badges = World.badgeCounter(mod.find), hasBadge = World.badgeAsker(mod.find), currentMap = World.currentMap,
     isTm = function(id) return ItemsData.isTm(id) end,
     powerOf = function(id)
       return tonumber(require("src.core.game3.battle.moves").get(Pokemon.moveFromTmItem(id)).power) or 0
@@ -201,7 +201,7 @@ local function installNewTutors(mod, load, newMoves)
     PartyMenu = require("src.ui.game3.party_menu"),
     Patch = Patch, look = look,
     toText = require("src.core.game3.scripting.text_ir").fromAscii,
-    bundle = World.scriptBundle, badges = World.badgeCount, currentMap = World.currentMap,
+    bundle = World.scriptBundle, badges = World.badgeCounter(mod.find), currentMap = World.currentMap,
     session = function() return require("src.core.game3.runtime").getSession() end,
     closeMessage = function() require("src.ui.game3.message").close() end,
   }

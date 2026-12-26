@@ -90,7 +90,7 @@ local function installShops(mod, load)
     Patch = load("shared.Patch"),
     CELL = 16,
     bundle = World.scriptBundle,
-    badges = World.badgeCount,
+    badges = World.badgeCounter(mod.find),
     playerAt = function(x, y)
       local Player = require("src.core.game3.player")
       return Player.cellX == x and Player.cellY == y
