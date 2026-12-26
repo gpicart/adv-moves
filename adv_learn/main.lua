@@ -29,6 +29,30 @@ local function installTms(mod, load)
   })
 end
 
+-- REUSABLE TMS in the shops and the Game Corners: one of each TM.
+local function installOneTm(mod, load)
+  local OneTm, Flags = load("OneTm"), require("src.core.game3.scripting.flags")
+  local Space = require("src.core.game3.scripting.space")
+  local env = {
+    ItemsData = require("src.core.game3.items_data"),
+    Bag = require("src.core.game3.bag"),
+    ShopMenu = require("src.ui.game3.shop_menu"),
+    Natives = require("src.core.game3.scripting.natives"),
+    Patch = load("shared.Patch"),
+    on = toggle(mod, "tms"),
+    session = require("src.core.game3.runtime").getSession,
+    stored = function(session) return require("src.core.game3.storage").ensure(session).items or {} end,
+    sound = function() require("src.core.game3.audio").playSe(require("src.core.game3.se_ids").SE_SELECT) end,
+    getVar = function(ctx, var) return Flags.getVar(Space.getStore(), ctx, var) end,
+    setVar = function(ctx, var, value) Flags.setVar(Space.getStore(), ctx, var, value) end,
+    bundle = load("shared.World").scriptBundle,
+    toText = require("src.core.game3.scripting.text_ir").fromAscii,
+  }
+  OneTm.installShops(env)
+  mod.events:on("map.entered", OneTm.installPrizes(env))
+  return function(id) return OneTm.isOwned(env, id) end
+end
+
 -- flags(): the tutors' flags of the game being played, or of all its regions,
 -- read once each.
 local function tutorFlags(mod, load)
@@ -147,11 +171,14 @@ return function(mod)
   local category = load("shared.Category").asker(mod.find, require("src.core.game3.battle.moves").get)
 
   installTms(mod, load)
+  local ownsTm = installOneTm(mod, load)
   installTutors(mod, load)
   installRelearn(mod, load)
   local dexes = { installDexFrlg(mod, load, category), installDexRse(mod, load, category) }
 
   mod.exports = mod.exports or {}
+  -- Whether an item is a TM the player needs no other of.
+  mod.exports.ownsTm = ownsTm
   mod.exports.training = load("training.Training").install(mod)
   -- The Pokedex's moves page if it is open, else nil.
   mod.exports.movesPage = function() return dexes[1].page or dexes[2].page end

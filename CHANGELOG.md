@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With REUSABLE TMS on, a TM is bought once: the shops sell one without asking how many, and with one in the bag or in the PC the clerk says you already have it. The same with the TMs the Game Corners give for coins.
+
 ## 1.0.2 (2026-12-26)
 
 - Leaving RELEARN with B or CANCEL goes straight back to the party menu, without asking whether to give up teaching. The move relearners in the towns still ask.
