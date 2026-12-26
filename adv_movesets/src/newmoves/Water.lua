@@ -27,6 +27,18 @@ local function water(kit, callback)
 end
 
 local shapes  -- newmoves/WaterShapes.lua, once installed
+local jet     -- newmoves/AquaJet.lua, the same
+
+-- Foam flung every way at the middle of the target.
+local FOAM = {
+  { points = 11, outer = 27, inner = 13, short = 0.72, color = { 3, 13, 27 } },
+  { points = 11, outer = 23, inner = 11, short = 0.72, color = { 12, 22, 31 } },
+  { points = 9, outer = 17, inner = 8, short = 0.75, angle = 12, color = { 31, 31, 31 } },
+}
+local pieces  -- newmoves/Pieces.lua, once installed
+local function impact()
+  return pieces.star({ x = 0, y = 0, frames = 2, hold = 3, fade = 5, layers = FOAM })
+end
 
 local function dash(kit, to)
   return kit.part("DOUBLE_EDGE", "SlideMonToOffset")({ 0, to[1], to[2], 1, to[3] })
@@ -43,13 +55,22 @@ Moves.AQUA_JET = {
   effect = "QUICK_ATTACK", flags = { kingsRock = true },
   description = "Dashes in a jet of water. It always goes first.",
   standIn = "QUICK_ATTACK",
-  -- The user shoots off in a splash and bursts on the target.
+  install = function(_, load)
+    jet, pieces = load("newmoves.AquaJet"), load("newmoves.Pieces")
+    jet.install()
+    pieces.install()
+  end,
+  -- Water coils round the user, which flies wrapped in a jet of it and
+  -- bursts on the target.  The game plays one sound at a time on each of
+  -- its two players: Gust's is on the second, so it goes over the water.
   anim = function(kit)
     return kit.script({
-      kit.sound("SE_M_DIVE", "user"), spray(kit, "user", 2),
-      dash(kit, { 72, -28, 7 }), spray(kit, "user", 3),
-      kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 4, 8), spray(kit, "target", 4),
-      kit.delay(6), back(kit, 6),
+      kit.sound("SE_M_WHIRLPOOL", "user"), jet.coil(), kit.delay(jet.CHARGE - 3),
+      kit.sound("SE_M_HYDRO_PUMP", "user"), kit.sound("SE_M_GUST2", "both"),
+      jet.jet(), dash(kit, { 72, -28, jet.FLIGHT }),
+      { op = "invisible", battler = "attacker" }, spray(kit, "user", 3), { op = "visible", battler = "attacker" },
+      kit.sound("SE_M_VITAL_THROW2"), impact(), jet.burst(), kit.shake("target", 5, 10), kit.delay(4),
+      kit.sound("SE_M_WATERFALL"), spray(kit, "target", 3), kit.delay(8), back(kit, 7),
     })
   end,
 }

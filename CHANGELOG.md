@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Struggle Bug has a new animation: thin rays of green light shoot out of the user, hang round it and close in on the target together.
+- Aqua Jet has a new animation and new sounds: water coils round the user, which flies inside a jet of water and bursts on the target.
+
 ## 1.0.1 (2026-12-26)
 
 - The game's OPTION screen has an ADVANCE MOVES row, with the options of every part installed on one page. A change that waits for the next start of the game says NEXT START. The options are still in MODS too, with the same values.

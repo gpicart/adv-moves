@@ -86,7 +86,10 @@ All 75 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
 
    Sounds go by name (`se = "SE_M_COMET_PUNCH"`, from the engine's
    `se_ids.lua`): the numbers differ between Hoenn's games and FireRed and
-   LeafGreen. Ruby and Sapphire lack many of Emerald's sheets: use only
+   LeafGreen. A sound cuts the one before it on the same player, and nearly
+   all are on the first; `SE_M_GUST`, `SE_M_GUST2`, `SE_M_TAKE_DOWN`,
+   `SE_M_TWISTER` and `SE_M_SKY_UPPERCUT` are on the second, so they go over
+   another. Ruby and Sapphire lack many of Emerald's sheets: use only
    sheets the five games have.
 
    A script is a list of steps, so a move can also write its own. The

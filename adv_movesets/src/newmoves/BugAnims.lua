@@ -1,5 +1,6 @@
 -- Animations of the new Bug moves (docs/dev/new-moves.md, AnimKit.lua).
 local Pieces = require((...):gsub("BugAnims$", "Pieces"))
+local BugRays = require((...):gsub("BugAnims$", "BugRays"))
 local piece = Pieces.piece
 
 local Anims = {}
@@ -86,18 +87,26 @@ function Anims.uTurn(kit)
   }, { colors = { IMPACT = green(kit) } })
 end
 
--- The user struggles on its place, shaking green, and then throws itself
--- at the target.
+-- The hit where the rays meet: green spikes round a yellow star.
+local MEET = {
+  { points = 13, outer = 30, inner = 13, short = 0.7, color = { 4, 20, 9 } },
+  { points = 11, outer = 24, inner = 12, short = 0.75, angle = 9, color = { 16, 31, 15 } },
+  { points = 9, outer = 19, inner = 9, short = 0.8, angle = 20, color = { 31, 29, 10 } },
+  { points = 8, outer = 13, inner = 6, short = 0.8, color = { 31, 31, 28 } },
+}
+
+-- The user struggles, and thin rays of green light shoot out of it; they
+-- hang in the dusk a moment, then close in on the target all together.
 function Anims.struggleBug(kit)
-  local splat, waves = kit.part("TACKLE", "BasicHitSplat"), kit.part("STRUGGLE", "MovementWaves")
-  local struggle = {}
-  for i = 1, 3 do struggle[i] = { kit.sound("SE_M_BIND", "user"), kit.delay(10) } end
-  return kit.script({
-    kit.task("BlendMonInAndOut", { 0, green(kit), 9, 1, 2 }, 5), kit.task("ShakeMonInPlace", { 0, 4, 0, 12, 3 }),
-    waves({ 0, 0, 2 }), waves({ 0, 1, 2 }), struggle, kit.wait(),
-    Pieces.dash(kit, { splat({ -8, -6, 1, 1 }), kit.sound("SE_M_DOUBLE_SLAP"), kit.shake("target", 4, 12), kit.delay(5),
-      splat({ 10, 8, 1, 1 }), kit.sound("SE_M_DOUBLE_SLAP"), kit.flash(green(kit), { speed = 2 })[1], kit.delay(5) }),
-  }, { colors = { IMPACT = green(kit), MOVEMENT_WAVES = kit.rgb(7, 18, 3) } })
+  local ticks = {}
+  for i = 1, 2 do ticks[i] = { kit.sound("SE_M_RAZOR_WIND2"), kit.delay(3) } end
+  return kit.script(dusk(kit, {
+    kit.delay(6), kit.task("ShakeMonInPlace", { 0, 3, 0, 10, 2 }), kit.sound("SE_M_SWIFT", "user"),
+    BugRays.step(), kit.delay(20), kit.sound("SE_M_BUBBLE_BEAM2", "both"),
+    kit.delay(BugRays.ARRIVE - 25), kit.shake("target", 2, 6), ticks,
+    kit.sound("SE_M_SPIT_UP"), Pieces.star({ x = 0, y = 0, frames = 3, hold = 5, fade = 7, layers = MEET }),
+    kit.shake("target", 5, 12), kit.flash(green(kit), { speed = 2 })[1],
+  }))
 end
 
 return Anims
