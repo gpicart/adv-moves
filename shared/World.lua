@@ -17,10 +17,20 @@ function World.regions(find)
   return type(regions) == "function" and regions() or {}
 end
 
+-- What that mod says of the badges, Johto's too, which has no row among the
+-- regions: has(n) of the region the player is in, count() of all of them.
+-- nil without it, and with a version that does not say.
+local function seaBadges(find)
+  local found = type(find) == "function" and find("adv_across_the_sea")
+  return type(found) == "table" and found.exports and found.exports.badges or nil
+end
+
 -- hasBadge(n): whether the player has badge `n` (1 to 8) of the game, or of
 -- the region they are in.
 function World.badgeAsker(find)
   return function(n)
+    local sea = seaBadges(find)
+    if sea then return sea.has(n) end
     local here = World.regions(find)[1]
     if here then return here.hasBadge(n) end
     local Flags, store = badgeFlags()
@@ -28,10 +38,18 @@ function World.badgeAsker(find)
   end
 end
 
--- How many badges the player has, of every region.
+-- How many badges the player has, of every region with a game.
 function World.badgeCount()
   local Flags, store = badgeFlags()
   return store and Flags.countBadges(store) or 0
+end
+
+-- The same as a function, with Johto's among them.
+function World.badgeCounter(find)
+  return function()
+    local sea = seaBadges(find)
+    return sea and sea.count() or World.badgeCount()
+  end
 end
 
 -- With A Tale Across the Sea, the region a map is of (a row of
