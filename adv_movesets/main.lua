@@ -154,6 +154,17 @@ local function applyMovesets(mod, load, newMoves)
   return true
 end
 
+-- The moves of a Pokemon's pre-evolutions (src/LineMoves.lua), with either
+-- MOVESETS.  Returns the reader of the full lists.
+local function installLineMoves(load)
+  local LineMoves, Pokemon = load("LineMoves"), require("src.core.game3.pokemon")
+  local reader = LineMoves.reader(Pokemon)
+  LineMoves.install({
+    Pokemon = Pokemon, MoveLearn = require("src.core.game3.move_learn"), Patch = load("shared.Patch"),
+  }, reader)
+  return reader
+end
+
 -- The new TMs in the marts.
 local function installTmShops(mod, load, state)
   local World = load("shared.World")
@@ -209,6 +220,10 @@ local function publish(mod, load, state)
   exports.modernMoves = function() return state.moveData end
   exports.Movesets = load("Movesets")
   exports.movesets = function() return state.movesets end
+  -- What the player's Pokemon of a species can learn by level, its
+  -- pre-evolutions' moves too: { { level, move number }, ... } by level.
+  -- Pokemon.learnset stays the species' own list.
+  exports.lineMoves = state.line.rows
   -- The new moves: records[id], byNumber[number]; whether Pokemon learn them.
   exports.NewMoves = state.newMoves
   exports.newMoves = function() return state.newMoves.on end
@@ -232,6 +247,7 @@ return function(mod)
   state.moveData = applyMoveData(mod, load)
   state.newMoves = applyNewMoves(mod, load)
   state.movesets = applyMovesets(mod, load, state.newMoves)
+  state.line = installLineMoves(load)
   state.machines = installMachines(mod, load, state.newMoves, category)
   installTmShops(mod, load, state)
   state.tutorMoves = installNewTutors(mod, load, state.newMoves)

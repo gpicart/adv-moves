@@ -1,6 +1,7 @@
 -- The Pokedex's moves page: every move a species learns by level, with its
 -- category, type, power and accuracy (gpicart's pick, 2026-12-24).  The
--- list is the engine's own, so it is right with MOVESETS on or off.
+-- list is what its Pokemon learn as the game is now, MOVESETS on or off,
+-- pre-evolutions' moves included (Advance Movesets' lineMoves).
 --
 -- This file is the page itself, the same in every game.  How each Pokedex
 -- opens it, and says that it is there, is in DexFrlg.lua and DexRse.lua.
