@@ -2,29 +2,29 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-**Gen 3 with the battles of today.** For Ruby, Sapphire, Emerald, FireRed and LeafGreen.
+Brings moves, types and items from the later games to Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 
-[See it in pictures](https://github.com/gpicart/adv-moves/releases/latest/download/advance-moves-pictures.png)
+[Pictures](https://github.com/gpicart/adv-moves/releases/latest/download/advance-moves-pictures.png)
 
-## What you get
+## Features
 
-- **The physical/special split.** Each move is physical or special by itself, and a mark in the move box tells you which.
-- **The Fairy type**, with its matchups, its Pokemon and its own icon.
-- **75 new moves**, from Moonblast and Play Rough to Scald, U-turn and Trick Room, each with its own effect and animation. Pokemon learn them by level, from 49 new TMs and from five tutors.
-- **Movesets from the latest games**, with today's power, accuracy and PP.
-- **Eleven held items** of the later games, from Life Orb to Focus Sash, a second clerk who sells them, and a bag that never fills up.
-- **No more wasted TMs.** They can be used again and again, and so can the tutors. RELEARN in the party menu brings back a forgotten move for free, and the Pokedex shows what each Pokemon learns.
-- **Mr. EV, Mr. IV and Mrs. Nature**, a family in Mauville or Celadon City who train your Pokemon's EVs, IVs and nature, for a price.
+- Physical/special split. Each move is physical or special on its own, and an icon in battle shows which.
+- Fairy type, with its matchups, its Pokemon and its icon.
+- 75 new moves, such as Moonblast, Play Rough, Scald, U-turn and Trick Room, with their effects and animations. Pokemon learn them by level, from 49 new TMs and from five tutors.
+- Movesets, power, accuracy and PP from the latest games.
+- Eleven held items, such as Life Orb and Focus Sash. A second clerk sells them. The bag no longer fills up.
+- TMs and tutors can be used as many times as you want. RELEARN in the party menu teaches forgotten moves for free. The Pokedex shows what each Pokemon learns.
+- Mr. EV, Mr. IV and Mrs. Nature change your Pokemon's EVs, IVs and nature for money. They are in Mauville or Celadon City.
 
-Everything is on from the start, and every part has its own option in MODS.
+Everything is on by default. You can turn each part off in MODS.
 
 ## The mods
 
-Advance Moves is a pack of five mods, and each one also works alone. Their pages have all the details:
+Advance Moves is a pack of five mods. You can also install them one by one. Each page has the details:
 
 | Mod | What it does |
 | --- | --- |
-| [Advance Split](https://github.com/gpicart/adv-moves/blob/main/adv_split/README.md) | The physical/special split and its mark |
+| [Advance Split](https://github.com/gpicart/adv-moves/blob/main/adv_split/README.md) | The physical/special split and its icon |
 | [Advance Fairy](https://github.com/gpicart/adv-moves/blob/main/adv_fairy/README.md) | The Fairy type |
 | [Advance Movesets](https://github.com/gpicart/adv-moves/blob/main/adv_movesets/README.md) | Movesets, move numbers, and the new moves with their TMs and tutors ([the whole list](https://github.com/gpicart/adv-moves/blob/main/docs/new-moves.md)) |
 | [Advance Items](https://github.com/gpicart/adv-moves/blob/main/adv_items/README.md) | The held items, the second clerk and the bag |
@@ -43,13 +43,13 @@ Want only one part? Download that mod's zip and leave the pack out. Switching on
 
 It does not run beside `types_mod_gen1recomp`, which also adds the Fairy type.
 
-## Plays well with
+## Works with
 
-None of these is needed, and all of them work together:
+These are optional:
 
-- [Advance Challenge](https://github.com/gpicart/adv-challenge): bosses who use the new moves and items against you.
-- [Advance Dex](https://github.com/gpicart/adv-dex): a new Pokedex that shows them too.
-- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in one game, with the shops, the tutors and the family in both.
+- [Advance Challenge](https://github.com/gpicart/adv-challenge): difficulty options. The bosses use the new moves and items.
+- [Advance Dex](https://github.com/gpicart/adv-dex): a new Pokedex that shows the new moves.
+- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in the same save. The shops, tutors and Mr. EV's family are in both.
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
