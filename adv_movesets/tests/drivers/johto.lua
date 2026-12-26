@@ -4,8 +4,9 @@
 --     ../adv-across-the-sea/adv_across_the_sea
 -- That mod's `johto` branch, and FireRed imported in the same identity
 -- already.  Talks to the clerk of every gym town with the other regions'
--- badges, and then with the town's; to Goldenrod's; finds each tutor only
--- with enough badges, and is taught by the first one.  Pictures in
+-- badges, and then with the town's; to Goldenrod's; to the second
+-- clerk of Advance Items, there from three badges; finds each tutor only with
+-- enough badges, and is taught by the first one.  Pictures in
 -- POKEPORT_SHOT_DIR.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
@@ -134,10 +135,26 @@ local function store()
   leave()
 end
 
-local function tutorAt(map)
+local function tutorAt(map, owner)
   for _, def in ipairs(E.Objects.runtimeByMap[map] or {}) do
-    if def.owner == OWNER then return def end
+    if def.owner == (owner or OWNER) then return def end
   end
+end
+
+-- Advance Items' second clerk, from three badges on, Johto's among them.
+local function secondClerk()
+  local map = "JO_VIOLET_MART"
+  badges(2, 0)
+  go(map, 4, 2, "left")
+  check(not tutorAt(map, "adv_items"), map .. ": no second clerk with two of Johto's badges")
+  go("JO_VIOLET_CENTER", 7, 7, "up")
+  badges(3, 0)
+  go(map, 4, 2, "left")
+  check(tutorAt(map, "adv_items"), map .. ": there with three")
+  shot("clerk")
+  check(newTms() == 0 and #E.Shop._items > 5, "and sells things to hold, no TMs")
+  shot("clerk_shop")
+  leave()
 end
 
 local function tutors()
@@ -187,6 +204,7 @@ return function(game)
   local ok, err = xpcall(function()
     towns()
     store()
+    secondClerk()
     tutors()
     lesson()
   end, debug.traceback)
