@@ -44,6 +44,10 @@ Moves.STRUGGLE_BUG = {
   effect = "SPECIAL_ATTACK_DOWN_HIT", chance = 100,
   description = "Resists the foes. Lowers their SP. ATK.",
   standIn = "SILVER_WIND",
+  install = function(_, load)
+    load("newmoves.Pieces").install()
+    load("newmoves.BugRays").install()
+  end,
   anim = Anims.struggleBug,
 }
 

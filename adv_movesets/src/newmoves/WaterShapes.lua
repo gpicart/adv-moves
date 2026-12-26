@@ -1,5 +1,5 @@
--- Water drawn pixel by pixel, for Scald's jet and Aqua Tail's tail: the
--- games' sheets have only round drops, which in a row look like a beam.
+-- Water drawn pixel by pixel, for Scald's jet, Aqua Tail's tail and Aqua Jet
+-- (AquaJet.lua): the games' sheets have only round drops, which in a row look like a beam.
 -- Foam and streaks run along a curved line whose edges break up; the tail
 -- is dark inside, with the water round it.  Each is one sprite with a
 -- callback of its own that draws itself.
@@ -127,13 +127,19 @@ local function drawn(sprites, shape)
   end
 end
 
+-- Adds to the engine's movements one that draws shape(sprite, frame).
+function WaterShapes.callback(name, shape)
+  require("src.core.game3.battle.anim_callbacks")[name] =
+    drawn(require("src.core.game3.battle.anim_sprites"), shape)
+end
+
 function WaterShapes.install()
   local callbacks = require("src.core.game3.battle.anim_callbacks")
   local sprites = require("src.core.game3.battle.anim_sprites")
-  callbacks[JET] = drawn(sprites, function(s, frame)
+  WaterShapes.callback(JET, function(s, frame)
     return WaterShapes.jetAt(frame, s._op.frames, s._targetX - s.x, s._targetY - s.y)
   end)
-  callbacks[TAIL] = drawn(sprites, function(s, frame)
+  WaterShapes.callback(TAIL, function(s, frame)
     return WaterShapes.tailAt(frame, s._vm.isReversed and -1 or 1)
   end)
   callbacks[DROP] = function(s)
@@ -146,15 +152,16 @@ function WaterShapes.install()
   end
 end
 
-local function step(name, who, x, frames)
+-- A step for kit.script with one of those, `x` pixels before `who`.
+function WaterShapes.step(name, who, x, frames)
   return { op = "createsprite", template = "", callback = name, noGfx = true, animBattler = who,
     subpriority = 8, w = 8, h = 8, args = { x, 0 }, frames = frames }
 end
 
-function WaterShapes.tail() return step(TAIL, "target", 0) end
+function WaterShapes.tail() return WaterShapes.step(TAIL, "target", 0) end
 
 -- `frames`: how long the user keeps it up.
-function WaterShapes.jet(frames) return step(JET, "attacker", 16, frames) end
+function WaterShapes.jet(frames) return WaterShapes.step(JET, "attacker", 16, frames) end
 
 -- Drops that jump out of where the jet lands, most of them back towards the
 -- user, for `count` steps of 3 frames.
