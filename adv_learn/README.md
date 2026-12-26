@@ -17,7 +17,7 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 ## What it changes
 
 - TMs are not used up (REUSABLE TMS), and tutors that teach once, Emerald's and FireRed/LeafGreen's (both regions' with [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)), teach again (REUSABLE TUTORS), also in a save where they already did. Both work at once and can be turned off.
-- RELEARN in the party menu: opens the game's own move relearner on that Pokemon, free, outside battle. The RELEARN option hides it.
+- RELEARN in the party menu: opens the game's own move relearner on that Pokemon, free, outside battle. B goes straight back to the party. The RELEARN option hides it.
 - A moves page in the Pokedex, for caught species: every move it learns by level, with category, type, power and accuracy. In FireRed and LeafGreen it is a third page (A on page 2, whose bottom line says MOVES); in Emerald, Ruby and Sapphire, a MOVES tab after SIZE (START opens it too). The DEX MOVES option hides it.
 - With three badges, a family waits in the Pokemon Center of Mauville City (Ruby, Sapphire, Emerald) or Celadon City (FireRed, LeafGreen). The first time you come in the old man says who they are; from then on they stand by the right wall. Each has a screen that shows the stats as they will be, and you pay only when you confirm a change (TRAINERS).
   - **Mr. EV** (red) moves effort values, 500 a visit: by four, up to 252 a stat and 510 in all. SELECT empties a stat, or fills it with what is left.
