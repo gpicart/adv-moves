@@ -20,8 +20,12 @@ Items.ROWS = {
   { "ROCKY_HELMET", 709, "ROCKY HELMET", 4000, "Hurts the attacker\nthat makes direct\ncontact." },
   -- One word, as SILVERPOWDER: FireRed's marts cut a name at 12 letters.
   { "FAIRYFEATHER", 710, "FAIRYFEATHER", 1000, "A hold item that\nraises the power of\nFAIRY-type moves." },
-  -- The second batch (docs/dev/items-2-plan.md).  711 to 714 and 723 to 740
-  -- are taken by its other items.
+  -- The second batch (docs/dev/items-2-plan.md); its Berries are below.
+  { "AIR_BALLOON", 711, "AIR BALLOON", 4000, "The holder floats\nuntil it is hit by\nan attack." },
+  -- Cut as its name, for the same marts: the engine finds an item by either.
+  { "WEAK_POLICY", 712, "WEAK POLICY", 4000, "A super effective\nhit sharply raises\nATTACK and SP. ATK." },
+  { "FLAME_ORB", 713, "FLAME ORB", 4000, "Burns the holder\nwhile it is in\nbattle." },
+  { "TOXIC_ORB", 714, "TOXIC ORB", 4000, "Badly poisons the\nholder while it is\nin battle." },
   { "HEAT_ROCK", 715, "HEAT ROCK", 4000, "SUNNY DAY lasts\nlonger when the\nholder uses it." },
   { "DAMP_ROCK", 716, "DAMP ROCK", 4000, "RAIN DANCE lasts\nlonger when the\nholder uses it." },
   { "SMOOTH_ROCK", 717, "SMOOTH ROCK", 4000, "SANDSTORM lasts\nlonger when the\nholder uses it." },
@@ -31,6 +35,27 @@ Items.ROWS = {
   { "BIG_ROOT", 721, "BIG ROOT", 4000, "The holder gets more\nHP back from what it\ndrains." },
   { "WIDE_LENS", 722, "WIDE LENS", 4000, "A hold item that\nraises the accuracy\nof moves." },
 }
+
+-- The Berries that weaken a type, 723 to 740.  They go with the held items
+-- in the bag: nobody plants one nor uses it from there.
+Items.BERRIES = {
+  { "OCCA", "FIRE" }, { "PASSHO", "WATER" }, { "WACAN", "ELECTRIC" }, { "RINDO", "GRASS" },
+  { "YACHE", "ICE" }, { "CHOPLE", "FIGHTING" }, { "KEBIA", "POISON" }, { "SHUCA", "GROUND" },
+  { "COBA", "FLYING" }, { "PAYAPA", "PSYCHIC" }, { "TANGA", "BUG" }, { "CHILAN", "NORMAL" },
+  { "CHARTI", "ROCK" }, { "KASIB", "GHOST" }, { "HABAN", "DRAGON" }, { "COLBUR", "DARK" },
+  { "BABIRI", "STEEL" }, { "ROSELI", "FAIRY" },
+}
+Items.FIRST_BERRY = 723
+
+-- The id of the Berry that weakens a type, by the type's name.
+Items.BERRY_OF = {}
+for i, row in ipairs(Items.BERRIES) do
+  local id = row[1] .. "_BERRY"
+  local what = row[2] == "NORMAL" and "Weakens a %s\nmove, once a battle."
+    or "Weakens a super\neffective %s\nmove, once a battle."
+  Items.BERRY_OF[row[2]] = id
+  Items.ROWS[#Items.ROWS + 1] = { id, Items.FIRST_BERRY + i - 1, row[1] .. " BERRY", 1000, what:format(row[2]) }
+end
 
 -- The last one the second clerk sells: the ones after it go on sale with the
 -- clerk's own lists (docs/dev/items-2-plan.md, "The shop").

@@ -112,7 +112,7 @@ local function wrapContact(env)
       return did
     end
     ad:applyHpLoss(user, math.max(1, math.floor(ad:maxHp(user) / 6)))
-    ad:say(ad:displayName(user) .. " was hurt\nby the ROCKY HELMET!")
+    ad:say(env.name(ad, user) .. " was hurt\nby the ROCKY HELMET!")
     M:tryFaintUser()
     return true
   end)
@@ -120,7 +120,7 @@ end
 
 -- env = { Commands, Engine, AdjustRs, HeldItems, Abilities, Patch,
 --         held(battler), use(adapter, battler), isStatus(move), moveNumber(move), moveName(move),
---         text(id, fill), menuBattler(state, id) }
+--         name(adapter, battler), text(id, fill), menuBattler(state, id) }
 function HeldReactions.install(env)
   wrapMenu(env)
   wrapLimits(env)
