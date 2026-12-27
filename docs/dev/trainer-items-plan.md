@@ -1,27 +1,28 @@
-# EV TRAINER and IV TRAINER: plan
+# EV TRAINER, IV TRAINER and NATURE TEA: plan
 
-Two key items that do what MR. EV and MR. IV do, from the bag, without
-going to them ([training-plan.md](training-plan.md)). A part of Advance
+Three key items that do what MR. EV, MR. IV and MRS. NATURE do, from the
+bag, without going to them ([training-plan.md](training-plan.md)). A part of Advance
 Learning (`adv_learn`), for the five games and for every region of A Tale
 Across the Sea.
 
-Status: to be approved. Nothing is coded.
+Status: approved (2026-12-27). Nothing is coded.
 
 ## What gpicart chose (2026-12-27)
 
-- Two key items, one for EVs and one for IVs.
-- Both are given together, after winning the first League.
+- Three key items: one for EVs, one for IVs and one for the nature.
+- They are given together, after winning the first League.
 - Using one costs the same as the person: 500 a Pokemon for EVs, 1,000 for
-  each stat for IVs, and 100 a visit with TRAINERS on CHEAP.
+  each stat for IVs, 500 a Pokemon for the nature, and 100 a visit with
+  TRAINERS on CHEAP.
 
 The rest below is a proposal.
 
 ## Who gives them, and where
 
 In the first Pokemon Center the player walks into after winning a League,
-whichever it is, MR. EV and MR. IV wait by the door, as in their first
-scene. They congratulate the player, give the two items, say how they work
-and leave by the door. It plays once.
+whichever it is, the family waits by the door, as in its first scene. They
+congratulate the player, each gives their item and says how it works, and
+they leave by the door. It plays once.
 
 - A save that has won already gets them the next time it goes into a
   center. Nothing has to be won again.
@@ -51,12 +52,17 @@ enough money, both before the screen.
 | --- | --- | --- |
 | EV TRAINER | 800 | Moves a POKéMON's effort from one stat to another. |
 | IV TRAINER | 801 | Brings out the talent a POKéMON was born with. |
+| NATURE TEA | 802 | A cup of this tea changes the nature of a POKéMON. |
 
 700 to 799 are Advance Moves' items and TMs, 900 on Advance Dex's, 951 on
 A Tale Across the Sea's. A number never changes: the save holds it.
 
+The tea is a key item: it never runs out. Spinda's spots change with it, and
+its screen says so, as MRS. NATURE's does.
+
 Each has a picture of its own in the bag, 24x24, in the colours of its
-person: red for EVs, blue for IVs. They are shown to gpicart before they are
+person: a red dumbbell, a blue glass ball with a star inside, a green cup of
+tea. They are shown to gpicart before they are
 coded.
 
 ## Pull requests
@@ -67,7 +73,7 @@ coded.
 2. **The scene**: the League of each region, old saves, a full pocket, once.
 
 `Visits.lua` already has the price and the visit apart from the talk, and
-the items use both. Without the mod the save loads and the two items do
+the items use both. Without the mod the save loads and the three items do
 nothing.
 
 Drivers, on the five games and on the three regions of A Tale Across the
