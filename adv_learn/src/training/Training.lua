@@ -16,6 +16,7 @@ local function engine()
     Audio = require("src.core.game3.audio"), Flags = require("src.core.game3.scripting.flags"),
     Font = require("src.ui.game3.frlg_font"), Natives = require("src.core.game3.scripting.natives"),
     Objects = require("src.core.game3.objects"), OwSprites = require("src.core.game3.ow_sprites"),
+    ItemsData = require("src.core.game3.items_data"),
     Pokemon = require("src.core.game3.pokemon"), Runtime = require("src.core.game3.runtime"),
     Sounds = require("src.core.game3.se_ids"), Space = require("src.core.game3.scripting.space"),
     Stack = require("src.ui.game3.stack"), Summary = require("src.core.game3.summary_data"),
@@ -41,7 +42,9 @@ local function newStory(mod)
   end
   function story.met() return mod.save:get("familymet") ~= nil end
   function story.meet() mod.save:set("familymet", here()) end
+  function story.given() mod.save:set("familygift", true) end
   function story.forget()
+    mod.save:set("familygift", nil)
     mod.save:set("familymet", nil)
     mod.save:set("familyboat", nil)
   end
@@ -60,16 +63,19 @@ local function badgesOf(mod)
   return function(mapId) return load("Places").badges(World, mod.find, mapId) end
 end
 
+local function isOn(mod)
+  return function() return mod.options:get("trainers") ~= "off" end
+end
+
 local function newPeople(mod, parts, story)
   local World = require(shared .. "World")
   return load("People").new({
     Objects = parts.Objects, OwSprites = parts.OwSprites, Space = parts.Space, Patch = require(shared .. "Patch"),
     kind = KANTO[version()] and "frlg" or "rse",
     bundle = World.scriptBundle, badges = badgesOf(mod), atDoor = atDoor,
-    on = function() return mod.options:get("trainers") ~= "off" end,
-    met = story.met,
+    on = isOn(mod), met = story.met, isGiftDue = load("Carrying").giftAsker(mod, parts), items = load("Items").ROWS,
     toText = parts.TextIR.fromAscii,
-  }, load("Family"), load("Meeting"))
+  }, load("Family"), load("Meeting"), load("Gift"))
 end
 
 -- What the screens ask of the engine.
@@ -136,17 +142,30 @@ local function newVisits(mod, parts, story)
   }, load("Family"))
 end
 
+-- The calls that end the two scenes.
+local function installEndings(parts, story, people)
+  local function here() return require(shared .. "World").currentMap() end
+  parts.Natives.ALLOW["native:" .. load("Meeting").NATIVE] = function()
+    story.meet()
+    people:settle(here())
+    return false
+  end
+  parts.Natives.ALLOW["native:" .. load("Gift").NATIVE] = function()
+    if not story.met() then story.meet() end
+    story.given()
+    people:leave(here())
+    return false
+  end
+end
+
 function Training.install(mod)
-  local parts, People, Meeting = engine(), load("People"), load("Meeting")
+  local parts, People = engine(), load("People")
   local story = newStory(mod)
   local people, visits = newPeople(mod, parts, story), newVisits(mod, parts, story)
   people:installLooks()
   visits:install()
-  parts.Natives.ALLOW["native:" .. Meeting.NATIVE] = function()
-    story.meet()
-    people:settle(require(shared .. "World").currentMap())
-    return false
-  end
+  load("Carrying").install(mod, parts, visits, isOn(mod))
+  installEndings(parts, story, people)
 
   local function enter(event)
     local bundle = parts.Space.bundle
@@ -157,7 +176,7 @@ function Training.install(mod)
   mod.events:on("map.entered", enter)
   mod.events:on("map.reloaded", enter)
   return { Family = load("Family"), People = People, Natures = load("Natures"), Stats = load("Stats"),
-    Talent = load("Talent"), forget = story.forget }
+    Talent = load("Talent"), Items = load("Items"), Gift = load("Gift"), forget = story.forget }
 end
 
 return Training

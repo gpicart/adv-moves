@@ -15,7 +15,7 @@ Brings moves, types and items from the later games to Ruby, Sapphire, Emerald, F
 - Evolving early costs no moves. An evolved Pokemon still learns the level-up moves of its pre-evolutions: Ninetales gets Vulpix's Will-O-Wisp. 86 Pokemon are also offered a move when they evolve, as in the later games: Bullet Punch for Scizor.
 - Forty-one held items, such as Life Orb, Focus Sash and Air Balloon. A second clerk sells them, more with each badge. The bag no longer fills up.
 - TMs and tutors can be used as many times as you want. RELEARN in the party menu teaches forgotten moves for free. The Pokedex shows what each Pokemon learns.
-- Mr. EV, Mr. IV and Mrs. Nature change your Pokemon's EVs, IVs and nature for money. They are in Mauville or Celadon City.
+- Mr. EV, Mr. IV and Mrs. Nature change your Pokemon's EVs, IVs and nature for money. They are in Mauville or Celadon City, and after the League they give you three key items that do the same anywhere.
 
 Everything is on by default. You can turn each part off in the game's OPTION screen, under ADVANCE MOVES. Some changes count from the next start of the game: the row says NEXT START.
 

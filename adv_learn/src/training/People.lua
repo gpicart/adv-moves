@@ -9,9 +9,10 @@ local TAG = "adv_learn.training"
 local FACE_DOWN, FACE_LEFT, ELEVATION = 8, 9, 3
 
 -- env = { Objects, OwSprites, Space, Patch, kind ("rse" or "frlg"),
---         bundle(), badges(mapId), on(), met(), atDoor(), toText(s) }
-function People.new(env, Family, Meeting)
-  return setmetatable({ env = env, family = Family, meeting = Meeting }, People)
+--         bundle(), badges(mapId), on(), met(), atDoor(), toText(s),
+--         isGiftDue(), whether they have the items to give }
+function People.new(env, Family, Meeting, Gift)
+  return setmetatable({ env = env, family = Family, meeting = Meeting, gift = Gift }, People)
 end
 
 function People.key(id) return People.OWNER .. ":" .. id end
@@ -81,22 +82,55 @@ function People:settle(mapId)
   end
 end
 
--- On entering a map.  The meeting waits for whoever comes in by the door;
--- from upstairs, or continuing a save, they are at the wall already.
+function People:localIds(mapId)
+  local ids = {}
+  for i, def in ipairs(ours(self.env, mapId)) do ids[i] = def.localId end
+  return ids
+end
+
+-- By the door with the items, in any center.
+function People:bringGift(mapId)
+  local env = self.env
+  self:place(mapId, self.meeting.CELLS, FACE_DOWN)
+  self.gift.prepare(self.meeting, env.bundle(), mapId, self:localIds(mapId), self.family.MEETING[2], env)
+end
+
+-- When the screen is black, after the gift: gone, or at the wall where that
+-- is their center.
+function People:leave(mapId)
+  self:remove(mapId)
+  self.gift.withdraw(self.meeting, self.env.bundle(), mapId)
+  self:stay(mapId)
+end
+
+function People:stay(mapId)
+  local wall = self.family.wallAt(mapId)
+  if not wall or self.env.badges(mapId) < self.family.BADGES then return end
+  self:place(mapId, self:wallCells(wall), FACE_LEFT)
+end
+
+function People:meet(mapId)
+  local env, wall = self.env, self.family.wallAt(mapId)
+  self:place(mapId, self.meeting.CELLS, FACE_DOWN)
+  self.meeting.prepare(env.bundle(), mapId, self:localIds(mapId), self:wallCells(wall), self.family.MEETING, env.toText)
+end
+
+-- On entering a map.  The meeting and the gift wait for whoever comes in by
+-- the door; from upstairs, or continuing a save, they are at the wall already.
 function People:enter(mapId)
   local env, wall = self.env, self.family.wallAt(mapId)
   local bundle = env.bundle()
-  if not wall or not bundle then return end
+  if not bundle or not (wall or self.gift.isCenter(mapId)) then return end
   self:remove(mapId)
   self.meeting.withdraw(bundle, mapId)
-  if not env.on() or env.badges(mapId) < self.family.BADGES then return end
+  self.gift.withdraw(self.meeting, bundle, mapId)
+  if not env.on() then return end
   self:dress()
-  local meets = not env.met() and env.atDoor()
-  self:place(mapId, meets and self.meeting.CELLS or self:wallCells(wall), meets and FACE_DOWN or FACE_LEFT)
-  if not meets then return end
-  local ids = {}
-  for i, def in ipairs(ours(env, mapId)) do ids[i] = def.localId end
-  self.meeting.prepare(bundle, mapId, ids, self:wallCells(wall), self.family.MEETING, env.toText)
+  if self.gift.isCenter(mapId) and env.atDoor() and env.isGiftDue() then return self:bringGift(mapId) end
+  if wall and not env.met() and env.atDoor() and env.badges(mapId) >= self.family.BADGES then
+    return self:meet(mapId)
+  end
+  self:stay(mapId)
 end
 
 return People

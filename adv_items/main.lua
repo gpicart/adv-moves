@@ -207,9 +207,9 @@ end
 
 -- The new items' pictures.
 local function installItemIcons(load)
-  local Icons, ItemsData = load("Icons"), require("src.core.game3.items_data")
+  local Icons, ItemsData = load("shared.Icons"), require("src.core.game3.items_data")
   local env = {
-    Patch = load("shared.Patch"), art = load("IconArt"), byNumber = load("Items").BY_NUMBER,
+    Patch = load("shared.Patch"), tag = "adv_items.icons", art = load("IconArt"), byNumber = load("Items").BY_NUMBER,
     love = function() return love end,
     toNumber = function(id) return ItemsData.toNumericId(id) or tonumber(id) end,
   }

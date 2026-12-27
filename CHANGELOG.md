@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Three key items do what MR. EV's family does, wherever you are: EV TRAINER, IV TRAINER and NATURE TEA. After you win a League, Kanto's, Hoenn's or Johto's, the family waits for you by the door of the first Pokemon Center you walk into and gives you the three; a save that had already won gets them too. USE in the bag, or SELECT with the item registered. They cost the same as the family, never run out, and follow the TRAINERS option.
 - The bag has a HELD ITEMS pocket, second after ITEMS, for the items a Pokemon holds: the games' own and the new ones. GIVE from the party opens the bag on it. The save stays the same, so turning it off or playing without the mod puts them back in ITEMS. HELD POCKET option, ON by default.
 - The second clerk asks what you want and opens one of four lists: BATTLE ITEMS, TYPE ITEMS, BERRIES or POKé BALLS. The lists grow with the badges, from 34 things with three to 74 with seven; the new items are on them, and so are Scope Lens, White Herb and the Lum, Salac, Liechi and Petaya Berries. Choice Band, Choice Specs, Choice Scarf, Life Orb, Focus Sash, Expert Belt, Assault Vest and Rocky Helmet now wait for the sixth badge; who has one keeps it.
 - The second clerk has dark hair and a purple apron, to be told apart from the other one.
