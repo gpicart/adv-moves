@@ -14,9 +14,18 @@ local function check(cond, msg)
   print((cond and "PASS " or "FAIL ") .. version .. ": " .. msg)
 end
 
+-- The rows with a picture: the ones on sale.
+local function drawn(Items)
+  local rows = {}
+  for _, row in ipairs(Items.ROWS) do
+    if row[2] <= Items.LAST_SOLD then rows[#rows + 1] = row end
+  end
+  return rows
+end
+
 local function checkImages(Items)
   local Kanto, seen = require("src.ui.game3.bag_chrome"), {}
-  for _, row in ipairs(Items.ROWS) do
+  for _, row in ipairs(drawn(Items)) do
     local image = Kanto.iconImage(row[2])
     check(image and image:getWidth() == 24 and image:getHeight() == 24 and not seen[image],
       row[1] .. " has a picture of its own")
@@ -26,7 +35,7 @@ end
 
 local function shop(game, Items)
   local Shop, list = require("src.ui.game3.shop_menu"), {}
-  for _, row in ipairs(Items.ROWS) do list[#list + 1] = row[2] end
+  for _, row in ipairs(drawn(Items)) do list[#list + 1] = row[2] end
   list[#list + 1] = 186
   Shop.show({ items = list, session = require("src.core.game3.runtime").getSession() })
   U.wait(60)

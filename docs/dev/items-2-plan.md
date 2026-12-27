@@ -4,7 +4,7 @@ Twelve more held items of the later games, the eighteen Berries that weaken
 a super effective hit, and a clerk who also sells what the bosses hold. The
 first batch is [items-plan.md](items-plan.md).
 
-Status: proposed (2026-12-27); nothing coded.
+Status: agreed (2026-12-27); PR 1 below is the first one coded.
 
 ## What gpicart asked for (2026-12-27)
 
@@ -12,6 +12,8 @@ Status: proposed (2026-12-27); nothing coded.
   change battles most, and the eighteen Berries.
 - Proposed with it: the Gen 3 items the bosses hold and the second clerk
   does not sell.
+- The clerk's list grows with the badges, so that 74 things do not come at
+  once. The bosses do not follow that scale.
 
 ## The twelve
 
@@ -83,15 +85,28 @@ BATTLE ITEMS, TYPE ITEMS, BERRIES or POKé BALLS, and opens that list.
 
 The last two rows are the Gen 3 items Advance Challenge gives the bosses. The
 game does not give these back after a battle, and a grown Berry sells for
-half its price, so the four stay cheap. The clerk still comes with three
-badges.
+half its price, so the four stay cheap.
+
+The clerk still comes with three badges, and has more to sell with each one
+up to the seventh. As on Crystal, the strongest wait for the sixth:
+
+| Badges | New on the lists | In all |
+| --- | --- | --- |
+| 3 | Muscle Band, Wise Glasses, Leftovers, Shell Bell, Eviolite, Big Root, Wide Lens, White Herb, Lum Berry; the type items; the balls | 34 |
+| 4 | Scope Lens, the four rocks, Light Clay, Power Herb | 41 |
+| 5 | the eighteen Berries | 59 |
+| 6 | Choice Band, Specs and Scarf, Life Orb, Focus Sash, Expert Belt, Assault Vest, Rocky Helmet | 67 |
+| 7 | Air Balloon, Weakness Policy, Flame Orb, Toxic Orb, Salac, Liechi and Petaya Berry | 74 |
+
+Those of the sixth badge are sold from the third today. Who has one keeps it.
 
 A picture of the clerk's question goes to gpicart before it is coded.
 
 ## The bosses
 
 Advance Challenge gives items by a rule (`BossItems.lua`), from the third
-badge on, only those the game has. Added to it, after the items exist:
+badge on, only those the game has. The shop's badges are not the bosses': one
+may hold what the clerk does not sell yet. Added to it, after the items exist:
 
 - Air Balloon: a Pokemon that takes x4 from Ground, as Magnemite, without
   Levitate.
@@ -108,7 +123,9 @@ badge on, only those the game has. Added to it, after the items exist:
 Read, to be proved in each pull request:
 
 - `battle.charge_required` is a hook: answering false makes a charging move
-  strike at once. `battle.accuracy` is one too, with the final accuracy.
+  strike at once. `battle.accuracy` is one too, with the final accuracy. Both
+  are given copies of the battlers, without what they hold now: who is acting
+  is taken from `Engine.resolveMove` (seen in PR 1).
 - Weather and screens take their length from `Capabilities`
   (`weatherDefaultTurns`, `screenDefaultTurns`); Rain Dance and the others
   call `adapter:setWeather(kind, turns)`.
@@ -134,13 +151,13 @@ Read, to be proved in each pull request:
    Substitute, moves of several hits, Trick, Knock Off, Baton Pass.
 3. **The Berries.**
 4. **Icons.** The thirty, 24x24, traced from the official ones.
-5. **The shop.** The clerk's question, the lists, the prices.
+5. **The shop.** The clerk's question, the lists, the badges, the prices.
 6. **The bosses**, in Advance Challenge, with the AI simulator before and
    after.
 
 2 and 3 need 1. 4 needs only the thirty numbers, which 1 registers. 5 needs
 1 to 3, so nothing on sale does nothing; 6 needs 5, so no boss holds what
-the player cannot buy. Each runs its drivers on the five games and writes its
+is never sold. Each runs its drivers on the five games and writes its
 lines in the README and the CHANGELOG.
 
 Code rule: one job per function, 40 lines at most.
