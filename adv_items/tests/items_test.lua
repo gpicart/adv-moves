@@ -25,7 +25,8 @@ local function testRecords()
     if id == "EVIOLITE" then return nil, "taken" end
     return rec
   end } })
-  same(count, 23, "records")
+  same(Items.BY_NUMBER[740], "ROSELI_BERRY", "the last Berry")
+  same(count, 41, "records")
   same(table.concat(refused), "EVIOLITE (taken)", "a refused one is reported")
   same(Items.BY_NUMBER[703], "LIFE_ORB", "a number's id")
 end
