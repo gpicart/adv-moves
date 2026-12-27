@@ -54,7 +54,7 @@ end
 -- The center, its city and the door between them.
 local function findPlaces(game)
   for map in pairs(E.Space.bundle.events) do
-    if E.Family.wallAt(map) then E.center, E.wall = map, E.Family.wallAt(map) end
+    if E.Family.wallAt(map) and not map:find("^JO_") then E.center, E.wall = map, E.Family.wallAt(map) end
   end
   E.city = E.center:gsub("_POKEMON_CENTER_1F", "")
   for _, warp in ipairs(game.data.maps[E.city].warps) do

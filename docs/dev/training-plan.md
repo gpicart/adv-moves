@@ -68,6 +68,11 @@ With A Tale Across the Sea the family is met in the first region the player
 reaches with three badges of it. In the second one they are already at the
 wall, and say once that they took the boat too.
 
+In Johto (2026-12-27) their place is the Pokemon Center of Goldenrod City, x
+14 as in Celadon, from three badges of Johto. The rules are the same: met
+there, or found there after the boat. The README names it when Johto is
+open. `adv_learn/tests/drivers/training_johto.lua` goes there.
+
 What was seen is kept in the mod's own part of the save. The scene must
 leave the player free whatever happens on the way: a wandering person on the
 path, a warp in from the second floor, a save made in the center.
