@@ -5,11 +5,11 @@
 
 -- `place` and `atStart`: src/shared/OptionsPage.lua.
 local OPTIONS = {
-  { key = "tms", place = 10, type = "toggle", label = "REUSABLE TMS", default = true },
-  { key = "tutors", place = 11, type = "toggle", label = "REUSABLE TUTORS", default = true },
-  { key = "relearn", place = 12, type = "toggle", label = "RELEARN", default = true },
-  { key = "dexmoves", place = 13, type = "toggle", label = "DEX MOVES", default = true },
-  { key = "trainers", place = 14, type = "choice", label = "TRAINERS",
+  { key = "tms", place = 11, type = "toggle", label = "REUSABLE TMS", default = true },
+  { key = "tutors", place = 12, type = "toggle", label = "REUSABLE TUTORS", default = true },
+  { key = "relearn", place = 13, type = "toggle", label = "RELEARN", default = true },
+  { key = "dexmoves", place = 14, type = "toggle", label = "DEX MOVES", default = true },
+  { key = "trainers", place = 15, type = "choice", label = "TRAINERS",
     default = "normal", choices = { { "NORMAL", "normal" }, { "CHEAP", "cheap" }, { "OFF", "off" } } },
 }
 

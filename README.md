@@ -28,7 +28,7 @@ Advance Moves is a pack of five mods. You can also install them one by one. Each
 | [Advance Split](https://github.com/gpicart/adv-moves/blob/main/adv_split/README.md) | The physical/special split and its icon |
 | [Advance Fairy](https://github.com/gpicart/adv-moves/blob/main/adv_fairy/README.md) | The Fairy type |
 | [Advance Movesets](https://github.com/gpicart/adv-moves/blob/main/adv_movesets/README.md) | Movesets, move numbers, and the new moves with their TMs and tutors ([the whole list](https://github.com/gpicart/adv-moves/blob/main/docs/new-moves.md)) |
-| [Advance Items](https://github.com/gpicart/adv-moves/blob/main/adv_items/README.md) | The held items, the second clerk and the bag |
+| [Advance Items](https://github.com/gpicart/adv-moves/blob/main/adv_items/README.md) | The held items, the second clerk, the bag and its pocket for held items |
 | [Advance Learning](https://github.com/gpicart/adv-moves/blob/main/adv_learn/README.md) | Reusable TMs and tutors, RELEARN, the Pokedex's moves page and Mr. EV's family |
 
 ## Installing
