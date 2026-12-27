@@ -27,7 +27,8 @@ end
 function Anims.airSlash(kit)
   local colors = { AIR_WAVE = sky(kit), SPEED_DUST = kit.rgb(16, 24, 31) }
   return kit.script({
-    kit.sound("SE_M_GUST", "user"), Blades.thrown(Blades.AIR), Blades.landing(kit, sky(kit)),
+    kit.sound("SE_M_GUST", "user"), Blades.thrown(Blades.AIR),
+    Blades.landing(kit, sky(kit), "SE_M_RAZOR_WIND", "SE_M_RAZOR_WIND"),
     kit.sound("SE_M_CUT"),
     Pieces.cut({ x = 36, y = -34, toX = -36, toY = 32, frames = 3, hold = 5, fade = 8, wide = 5,
       colors = { { 4, 11, 24 }, { 14, 24, 31 }, { 31, 31, 31 } } }),

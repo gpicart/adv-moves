@@ -1,8 +1,5 @@
 -- The animations of the new Steel moves (docs/dev/new-moves.md, AnimKit.lua).
 -- A sprite is `kit.part`: one of a native move's, with its arguments.
-local Ink = require((...):gsub("SteelAnims$", "Ink"))
-local Pieces = require((...):gsub("SteelAnims$", "Pieces"))
-local GyroRings = require((...):gsub("SteelAnims$", "GyroRings"))
 local Anims = {}
 
 -- A sheet's first frame as it is, 32x32 if no size: no scaling, no frames.
@@ -134,28 +131,27 @@ function Anims.flashCannon(kit)
     THIN_RING = silver, SPARKLE_4 = kit.rgb(28, 30, 31) } })
 end
 
-local STEEL_STAR = {
-  { points = 11, outer = 37, inner = 15, short = 0.62, color = { 5, 6, 10 } },
-  { points = 11, outer = 31, inner = 13, short = 0.62, color = { 19, 22, 28 } },
-  { points = 9, outer = 19, inner = 8, short = 0.7, angle = 13, color = { 31, 31, 31 } },
-}
-
--- The user spins faster and faster inside hoops of steel and rolls into the
--- foe with them.
+-- The user spins inside steel rings, dashes, and the rings go on around
+-- the foe.
 function Anims.gyroBall(kit)
-  local SPIN, HIT, BACK = 34, 14, 11
-  local whirs = {}
-  for i = 1, 2 do whirs[i] = { kit.sound("SE_M_TWISTER", "user"), Ink.rest(kit, SPIN / 2) } end
+  local rings, splat = kit.part("RAPID_SPIN", "RapidSpin"), kit.part("IRON_TAIL", "BasicHitSplat")
+  local slide, back = kit.part("BODY_SLAM", "SlideMonToOffset"), kit.part("BODY_SLAM", "SlideMonToOriginalPos")
+  local function spin(who, times)
+    local out = {}
+    for _ = 1, times do
+      out[#out + 1] = { rings({ who, 0, 32, -32, 40, -4 }), kit.sound("SE_M_TWISTER", who == 0 and "user" or "target"),
+        kit.delay(9) }
+    end
+    return out
+  end
   return kit.script({
-    kit.task("SetGrayscaleOrOriginalPal", { 0, 0 }, 5), GyroRings.steps(SPIN + 9 + HIT + BACK),
-    kit.shake("user", 1, 16), whirs,
-    kit.task("SlideMonToOffset", { 0, 78, -30, 1, 9 }), kit.sound("SE_M_RAZOR_WIND2", "both"), Ink.rest(kit, 9),
-    kit.sound("SE_M_MEGA_KICK2"), kit.sound("SE_M_TAKE_DOWN"),
-    Pieces.star({ x = 0, y = 0, frames = 2, hold = 5, fade = 6, layers = STEEL_STAR }),
-    kit.flash(kit.rgb(31, 31, 31), { speed = 1, strength = 12 })[1], kit.shake("target", 6, HIT), Ink.rest(kit, HIT),
-    kit.task("SlideMonToOriginalPos", { 0, 0, BACK }), kit.wait(),
+    kit.task("SetGrayscaleOrOriginalPal", { 0, 0 }, 5), spin(0, 4),
+    slide({ 0, 30, 0, 0, 4 }), kit.delay(4),
+    splat({ 0, 0, 1, 0 }), kit.sound("SE_M_MEGA_KICK2", "target"), kit.task("ShakeMon2", { 1, 4, 0, 24, 1 }),
+    spin(1, 2), splat({ 8, -8, 1, 1 }), kit.sound("SE_M_COMET_PUNCH", "target"), kit.delay(8),
+    back({ 0, 0, 6 }), kit.wait(),
     kit.task("SetGrayscaleOrOriginalPal", { 0, 1 }, 5),
-  })
+  }, { colors = { RAPID_SPIN = kit.rgb(17, 20, 26), IMPACT = kit.rgb(20, 23, 29) }, behind = "user" })
 end
 
 return Anims

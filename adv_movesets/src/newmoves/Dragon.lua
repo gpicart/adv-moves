@@ -1,8 +1,7 @@
 -- New Dragon moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 
-local Flight, EnergyBall, Pieces  -- of this folder; DUAL_CHOP's `install` loads them
-local dragon  -- PulseDragon.lua, the same with DRAGON_PULSE's
+local Flight, EnergyBall, Shapes, Pieces  -- of this folder; DUAL_CHOP's `install` loads them
 
 local DRAGON_STAR = {
   { points = 11, outer = 36, inner = 15, short = 0.62, color = { 4, 2, 16 } },
@@ -33,21 +32,38 @@ end
 
 local function dualChop(kit) return kit.byTurn(chop(kit, 1), chop(kit, 2)) end
 
--- A dragon of violet light comes out of the user's mouth and goes, winding,
--- into the target, where it bursts.
+-- A ray of pale light that opens towards the target, `steps` steps long: a
+-- puff every frame, two for each step, and the beam's sound again whenever
+-- it dies away.
+local function pulseRay(kit, mouth, steps)
+  local out = {}
+  for i = 1, steps * 2 do
+    out[i] = { Flight.step("RED_BALL", 32, 32, { frames = 15, late = i % 2, from = mouth,
+      to = { "target", i * 7 % 5 - 2, i * 5 % 7 - 3 }, size = { 0.25, 1.2 },
+      draw = Shapes.puff({ 0.62, 0.5, 0.85 }, i * 2.1), sub = 3 }),
+      i % 24 == 1 and kit.sound("SE_M_HYPER_BEAM", "both") or {}, i % 2 == 0 and kit.delay(1) or {} }
+  end
+  return out
+end
+
+-- A violet ball of energy opens at the user's mouth and pours out a ray.
+local RAY = 40
 local function dragonPulse(kit)
-  local mouth, violet = { "ahead", 22, -8 }, kit.rgb(16, 4, 31)
+  local mouth = { "ahead", 22, -8 }
   local burst = kit.part("HEAL_BELL", "BlendThinRingExpanding")
-  local function shade(from, to) return kit.task("BlendBattleAnimPal", { 1, 0, from, to, kit.rgb(1, 0, 5) }, 10) end
+  local function ball(frames, size, alpha)
+    return Flight.step("RED_BALL", 32, 32, { frames = frames, from = mouth, size = size, alpha = alpha,
+      draw = EnergyBall.draw({ 0.55, 0.15, 0.85 }), sub = 5 })
+  end
+  local function shade(from, to) return kit.task("BlendBattleAnimPal", { 1, 1, from, to, 0 }, 10) end
   return kit.script({
-    shade(0, 11), kit.sound("SE_M_DRAGON_RAGE", "user"), kit.flash(violet, { on = "user", speed = 1, times = 2 })[1],
-    Flight.step("RED_BALL", 32, 32, { frames = 22, from = mouth, size = { 0.1, 1.1 },
-      draw = EnergyBall.draw({ 0.55, 0.15, 0.85 }), sub = 5 }), kit.delay(22),
-    kit.sound("SE_M_TWISTER", "both"), dragon.step(), kit.shake("user", 2, 8), dragon.rest(kit, dragon.FLIGHT),
-    kit.sound("SE_M_SELF_DESTRUCT"),
-    Pieces.star({ x = 0, y = 0, frames = 3, hold = 8, fade = 7, layers = DRAGON_STAR }), burst({ 0, 0, 1, 1 }),
-    kit.shake("target", 6, 14), kit.flash(violet, { speed = 2, times = 2 })[1], kit.wait(), shade(11, 0),
-  }, { colors = { THIN_RING = kit.rgb(18, 26, 31) } })
+    shade(0, 11), kit.sound("SE_M_DRAGON_RAGE", "user"),
+    ball(28, { 0.1, 1.4 }), kit.flash(kit.rgb(16, 4, 31), { on = "user", speed = 1, times = 2 })[1], kit.wait(),
+    ball(RAY * 3, { 1.4, 1.4 }), kit.shake("target", 3, 36),
+    pulseRay(kit, mouth, RAY), ball(12, { 1.4, 0.2 }, { 1, 0 }), kit.delay(12),
+    kit.sound("SE_M_SELF_DESTRUCT"), burst({ 0, 0, 1, 1 }),
+    kit.flash(kit.rgb(20, 8, 31), { speed = 2, times = 2 })[1], kit.wait(), shade(11, 0),
+  }, { behind = "target", colors = { THIN_RING = kit.rgb(24, 12, 31) } })
 end
 
 -- The user roars and burning rocks rain from the sky.
@@ -78,7 +94,8 @@ Moves.DUAL_CHOP = {
   standIn = "DRAGON_CLAW",
   install = function(_, load)
     Flight = load("newmoves.Flight")
-    EnergyBall, Pieces = load("newmoves.EnergyBall"), load("newmoves.Pieces")
+    EnergyBall, Shapes = load("newmoves.EnergyBall"), load("newmoves.Shapes")
+    Pieces = load("newmoves.Pieces")
     Flight.install()
     Pieces.install()
   end,
@@ -90,10 +107,6 @@ Moves.DRAGON_PULSE = {
   category = "special",
   description = "A shock wave from the user's gaping mouth.",
   standIn = "DRAGONBREATH",
-  install = function(_, load)
-    dragon = load("newmoves.PulseDragon")
-    dragon.install()
-  end,
   anim = dragonPulse,
 }
 

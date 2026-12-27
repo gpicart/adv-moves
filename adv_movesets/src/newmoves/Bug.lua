@@ -26,7 +26,6 @@ Moves.BUG_BUZZ = {
   effect = "SPECIAL_DEFENSE_DOWN_HIT", chance = 10,
   description = "A damaging buzz that may lower SP. DEF.",
   standIn = "SIGNAL_BEAM",
-  install = function(_, load) load("newmoves.Buzz").install() end,
   anim = Anims.bugBuzz,
 }
 

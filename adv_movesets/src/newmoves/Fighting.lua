@@ -2,7 +2,7 @@
 local Moves = {}
 
 local Flight, EnergyBall  -- of this folder; AURA_SPHERE's `install` loads them
-local whirl  -- Buzz.lua, the same with VACUUM_WAVE's
+local whirl  -- Whirl.lua, the same with VACUUM_WAVE's
 
 -- Steps with the background darkened.
 local function dimmed(kit, steps)
@@ -51,7 +51,7 @@ end
 local function vacuumWave(kit)
   return kit.script(dimmed(kit, {
     kit.sound("SE_M_JUMP_KICK", "user"), kit.lunge(3, 7), kit.delay(3),
-    kit.sound("SE_M_GUST2", "both"), whirl.whirl(), whirl.rest(kit, whirl.FLIGHT),
+    kit.sound("SE_M_GUST2", "both"), whirl.step(), whirl.rest(kit, whirl.FLIGHT),
     kit.sound("SE_M_RAZOR_WIND2"), kit.shake("target", 3, 8), whirl.rest(kit, whirl.CLOSE),
     splat(kit, 0, 0, 0), kit.sound("SE_M_COMET_PUNCH"), kit.shake("target", 5, 6),
     kit.flash(kit.rgb(31, 31, 31), { speed = 1 })[1],
@@ -153,7 +153,7 @@ Moves.VACUUM_WAVE = {
   description = "A wave of vacuum that always strikes first.",
   standIn = "MACH_PUNCH",
   install = function(_, load)
-    whirl = load("newmoves.Buzz")
+    whirl = load("newmoves.Whirl")
     whirl.install()
   end,
   anim = vacuumWave,

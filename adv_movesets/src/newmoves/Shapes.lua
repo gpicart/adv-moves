@@ -67,4 +67,22 @@ function Shapes.stone(color, which)
   end
 end
 
+-- A soft puff of light with a loose curl round it; `turn` is where the curl
+-- starts, in radians.
+function Shapes.puff(color, turn)
+  return function(sprite)
+    at(sprite, function(radius)
+      for _, row in ipairs({ { 1, 0, 0.16 }, { 0.75, 0.35, 0.25 }, { 0.45, 0.85, 0.6 } }) do
+        local r, g, b = pale(color, row[2])
+        love.graphics.setColor(r, g, b, row[3] * sprite.alpha)
+        love.graphics.circle("fill", 0, 0, radius * row[1])
+      end
+      local r, g, b = pale(color, 0.7)
+      love.graphics.setColor(r, g, b, 0.6 * sprite.alpha)
+      local start = turn + sprite.age * 0.3
+      love.graphics.arc("line", "open", 0, 0, radius * 1.1, start, start + 1.8)
+    end)
+  end
+end
+
 return Shapes

@@ -21,11 +21,8 @@ Moves.POWER_GEM = {
   category = "special",
   description = "Attacks with rays of light from shining gems.",
   standIn = "ANCIENTPOWER",
-  install = function(_, load)
-    load("newmoves.Pieces").install()
-    load("newmoves.GemLight").install()
-  end,
   anim = Anims.powerGem,
+  install = function() Anims.installGems(require("src.core.game3.battle.anim_callbacks")) end,
 }
 
 return Moves

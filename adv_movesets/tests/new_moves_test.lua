@@ -220,11 +220,10 @@ end
 
 -- The drawings made of pixels: each one leaves the user, gets to the target
 -- and is over.
-local Blades, Buzz = load("newmoves.Blades"), load("newmoves.Buzz")
-local Dragon, Gems = load("newmoves.PulseDragon"), load("newmoves.GemLight")
+local Blades, Whirl = load("newmoves.Blades"), load("newmoves.Whirl")
 local CROSSING = {
   blades = function(frame, dx, dy) return Blades.thrownAt(frame, dx, dy, Blades.AIR) end,
-  buzz = Buzz.wavesAt, whirl = Buzz.whirlAt, dragon = Dragon.pixelsAt, gems = Gems.pixelsAt,
+  whirl = Whirl.pixelsAt,
 }
 for name, shape in pairs(CROSSING) do
   for _, way in ipairs({ 1, -1 }) do
@@ -236,12 +235,11 @@ for name, shape in pairs(CROSSING) do
     check(landed and frame < 200, name .. " gets to the target and ends")
   end
 end
-local Stones, Shell, Rings = load("newmoves.StoneSpikes"), load("newmoves.Shell"), load("newmoves.GyroRings")
+local Stones, Shell = load("newmoves.StoneSpikes"), load("newmoves.Shell")
 check(#Stones.pixelsAt(34, true) > 500 and #Stones.pixelsAt(34, false) > 500 and not Stones.pixelsAt(80, true),
   "stones on both sides of the target, then none")
 check(#Shell.pixelsAt(12) > #Shell.pixelsAt(0) and #Shell.pixelsAt(60) < #Shell.pixelsAt(12)
   and not Shell.pixelsAt(80), "the shell closes, breaks and is gone")
-check(#Rings.pixelsAt(20, 60, true) > 100 and not Rings.pixelsAt(60, 60, true), "the hoops turn and are gone")
 check(#Blades.darkAt(5, 1) == #Blades.darkAt(5, -1) and not Blades.darkAt(60, 1), "the dark cuts, from either side")
 
 local over = AnimKit.build(function(kit)

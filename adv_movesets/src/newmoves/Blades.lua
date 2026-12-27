@@ -105,12 +105,13 @@ end
 
 function Blades.thrown(colors) return Ink.step(THROWN, { colors = colors }) end
 
--- The steps from there until the last one lands: each goes with a gust, and
--- those before the last shake the target in a flash of `color`.
-function Blades.landing(kit, color)
-  local out = { Ink.rest(kit, Blades.FORM), kit.sound("SE_M_RAZOR_WIND", "user"), Ink.rest(kit, Blades.FLIGHT) }
+-- The steps from there until the last one lands: they leave with the sound
+-- `leave`, and those before the last shake the target in a flash of `color`,
+-- each with the sound `land` if given.
+function Blades.landing(kit, color, leave, land)
+  local out = { Ink.rest(kit, Blades.FORM), kit.sound(leave, "user"), Ink.rest(kit, Blades.FLIGHT) }
   for _ = 2, Blades.COUNT do
-    out[#out + 1] = { kit.sound("SE_M_RAZOR_WIND"), kit.shake("target", 3, 3),
+    out[#out + 1] = { land and kit.sound(land) or {}, kit.shake("target", 3, 3),
       kit.flash(color, { speed = 0, strength = 8 })[1], Ink.rest(kit, Blades.GAP) }
   end
   return out
