@@ -4,6 +4,9 @@
 -- They are the engine's runtime objects, as the second clerk is
 -- (src/Shops.lua): `Tutors.refresh` puts them there on entering a map.
 -- They wear the Black Belt's clothes in another colour.
+local folder = (...):gsub("[^.]+$", "")
+local TutorIntro, TutorVisit = require(folder .. "TutorIntro"), require(folder .. "TutorVisit")
+
 local Tutors = {}
 
 Tutors.OWNER = "adv_movesets.tutors"
@@ -107,10 +110,17 @@ function Tutors.installLook(env, look)
   end)
 end
 
+-- What the tutor of a map says first: the save's first one introduces
+-- themselves.
+local function writeHello(env, bundle, mapId)
+  local intro = not env.story.met() and TutorIntro.text(mapId, Tutors.at(mapId)[1], "asked")
+  bundle.text[Tutors.KEY .. ":hello"] = env.toText(intro or HELLO)
+end
+
 local function installScript(env, bundle)
   if rawget(bundle.scripts, Tutors.KEY) then return end
   local hello, bye = Tutors.KEY .. ":hello", Tutors.KEY .. ":bye"
-  bundle.text[hello], bundle.text[bye] = env.toText(HELLO), env.toText(BYE)
+  bundle.text[bye] = env.toText(BYE)
   bundle.scripts[Tutors.KEY] = {
     { op = "lock" }, { op = "faceplayer" },
     { op = "message", hello }, { op = "waitmessage" }, { op = "callnative", Tutors.NATIVE },
@@ -125,16 +135,33 @@ local function ourTutor(env, mapId)
   end
 end
 
+-- The save's first tutor comes up to who enters by the door.
+local function prepareVisit(env, bundle, mapId)
+  TutorVisit.withdraw(bundle, mapId)
+  if env.story.met() or not env.atDoor() then return end
+  local intro = TutorIntro.text(mapId, Tutors.at(mapId)[1], "visit")
+  if intro then TutorVisit.wait(bundle, mapId, env.toText(intro)) end
+end
+
+-- The tutor of the map as the engine moves them, or nil.
+local function person(env)
+  local def = ourTutor(env, env.currentMap())
+  return def and env.Objects.find(def.localId)
+end
+
 -- On entering or reloading a map: its tutor is there with enough badges.
 function Tutors.refresh(env, mapId)
   local place, bundle = Tutors.at(mapId), env.bundle()
   if not place or not bundle then return end
   local there = ourTutor(env, mapId)
   if env.badges() < Tutors.ROWS[place[1]].badges then
+    TutorVisit.withdraw(bundle, mapId)
     if there then env.Objects.removeRuntimeObject(there.id, Tutors.OWNER) end
     return
   end
   installScript(env, bundle)
+  writeHello(env, bundle, mapId)
+  prepareVisit(env, bundle, mapId)
   env.OwSprites.setObjectPalette(Tutors.GRAPHICS, Tutors.OWNER, env.look.colours, env.look.from)
   if there then return end
   return env.Objects.addRuntimeObject(mapId, {
@@ -142,6 +169,13 @@ function Tutors.refresh(env, mapId)
     graphicsId = Tutors.GRAPHICS, graphics = Tutors.GRAPHICS,
     movementType = FACE_DOWN, rangeX = 0, rangeY = 0, scriptKey = Tutors.KEY,
   }, Tutors.OWNER)
+end
+
+-- The greeting has been read: from now on it is the short one.
+local function meet(env)
+  if env.story.met() then return end
+  env.story.meet()
+  writeHello(env, env.bundle(), env.currentMap())
 end
 
 -- The script's menu: which move, then which Pokemon.  The party menu does
@@ -163,11 +197,19 @@ function Tutors.menu(env, set, done)
 end
 
 -- env = { Objects, OwSprites, Space, Natives, Choice, PartyMenu, look,
---         toText(s), bundle(), badges(), currentMap(), session(), closeMessage() }
+--         toText(s), bundle(), badges(), currentMap(), session(), closeMessage(),
+--         story = { met(), meet() }: whether this save has met a tutor;
+--         atDoor(), and TutorVisit's player, isFree, walk and setResult }
 function Tutors.install(env, set, events)
   env.Natives.ALLOW["native:" .. Tutors.NATIVE] = function(ctx, adapters)
-    return env.Natives.yieldHost(ctx, adapters, function(done) Tutors.menu(env, set, done) end)
+    return env.Natives.yieldHost(ctx, adapters, function(done)
+      meet(env)
+      Tutors.menu(env, set, done)
+    end)
   end
+  TutorVisit.install(setmetatable({
+    tutor = function() return person(env) end, meet = function() meet(env) end,
+  }, { __index = env }))
   local function refresh(event) Tutors.refresh(env, event and event.mapId) end
   events:on("map.entered", refresh)
   events:on("map.reloaded", refresh)

@@ -1,11 +1,12 @@
 -- Driver: the tutors of the new moves in a real Gen 3 game
 -- (tools/driver.sh).
 --   VERSION=emerald|firered|... tools/driver.sh adv_movesets/tests/drivers/tutors.lua
--- Each of the five: absent with a badge too few, there with enough, in our
--- colour, and their menu opens; the first teaches with the buttons, twice,
--- and refuses who can't learn.  Pictures in POKEPORT_SHOT_DIR.  ADV_PHASE=2
--- (after a first run) continues that save in front of a tutor.  Prints
--- PASS/FAIL lines.
+-- The first comes up to the player and introduces themselves, once;
+-- ADV_ASKED=1: not by the door, so on being talked to.  Each of the five:
+-- absent with a badge too few, there with enough, in our colour, and their
+-- menu opens; the first teaches with the buttons, twice, and refuses who
+-- can't learn.  Pictures in POKEPORT_SHOT_DIR.  ADV_PHASE=2 (after a first
+-- run) continues that save in front of a tutor.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
 local version = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -76,7 +77,7 @@ local function tutorHere(place)
 end
 
 local function openMenu(game)
-  for _ = 1, 12 do
+  for _ = 1, 30 do
     if E.Choice.active then break end
     U.tap(game, "a")
     U.wait(30)
@@ -93,8 +94,63 @@ local function finish(game)
   U.wait(20)
 end
 
+-- The first one talked to introduces themselves, page by page, and tells
+-- where the others are; the next time the greeting is one page.
+local function checkIntro(game, place)
+  local pages = {}
+  for visit = 1, 2 do
+    walkTo(game, place)
+    pages[visit] = 0
+    while not E.Choice.active and pages[visit] < 20 do
+      U.tap(game, "a")
+      U.wait(260)  -- a whole page
+      pages[visit] = pages[visit] + 1
+      if visit == 1 then shot(game, "intro" .. pages[visit]) end
+    end
+    finish(game)
+  end
+  check(pages[1] >= 7 and pages[2] <= 3, ("the introduction takes %d presses, the next greeting %d"):format(
+    pages[1], pages[2]))
+end
+
+-- Comes in by the door for the first time in the save: the tutor walks up,
+-- introduces themselves and goes back; the next time in, nobody moves.
+local function checkVisit(game, place)
+  local city = place.map:gsub("_POKEMON_CENTER_1F", "")
+  local door
+  for _, warp in ipairs(game.data.maps[city].warps) do if warp.destMap == place.map then door = warp end end
+  local function busy() return E.Space.getVm():isRunning() end
+  local function comeIn()
+    go(game, city, door.x, door.y + 1)
+    for _ = 1, 200 do
+      U.hold(game, "up", 1)
+      if E.Objects._mapId == place.map then break end
+    end
+    for _ = 1, 150 do if busy() then return true end U.wait(1) end
+  end
+  check(comeIn(), "by the door: the first tutor comes")
+  U.wait(40)
+  shot(game, "visit_walk")
+  for _ = 1, 400 do if E.Message.open then break end U.wait(1) end
+  local Player = require("src.core.game3.player")
+  local tutor = E.Objects.at(Player.cellX, Player.cellY - 1)
+  check(tutor and tutor.def.owner == E.Tutors.OWNER, "and stands in front of the player")
+  for page = 1, 20 do
+    U.wait(260)
+    shot(game, "visit" .. page)
+    U.tap(game, "a")
+    U.wait(10)
+    if not E.Message.open then break end
+  end
+  for _ = 1, 400 do if not busy() then break end U.wait(1) end
+  check(not busy() and tutorHere(place), "then goes back to their place")
+  check(not comeIn(), "the next time in nobody comes")
+end
+
 local function checkPlaces(game)
   local list = places()
+  setBadges(0)
+  if os.getenv("ADV_ASKED") then checkIntro(game, list[1]) else checkVisit(game, list[1]) end
   check(#list == 5, #list .. " places")
   for i, place in ipairs(list) do
     local row = E.Tutors.ROWS[i]
@@ -181,6 +237,12 @@ return function(game)
       local place = places()[1]
       check(E.Objects._mapId == place.map and tutorHere(place), "the tutor is there after continuing")
       shot(game, "continued")
+      walkTo(game, place)
+      U.tap(game, "a")
+      U.wait(260)
+      U.tap(game, "a")
+      U.wait(60)
+      check(E.Choice.active, "and does not introduce themselves again")
       return
     end
     checkTeaching(game, checkPlaces(game)[1])

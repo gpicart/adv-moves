@@ -6,7 +6,7 @@
 -- already.  Talks to the clerk of every gym town with the other regions'
 -- badges, and then with the town's; to Goldenrod's; to the second
 -- clerk of Advance Items, there from three badges; finds each tutor only with
--- enough badges, and is taught by the first one.  Pictures in
+-- enough badges, hears the first one's introduction, and is taught by them.  Pictures in
 -- POKEPORT_SHOT_DIR.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
@@ -157,6 +157,28 @@ local function secondClerk()
   leave()
 end
 
+-- Comes in by the door for the first time in the save: the tutor walks up,
+-- introduces themselves and goes back; the next time in, nobody moves.
+local function introduction()
+  local map = TUTORS[1][1]
+  local function busy() return E.Space.getVm():isRunning() end
+  badges(0, 0)
+  go(map, 7, 8, "up")
+  check(busy(), "by the door: the first tutor comes")
+  for page = 1, 20 do
+    U.wait(260)
+    shot("visit" .. page)
+    U.tap(G, "a")
+    U.wait(60)
+    if not require("src.ui.game3.message").open then break end
+  end
+  for _ = 1, 400 do if not busy() then break end U.wait(1) end
+  check(not busy(), "and goes back")
+  go("JO_VIOLET_CENTER", 7, 7, "up")
+  go(map, 7, 8, "up")
+  check(not busy(), "the next time in nobody comes")
+end
+
 local function tutors()
   for i, place in ipairs(TUTORS) do
     local map, needs = place[1], place[5]
@@ -205,6 +227,7 @@ return function(game)
     towns()
     store()
     secondClerk()
+    introduction()
     tutors()
     lesson()
   end, debug.traceback)

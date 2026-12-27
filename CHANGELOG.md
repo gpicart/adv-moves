@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The first tutor of the new moves you come across in a save walks up to you as you enter the Pokemon Center, introduces themselves and tells you where their four friends in that region are, and that some wait for five badges and others for eight. It happens once.
 - In Ruby, Sapphire and Emerald the new TMs come right after TM50 in the bag, and the HMs last. They were after the HMs.
 - Three key items do what MR. EV's family does, wherever you are: EV TRAINER, IV TRAINER and NATURE TEA. After you win a League, Kanto's, Hoenn's or Johto's, the family waits for you by the door of the first Pokemon Center you walk into and gives you the three; a save that had already won gets them too. USE in the bag, or SELECT with the item registered. They cost the same as the family, never run out, and follow the TRAINERS option.
 - The bag has a HELD ITEMS pocket, second after ITEMS, for the items a Pokemon holds: the games' own and the new ones. GIVE from the party opens the bag on it. The save stays the same, so turning it off or playing without the mod puts them back in ITEMS. HELD POCKET option, ON by default.

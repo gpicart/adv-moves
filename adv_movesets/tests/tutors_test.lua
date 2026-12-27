@@ -3,6 +3,7 @@
 package.path = "./?.lua;" .. package.path
 local function load(name) return require("adv_movesets.src." .. name) end
 local Tutors, Machines, Patch = load("Tutors"), load("Machines"), load("shared.Patch")
+local TutorIntro, TutorVisit = load("TutorIntro"), load("TutorVisit")
 local data, records = load("TeachData"), load("NewMoves").collect(load).records
 local set = Tutors.collect(records)
 
@@ -45,14 +46,18 @@ local function testRegions()
 end
 
 local function world(badges)
-  local w = { badges = badges, painted = 0 }
-  w.bundle = { scripts = {}, text = {} }
+  local w = { badges = badges, painted = 0, met = false, door = false, walks = {} }
+  w.bundle = { scripts = {}, text = {}, events = setmetatable({}, { __index = function(events, map)
+    events[map] = {}
+    return events[map]
+  end }) }
   w.Objects = { runtimeByMap = {} }
   function w.Objects.addRuntimeObject(map, def, owner)
-    def.owner, def.id = owner, 7
+    def.owner, def.id, def.localId = owner, 7, 7
     w.Objects.runtimeByMap[map] = { def }
   end
   function w.Objects.removeRuntimeObject(id) w.removed = id end
+  function w.Objects.find(id) return { localId = id, cellX = 11, cellY = 5 } end
   w.env = {
     Objects = w.Objects, Patch = Patch, look = Tutors.LOOK.rse,
     OwSprites = { get = function(id) return id end, prefetch = function(id) return id end,
@@ -65,6 +70,11 @@ local function world(badges)
     bundle = function() return w.bundle end, badges = function() return w.badges end,
     currentMap = function() return "EM_VERDANTURF_TOWN_POKEMON_CENTER_1F" end,
     session = function() return { party = {} } end,
+    atDoor = function() return w.door end, player = function() return { x = 7, y = 8 } end,
+    isFree = function(_, _, to) return to.y <= 7 and not (to.y == 5 and to.x == 10) and not w.crowded end,
+    walk = function(_, bytes, done) w.walks[#w.walks + 1] = bytes; done() end,
+    setResult = function(_, value) w.result = value end,
+    story = { met = function() return w.met end, meet = function() w.met = true end },
   }
   return w
 end
@@ -111,6 +121,93 @@ local function testMenu()
   end
 end
 
+-- The first tutor of the save introduces themselves, once.
+local function testIntro()
+  local w, handlers = world(8), {}
+  local hello = Tutors.KEY .. ":hello"
+  Tutors.install(w.env, set, { on = function(_, name, fn) handlers[name] = fn end })
+  handlers["map.entered"]({ mapId = "EM_VERDANTURF_TOWN_POKEMON_CENTER_1F" })
+  same(w.bundle.text[hello], TutorIntro.text("EM_VERDANTURF_TOWN_POKEMON_CENTER_1F", 1, "asked"),
+    "the first one's introduction")
+  same(w.met, false, "not met until talked to")
+  w.env.Natives.ALLOW["native:" .. Tutors.NATIVE]({}, {})
+  same(w.met, true, "met once the greeting is read")
+  same(w.bundle.text[hello]:match("^I teach moves") ~= nil, true, "then the short greeting")
+  handlers["map.entered"]({ mapId = "EM_LILYCOVE_CITY_POKEMON_CENTER_1F" })
+  same(w.bundle.text[hello]:match("^I teach moves") ~= nil, true, "and from the others too")
+  w.met = false
+  handlers["map.reloaded"]({ mapId = "JO_LEAGUE_CENTER" })
+  same(w.bundle.text[hello]:find("One is in AZALEA,\none in GOLDENROD,", 1, true) ~= nil, true,
+    "another save: the introduction again, with that region's towns")
+end
+
+-- Coming in by the door: they walk up to the player and back.
+local function testVisit()
+  local map, w, handlers = "EM_VERDANTURF_TOWN_POKEMON_CENTER_1F", world(0), {}
+  w.env.currentMap = function() return map end
+  Tutors.install(w.env, set, { on = function(_, name, fn) handlers[name] = fn end })
+  local function waiting()
+    local scripts = w.bundle.events[map].mapScripts
+    return #(scripts and scripts.onFrame or {})
+  end
+  local function call(name) return w.env.Natives.ALLOW["native:" .. TutorVisit[name]]({}, {}) end
+  handlers["map.entered"]({ mapId = map })
+  same(waiting(), 0, "not by the door: no visit")
+  w.door = true
+  handlers["map.entered"]({ mapId = map })
+  handlers["map.reloaded"]({ mapId = map })
+  same(waiting(), 1, "by the door: one visit")
+  w.crowded = true
+  call("COME")
+  same(w.result .. "," .. #w.walks .. "," .. waiting(), "0,0,0", "no way through: they stay, and it does not repeat")
+  w.crowded = false
+  handlers["map.entered"]({ mapId = map })
+  call("COME")
+  same(w.result, 1, "they come")
+  same(#w.walks[1], 9, "surprised, six steps, looks down, end")
+  same(w.met, false, "not met until they have spoken")
+  call("LEAVE")
+  same(#w.walks[2], 8, "and the same steps back")
+  same(w.met, true, "met")
+  handlers["map.entered"]({ mapId = map })
+  same(waiting(), 0, "once a save")
+end
+
+local function testPath()
+  local function open(_, to) return to.x >= 0 and to.x <= 3 and to.y >= 0 and to.y <= 3 and to.y ~= 1 end
+  same(TutorVisit.path({ x = 0, y = 0 }, { x = 0, y = 3 }, open), nil, "a wall across: no way")
+  local function gap(from, to) return open(from, to) or to.x == 3 and to.y == 1 end
+  local path = TutorVisit.path({ x = 0, y = 0 }, { x = 2, y = 3 }, gap)
+  same(#path, 7, "round it")
+  local there, back = TutorVisit.steps(path)
+  same(there[2] .. "," .. there[5], "19,16", "right, then down")
+  same(back[1] .. "," .. back[7], "19,18", "back: right first, left last")
+end
+
+-- Every place has a region, its tutor is not their own friend, and the
+-- towns named are where the others are.
+local function testFriends()
+  local prefixes = { "EM_", "RU_", "SA_", "FR_", "LG_", "JO_" }
+  for _, prefix in ipairs(prefixes) do
+    local friends = TutorIntro.friends(prefix .. "ANY", 5)
+    same(#friends, 4, prefix .. ": four friends")
+    for tutor, where in ipairs(friends) do
+      local town = where:sub(4)
+      local found
+      for map, place in pairs(Tutors.PLACES) do
+        if map:sub(1, #town) == town then found = place[1] end
+      end
+      same(found, tutor, prefix .. town .. ": whose town it is")
+    end
+  end
+  same(TutorIntro.text("XX_ANY", 1), nil, "no region: no introduction")
+  for _, ending in ipairs({ "asked", "visit" }) do
+    for line in (TutorIntro.text("EM_ANY", 1, ending):gsub("\\p", "\n") .. "\n"):gmatch("(.-)\n") do
+      same(#line <= 38, true, "fits the box: " .. line)
+    end
+  end
+end
+
 local function testMoves()
   local on = true
   local env = { Patch = Patch, on = function() return on end, learners = { BUG_BITE = { [10] = true } },
@@ -138,6 +235,7 @@ local function testLook()
   for family, look in pairs(Tutors.LOOK) do same(#look.from, #look.colours, family .. ": a colour for each") end
 end
 
-testRows(); testRegions(); testPlaces(); testMenu(); testMoves(); testLook()
+testRows(); testRegions(); testPlaces(); testMenu(); testIntro(); testVisit()
+testPath(); testFriends(); testMoves(); testLook()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
