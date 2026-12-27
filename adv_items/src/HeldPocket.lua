@@ -14,8 +14,8 @@ HeldPocket.ID, HeldPocket.LABEL, HeldPocket.PLACE = "HELD_ITEMS", "HELD ITEMS", 
 local FIRST, LAST = 179, 225
 local EVOLVE_ONLY = { [201] = true, [218] = true }
 
--- Their bag has five pockets written in, and draws each one's sign.
-local NOT_YET = { ruby = true, sapphire = true }
+-- Whose bag is another one: src/HeldPocketRuby.lua.
+local RUBY = { ruby = true, sapphire = true }
 
 function HeldPocket.isHeld(number, ours)
   if not number then return false end
@@ -46,7 +46,8 @@ local function installOrder(env)
   env.Patch.wrap(ItemsData, "applyProfile", "adv_items.heldpocket", function(original, version, ...)
     local bag = original(version, ...)
     local order = ItemsData.BAG_POCKET_ORDER
-    if not (NOT_YET[env.gameOf(version)] or env.isLesson() or has(order)) then
+    env.isRuby = RUBY[env.gameOf(version)] == true
+    if not (env.isLesson() or has(order)) then
       table.insert(order, HeldPocket.PLACE, HeldPocket.ID)
     end
     return bag
@@ -63,13 +64,13 @@ local function installLabel(ItemsData)
 end
 
 -- What each pocket shows.  Storing in the PC opens ITEMS and cannot leave
--- it, so there it shows everything.
+-- it, so there it shows everything; Ruby and Sapphire's bag can leave it.
 local function installList(env)
   local Menu = env.BagMenu
   env.Patch.wrap(Menu, "list", "adv_items.heldpocket", function(original, pocket)
     pocket = pocket or Menu.currentPocket()
     if pocket == HeldPocket.ID then return pick(original("ITEMS"), true, env.isHeld) end
-    local isWhole = Menu._location == "itempc" or not has(env.ItemsData.BAG_POCKET_ORDER)
+    local isWhole = (Menu._location == "itempc" and not env.isRuby) or not env.isSplit()
     if pocket ~= "ITEMS" or isWhole then return original(pocket) end
     return pick(original("ITEMS"), false, env.isHeld)
   end)
@@ -102,13 +103,29 @@ function HeldPocket.merge(stored, shown, belongs)
   return taken == #shown and #out == #stored and out or stored
 end
 
+-- Whether a slot is one that the pocket shows.
+local function shownIn(pocket, isHeld)
+  return function(slot)
+    return (tonumber(slot.qty) or 0) > 0 and isHeld(slot.id) == (pocket == HeldPocket.ID)
+  end
+end
+
+-- The stored place of the pocket's `index`th item, for the two that share
+-- ITEMS.
+function HeldPocket.storedIndex(pockets, pocket, index, isHeld)
+  if pocket ~= HeldPocket.ID and pocket ~= "ITEMS" then return nil end
+  local belongs, count = shownIn(pocket, isHeld), 0
+  for i, slot in ipairs(pockets.ITEMS) do
+    if belongs(slot) then count = count + 1 end
+    if count == index then return i end
+  end
+  return nil
+end
+
 -- Runs `action` with only the pocket's own slots where the engine looks for
 -- them, as it moves an item by its position on the screen.
 function HeldPocket.lend(pockets, pocket, isHeld, action)
-  local stored, shown = pockets.ITEMS, {}
-  local function belongs(slot)
-    return (tonumber(slot.qty) or 0) > 0 and isHeld(slot.id) == (pocket == HeldPocket.ID)
-  end
+  local stored, shown, belongs = pockets.ITEMS, {}, shownIn(pocket, isHeld)
   for _, slot in ipairs(stored) do
     if belongs(slot) then shown[#shown + 1] = slot end
   end
@@ -121,16 +138,22 @@ function HeldPocket.lend(pockets, pocket, isHeld, action)
   return result
 end
 
+-- An input of the bag with the open pocket's slots lent, if it is one of
+-- the two that share ITEMS.
+local function lent(env, original, input, ...)
+  local Menu = env.BagMenu
+  local pocket, pockets, more = Menu.currentPocket(), Menu._bag and Menu._bag.pockets, { ... }
+  if not (pockets and env.isSplit() and (pocket == HeldPocket.ID or pocket == "ITEMS")) then
+    return original(input, ...)
+  end
+  return HeldPocket.lend(pockets, pocket, env.isHeld, function() return original(input, unpack(more)) end)
+end
+
 -- Moving with SELECT.
 local function installMove(env)
-  local Menu = env.BagMenu
-  env.Patch.wrap(Menu, "handleInput", "adv_items.heldpocket", function(original, input)
-    local pocket, pockets = Menu.currentPocket(), Menu._bag and Menu._bag.pockets
-    local isOurs = pocket == HeldPocket.ID or pocket == "ITEMS"
-    if Menu.mode ~= "move" or not (isOurs and pockets and has(env.ItemsData.BAG_POCKET_ORDER)) then
-      return original(input)
-    end
-    return HeldPocket.lend(pockets, pocket, env.isHeld, function() return original(input) end)
+  env.Patch.wrap(env.BagMenu, "handleInput", "adv_items.heldpocket", function(original, input)
+    if env.BagMenu.mode ~= "move" then return original(input) end
+    return lent(env, original, input)
   end)
 end
 
@@ -139,12 +162,21 @@ end
 local function installPictures(env)
   env.Patch.wrap(env.BagChrome, "frameForPocket", "adv_items.heldpocket", function(original, index)
     local n = tonumber(index) or 1
-    if n >= HeldPocket.PLACE and has(env.ItemsData.BAG_POCKET_ORDER) then n = n - 1 end
+    if n >= HeldPocket.PLACE and env.isSplit() then n = n - 1 end
     return original(n)
   end)
   local Hoenn = env.HoennBag
   Hoenn.BAG_FRAME[HeldPocket.ID] = Hoenn.BAG_FRAME.ITEMS
   Hoenn.GRIDS[HeldPocket.ID] = Hoenn.GRIDS.ITEMS
+end
+
+-- What src/HeldPocketRuby.lua asks of this one.
+local function installRuby(env)
+  env.lent = function(input, Bag, original) return lent(env, original, input, Bag) end
+  env.storedIndex = function(bag, pocket, index)
+    return HeldPocket.storedIndex(bag.pockets, pocket, index, env.isHeld)
+  end
+  env.Ruby.install(env)
 end
 
 -- The catching lessons and the Teachy TV press the buttons by themselves,
@@ -169,16 +201,19 @@ local function watchLessons(env)
   end
 end
 
--- `env`: the engine's modules, `isHeld` from an item's id, `gameOf` from a
--- version as applyProfile takes it, `sessionGame` from a session.
+-- `env`: the engine's modules, src/HeldPocketRuby.lua as `Ruby`, love(),
+-- `isHeld` from an item's id, `gameOf` from a version as applyProfile takes
+-- it, `sessionGame` from a session.
 function HeldPocket.install(env)
   env.isLesson = watchLessons(env)
+  env.isSplit = function() return has(env.ItemsData.BAG_POCKET_ORDER) end
   installOrder(env)
   installLabel(env.ItemsData)
   installList(env)
   installGive(env)
   installMove(env)
   installPictures(env)
+  installRuby(env)
 end
 
 return HeldPocket
