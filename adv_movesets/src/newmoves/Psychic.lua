@@ -19,10 +19,9 @@ end
 local function psychoCut(kit)
   local pink = kit.rgb(31, 12, 28)
   return kit.script(mindscape(kit, {
-    kit.sound("SE_M_COSMIC_POWER", "both"),  -- it hums under the others, which are one at a time
-    kit.sound("SE_M_PSYBEAM", "user"), kit.flash(pink, { on = "user", speed = 2, times = 2 })[1], kit.wait(),
-    kit.delay(8), Blades.thrown(Blades.MIND), Blades.landing(kit, pink, "SE_M_PSYBEAM2"), kit.sound("SE_M_CUT"),
-    kit.sound("SE_M_GUST2"),  -- the cut's wind, and the hum stops
+    kit.sound("SE_M_SUPERSONIC", "user"),  -- the sound of Confusion, until the last cut
+    kit.flash(pink, { on = "user", speed = 2, times = 2 })[1], kit.wait(), kit.delay(8),
+    Blades.thrown(Blades.MIND), Blades.landing(kit, pink), kit.sound("SE_M_CUT"),
     Pieces.cut({ x = 36, y = -34, toX = -36, toY = 32, frames = 3, hold = 6, fade = 8, wide = 6,
       colors = { { 14, 0, 13 }, { 31, 8, 26 }, { 31, 31, 31 } } }),
     kit.shake("target", 5, 10), kit.flash(pink, { speed = 1 })[1],
