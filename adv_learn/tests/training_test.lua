@@ -178,11 +178,12 @@ local function testNatureTable()
   t.check(log.done[1] == nil and log.done[2] == true, "free when it can't be done")
 end
 
-local function newVisits(money, cheap)
+local function newVisits(money, cheap, isHalf)
   local w = { session = { money = money, party = { { evs = {} }, { egg = true } } }, count = 1 }
   w.visits = Visits.new({
     isEgg = function(mon) return mon.egg end, session = function() return w.session end,
     setVar = function(_, _, value) w.result = value end, cheap = function() return cheap end,
+    discounted = function(price) return isHalf and price / 2 or price end,
     greet = function() return false end,
     open = function(_, _, offer, done) w.opened = true; done(w.count and offer.bill(w.count), w.stuck) end,
   }, Family)
@@ -219,6 +220,12 @@ local function testVisits()
   w.count = 3
   w.go(0, 2)
   same(w.session.money, 8900, "but not with CHEAP")
+  w = newVisits(250, false, true)
+  same(w.go(0), R.DONE, "another mod's discount")
+  same(w.session.money, 0, "costs 250")
+  w = newVisits(100, true, true)
+  w.go(0)
+  same(w.session.money, 0, "CHEAP stays at 100")
 end
 
 testEffort()

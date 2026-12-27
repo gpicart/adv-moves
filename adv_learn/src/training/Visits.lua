@@ -11,13 +11,16 @@ local BOAT = 5  -- a visit does not end so: they have something else to say
 local EQUAL = 1
 
 -- env = { Natives, isEgg(mon), session(), setVar(ctx, var, value),
---         cheap(), open(row, mon, offer, done),
+--         cheap(), discounted(price), open(row, mon, offer, done),
 --         greet(), true when they have just been found across the sea }
 function Visits.new(env, Family)
   return setmetatable({ env = env, family = Family }, Visits)
 end
 
-function Visits:price(row) return self.env.cheap() and self.family.CHEAP or row.price end
+-- `discounted` is another mod's say on what is charged; CHEAP is as low as it gets.
+function Visits:price(row)
+  return self.env.cheap() and self.family.CHEAP or self.env.discounted(row.price)
+end
 
 -- What a visit costs, as the person says it, and with `count` stats changed.
 function Visits:offer(row)
