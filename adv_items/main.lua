@@ -1,5 +1,5 @@
 -- Advance Items: held items of the later games, a second clerk who sells
--- them, and a bag without a limit, for the Gen 3 games
+-- them, a bag without a limit and a pocket for them, for the Gen 3 games
 -- (docs/dev/items-plan.md).  One of the mods of the Advance Moves pack
 -- (docs/dev/pack-plan.md); it needs none of the others.
 --
@@ -14,6 +14,7 @@ local OPTIONS = {
   { key = "itemshops", place = 8, atStart = true, type = "toggle", label = "ITEM SHOPS", default = true },
   { key = "bagspace", place = 9, atStart = true, type = "choice", label = "BAG SPACE",
     default = "unlimited", choices = { { "UNLIMITED", "unlimited" }, { "ORIGINAL", "original" } } },
+  { key = "heldpocket", place = 10, atStart = true, type = "toggle", label = "HELD POCKET", default = true },
 }
 
 local function report(what, list)
@@ -129,6 +130,24 @@ local function installBagSpace(mod, load)
   load("BagSpace").install(require("src.core.game3.items_data"), load("shared.Patch"))
 end
 
+-- HELD POCKET: a pocket for what Pokemon hold; read when the game starts.
+local function installHeldPocket(mod, load)
+  if mod.options:get("heldpocket") == false then return end
+  local HeldPocket, ours = load("HeldPocket"), load("Items").BY_NUMBER
+  local ItemsData, Profile = require("src.core.game3.items_data"), require("src.core.game3.profile")
+  HeldPocket.install({
+    ItemsData = ItemsData,
+    BagMenu = require("src.ui.game3.bag_menu"),
+    BagChrome = require("src.ui.game3.bag_chrome"),
+    HoennBag = require("src.ui.game3.rse.bag_menu"),
+    TeachyTv = require("src.ui.game3.teachy_tv"),
+    Patch = load("shared.Patch"),
+    isHeld = function(id) return HeldPocket.isHeld(ItemsData.toNumericId(id) or tonumber(id), ours) end,
+    gameOf = function(version) return Profile.of(version).id end,
+    sessionGame = Profile.sessionVersion,
+  })
+end
+
 -- The new items' pictures.
 local function installItemIcons(load)
   local Icons, ItemsData = load("Icons"), require("src.core.game3.items_data")
@@ -152,6 +171,7 @@ return function(mod)
   installShops(mod, load)
   installItemIcons(load)
   installBagSpace(mod, load)
+  installHeldPocket(mod, load)
 
   mod.exports = mod.exports or {}
   mod.exports.Items = load("Items")
