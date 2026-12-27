@@ -2,6 +2,7 @@
 -- modules.  The real bag is the driver's job (drivers/held_pocket.lua).
 package.path = "./?.lua;" .. package.path
 local HeldPocket = require("adv_items.src.HeldPocket")
+local HeldPocketRuby = require("adv_items.src.HeldPocketRuby")
 local Items = require("adv_items.src.Items")
 local Patch = require("adv_items.src.shared.Patch")
 
@@ -28,13 +29,22 @@ local function slots(...)
   return out
 end
 
+local ORDERS = { firered = { "ITEMS", "KEY_ITEMS", "POKE_BALLS" },
+  ruby = { "ITEMS", "POKE_BALLS", "TM_CASE", "BERRY_POUCH", "KEY_ITEMS" } }
+
+local function rubyBag()
+  local Bag = { onShow = function() end, handleInput = function() end }
+  function Bag.draw() Bag.paint() end
+  return Bag
+end
+
 -- An engine with a bag that opens, lists and moves as bag_menu.lua does.
 local function engine(version)
   local ItemsData = { BAG_POCKET_ORDER = {}, POCKET_LABEL = { ITEMS = "OBJETS" } }
   function ItemsData.applyProfile()
     local order = ItemsData.BAG_POCKET_ORDER
     for i = #order, 1, -1 do order[i] = nil end
-    order[1], order[2], order[3] = "ITEMS", "KEY_ITEMS", "POKE_BALLS"
+    for i, pocket in ipairs(ORDERS[version] or ORDERS.firered) do order[i] = pocket end
     return "bag"
   end
   local Menu = { _bag = { pockets = { ITEMS = slots(13, 200, 22, 700, 215) } }, mode = "list" }
@@ -59,6 +69,9 @@ local function engine(version)
     BagChrome = { frameForPocket = function(i) return ({ 2, 3, 1 })[i] end },
     HoennBag = { BAG_FRAME = { ITEMS = 1 }, GRIDS = { ITEMS = { "USE" } } },
     TeachyTv = { suspended = false, bagDemo = {}, finishPokedudeBag = function() end },
+    Ruby = version == "ruby" and { install = function() end } or HeldPocketRuby,
+    RubyBag = rubyBag(), SceneKit = { image = function() end }, Bag = { removeSlot = function() end },
+    love = function() end,
     gameOf = function(v) return v end,
     sessionGame = function() return version end,
   }
@@ -137,13 +150,90 @@ local function testLessons()
   same(#order, 4, "back when it ends")
 end
 
-local function testNotYet()
-  for _, version in ipairs({ "ruby", "sapphire" }) do
-    local env, Menu = engine(version)
-    Menu.show(nil, { location = "party" })
-    same(#env.ItemsData.BAG_POCKET_ORDER, 3, version .. ": the game's pockets")
-    same(#Menu.list(), 5, version .. ": ITEMS shows everything")
+-- Ruby's bag, with its five pockets written in.
+local function rubyEngine()
+  local env, Menu, taken = engine("ruby")
+  local Ruby = env.RubyBag
+  Menu.open, Menu._rsBag, Menu.cursor, Menu.scroll = true, { pos = {} }, 1, 0
+  function Ruby.onShow(Bag) if Bag._location == "blender" then Bag.pocketIdx = 4 end end
+  function Ruby.handleInput(input, Bag)
+    if input.dir then
+      Bag.pocketIdx = (Bag.pocketIdx - 1 + input.dir) % 5 + 1
+      Bag._switch = { dir = input.dir }
+    elseif input.take then
+      env.Bag.removeSlot(Bag._bag, Bag.currentPocket(), input.take, 1)
+    elseif input.swap then
+      local list = Bag._bag.pockets[Bag.currentPocket()]
+      list[1], list[input.swap] = list[input.swap], list[1]
+    end
   end
+  function env.Bag.removeSlot(_, pocket, index, qty) taken = pocket .. " " .. index .. " " .. qty end
+  HeldPocketRuby.install(env)
+  Menu.show(nil, {})
+  return env, Menu, Ruby, function() return taken end
+end
+
+local function testRubyKeys()
+  local env, Menu, Ruby = rubyEngine()
+  same(env.ItemsData.BAG_POCKET_ORDER[2], "HELD_ITEMS", "in Ruby too")
+  local seen = {}
+  Menu._rsBag.pos[2] = { cursor = 3, scroll = 1 }
+  for i = 1, 6 do
+    Ruby.handleInput({ dir = 1 }, Menu)
+    seen[i] = Menu.pocketIdx
+    if i == 1 then same(Menu.cursor .. " " .. Menu.scroll, "3 1", "its cursor is back") end
+  end
+  same(table.concat(seen, " "), "2 3 4 5 6 1", "right goes round the six")
+  Ruby.handleInput({ dir = -1 }, Menu)
+  same(Menu.pocketIdx, 6, "left from the first goes to the last")
+  Menu._location = "blender"
+  Ruby.onShow(Menu)
+  same(Menu.currentPocket(), "BERRY_POUCH", "the blender opens the Berries")
+  Menu.show(nil, { location = "itempc", pocket = "ITEMS" })
+  same(#Menu.list(), 2, "the PC can go to the other pocket, so it is split")
+end
+
+local function testRubyTaking()
+  local env, Menu, Ruby, taken = rubyEngine()
+  Menu.show(nil, { pocket = "HELD_ITEMS" })
+  Ruby.handleInput({ take = 3 }, Menu)
+  same(taken(), "ITEMS 5 1", "the third held item, where it is stored")
+  Menu.show(nil, { pocket = "ITEMS" })
+  Ruby.handleInput({ take = 2 }, Menu)
+  same(taken(), "ITEMS 3 1", "and the second of the others")
+  Menu.pocketIdx = 3
+  Ruby.handleInput({ take = 2 }, Menu)
+  same(taken(), "POKE_BALLS 2 1", "the other pockets as they are")
+  env.Bag.removeSlot(nil, "ITEMS", 2, 1)
+  same(taken(), "ITEMS 2 1", "and nobody else is touched")
+  Menu.show(nil, { pocket = "HELD_ITEMS" })
+  Menu._rsBag.swap = 1
+  Ruby.handleInput({ swap = 3 }, Menu)
+  same(ids(Menu._bag.pockets.ITEMS), "13 215 22 700 200", "SELECT swaps two held items")
+end
+
+-- The manifest is the game's while the bag is not being drawn.
+local function testRubyDraw()
+  local env, Menu, Ruby = rubyEngine()
+  local manifest = { labels = { "a", "b", "c", "d", "e" }, indicators = {}, layers = { bg = { variants = {} } },
+    sprites = { male = { anims = { 0, 1, 2, 3, 4, 5 } }, female = { anims = { 0, 1, 2, 3, 4, 5 } } } }
+  for i, name in ipairs(manifest.labels) do manifest.labels[i] = { male = name, female = name } end
+  local shown
+  env.SceneKit.manifest = function() return manifest end
+  HeldPocketRuby.sign = function() return "sign" end
+  HeldPocketRuby.background = function(_, _, open, count) return open .. "/" .. count end
+  Ruby.paint = function()
+    local labels, pose = manifest.labels, manifest.sprites.male.anims[3]
+    shown = labels[2].male .. labels[3].male .. pose .. manifest.layers.bg.png
+    if Menu.fails then error("engine error") end
+  end
+  Menu.pocketIdx = 2
+  Ruby.draw(Menu)
+  same(shown, "signb12/6", "our sign second, ITEMS' pose, two of six dots")
+  same(#manifest.labels + #manifest.sprites.male.anims, 11, "and back to the game's")
+  Menu.fails = true
+  same(pcall(Ruby.draw, Menu), false, "the engine's error goes on")
+  same(manifest.labels[2].male, "b", "back to the game's all the same")
 end
 
 testWhat()
@@ -152,6 +242,8 @@ testPlaces()
 testMove()
 testMerge()
 testLessons()
-testNotYet()
+testRubyKeys()
+testRubyTaking()
+testRubyDraw()
 print(("held_pocket_test: %d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

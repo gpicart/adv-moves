@@ -3,8 +3,9 @@
 A pocket of its own for the items a Pokemon holds, second in the bag, as
 Gleaming Crystal has it.
 
-Status: approved (2026-12-27). Pull request 1 coded: `src/HeldPocket.lua`,
-driver `tests/drivers/held_pocket.lua`.
+Status: approved (2026-12-27). Pull requests 1 and 2 coded:
+`src/HeldPocket.lua`, `src/HeldPocketRuby.lua`, driver
+`tests/drivers/held_pocket.lua`.
 
 ## What gpicart asked for (2026-12-27)
 
@@ -33,7 +34,8 @@ driver `tests/drivers/held_pocket.lua`.
 - Tossing, selling and moving with SELECT work as in ITEMS. An item is moved
   among those of its own pocket.
 - Storing in the PC opens ITEMS and the games do not let the player leave it,
-  so there it shows both kinds together.
+  so there it shows both kinds together. Ruby and Sapphire's PC can go to the
+  other pockets, and there they stay apart.
 - An empty pocket is shown, as the games do with theirs.
 - The catching lessons and the Teachy TV press the buttons by themselves:
   they run with the games' own pockets.

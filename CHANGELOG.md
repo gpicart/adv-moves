@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The bag has a HELD ITEMS pocket, second after ITEMS, for the items a Pokemon holds: the games' own and the new ones. GIVE from the party opens the bag on it. The save stays the same, so turning it off or playing without the mod puts them back in ITEMS. HELD POCKET option, ON by default. In Emerald, FireRed and LeafGreen; Ruby and Sapphire do not have it yet.
+- The bag has a HELD ITEMS pocket, second after ITEMS, for the items a Pokemon holds: the games' own and the new ones. GIVE from the party opens the bag on it. The save stays the same, so turning it off or playing without the mod puts them back in ITEMS. HELD POCKET option, ON by default.
 - Eight more held items, which nobody sells yet: they go on sale once the second clerk's lists are ready. Heat Rock, Damp Rock, Smooth Rock and Icy Rock make the holder's Sunny Day, Rain Dance, Sandstorm and Hail last 8 turns instead of 5. Light Clay does the same for its Reflect and Light Screen. Big Root gives back 30% more HP from draining moves, Leech Seed and Ingrain. Wide Lens raises accuracy by 10%. Power Herb lets a move that charges for a turn strike at once, one time in each battle.
 
 ## 1.1.0 (2026-12-27)
