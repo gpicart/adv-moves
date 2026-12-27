@@ -12,19 +12,12 @@ Brings moves, types and items from the later games to Ruby, Sapphire, Emerald, F
 - Fairy type, with its matchups, its Pokemon and its icon.
 - 75 new moves, such as Moonblast, Play Rough, Scald, U-turn and Trick Room, with their effects and animations. Pokemon learn them by level, from 49 new TMs and from five tutors.
 - Movesets, power, accuracy and PP from the latest games.
+- Evolving early costs no moves. An evolved Pokemon still learns the level-up moves of its pre-evolutions: Ninetales gets Vulpix's Will-O-Wisp. 86 Pokemon are also offered a move when they evolve, as in the later games: Bullet Punch for Scizor.
 - Eleven held items, such as Life Orb and Focus Sash. A second clerk sells them. The bag no longer fills up.
 - TMs and tutors can be used as many times as you want. RELEARN in the party menu teaches forgotten moves for free. The Pokedex shows what each Pokemon learns.
 - Mr. EV, Mr. IV and Mrs. Nature change your Pokemon's EVs, IVs and nature for money. They are in Mauville or Celadon City.
 
 Everything is on by default. You can turn each part off in the game's OPTION screen, under ADVANCE MOVES. Some changes count from the next start of the game: the row says NEXT START.
-
-## New
-
-These are finished, but the latest Release may not have them yet. The [CHANGELOG](CHANGELOG.md) says which version brings each one.
-
-- Evolving early costs no moves. An evolved Pokemon still learns the level-up moves of its pre-evolutions: Ninetales gets Vulpix's Will-O-Wisp, and Raichu learns Thunderbolt when Pikachu does.
-- 86 Pokemon are offered a move when they evolve, at any level, as in the later games: Confusion for Kadabra, Bullet Punch for Scizor.
-- New animations for fourteen moves, such as Aqua Jet, Brave Bird, Ice Shard and Stone Edge.
 
 ## The mods
 
