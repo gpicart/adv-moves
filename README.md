@@ -18,6 +18,14 @@ Brings moves, types and items from the later games to Ruby, Sapphire, Emerald, F
 
 Everything is on by default. You can turn each part off in the game's OPTION screen, under ADVANCE MOVES. Some changes count from the next start of the game: the row says NEXT START.
 
+## New
+
+These are finished, but the latest Release may not have them yet. The [CHANGELOG](CHANGELOG.md) says which version brings each one.
+
+- Evolving early costs no moves. An evolved Pokemon still learns the level-up moves of its pre-evolutions: Ninetales gets Vulpix's Will-O-Wisp, and Raichu learns Thunderbolt when Pikachu does.
+- 86 Pokemon are offered a move when they evolve, at any level, as in the later games: Confusion for Kadabra, Bullet Punch for Scizor.
+- New animations for fourteen moves, such as Aqua Jet, Brave Bird, Ice Shard and Stone Edge.
+
 ## The mods
 
 Advance Moves is a pack of five mods. You can also install them one by one. Each page has the details:
