@@ -40,7 +40,7 @@ local function installHeldEffects(load, held)
 end
 
 -- The Choice lock, Assault Vest's ban, Focus Sash and Rocky Helmet.
-local function installHeldReactions(load, held)
+local function installHeldReactions(load, held, use)
   local Moves = require("src.core.game3.battle.moves")
   local State = require("src.core.game3.battle.state")
   load("HeldReactions").install({
@@ -48,17 +48,33 @@ local function installHeldReactions(load, held)
     Engine = require("src.core.game3.battle.engine"),
     AdjustRs = require("src.core.game3.battle.damage_adjustment_rs"),
     HeldItems = require("src.core.game3.battle.held_items"),
-    Secondary = require("src.core.game3.battle.effects.secondary"),
     Abilities = require("src.core.game3.battle.abilities"),
-    State = State,
     Patch = load("shared.Patch"),
     held = held,
+    use = use,
     isStatus = function(mv) return (tonumber(Moves.get(mv).power) or 0) == 0 end,
     moveNumber = function(mv) return tonumber(mv) or (mv and Moves.numForName(mv)) end,
     moveName = Moves.displayName,
     text = function(id, fill) return require("src.core.game3.battle.battle_text").get(id, fill) end,
     menuBattler = function(st, id) return State.battler(st, id or 0) end,
   })
+end
+
+-- The weather rocks, Light Clay, Big Root, Wide Lens and Power Herb.
+local function installHeldQuiet(mod, load, held, use)
+  load("HeldQuiet").install({
+    Engine = require("src.core.game3.battle.engine"),
+    Effects = require("src.core.game3.battle.effects"),
+    EffectCtx = require("src.core.game3.battle.effect_ctx"),
+    Capabilities = require("src.core.game3.battle.capabilities"),
+    Hit = require("src.core.game3.battle.effects.hit"),
+    State = require("src.core.game3.battle.state"),
+    Secondary = require("src.core.game3.battle.effects.secondary"),
+    Patch = load("shared.Patch"),
+    held = held,
+    use = use,
+    adapter = function() return require("src.core.game3.battle")._adapter end,
+  }, mod.hooks)
 end
 
 -- The modern held items: their records, always (a save may hold one), and
@@ -69,7 +85,13 @@ local function installItems(mod, load)
   local function held(b) return b and Items.BY_NUMBER[tonumber(b.item)] end
   installHeldEffects(load, held)
   load("HeldReactions").installLock(mod.hooks)
-  installHeldReactions(load, held)
+  local use = load("Spent").install({
+    State = require("src.core.game3.battle.state"),
+    Secondary = require("src.core.game3.battle.effects.secondary"),
+    Patch = load("shared.Patch"),
+  })
+  installHeldReactions(load, held, use)
+  installHeldQuiet(mod, load, held, use)
 end
 
 -- ITEM DATA: today's numbers for Sitrus Berry and the type items.
@@ -81,8 +103,10 @@ end
 -- game starts.
 local function installShops(mod, load)
   if mod.options:get("itemshops") == false then return end
-  local Shops, World, ours = load("Shops"), load("shared.World"), {}
-  for _, row in ipairs(load("Items").ROWS) do ours[#ours + 1] = row[2] end
+  local Shops, World, Items, ours = load("Shops"), load("shared.World"), load("Items"), {}
+  for _, row in ipairs(Items.ROWS) do
+    if row[2] <= Items.LAST_SOLD then ours[#ours + 1] = row[2] end
+  end
   report("item shops: not in this game's data", Shops.setPrices(mod.content))
   Shops.install({
     Marts = require("src.core.game3.marts"),

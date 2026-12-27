@@ -81,12 +81,7 @@ end
 -- Focus Sash answers where the engine asks for Focus Band, and is used up
 -- when the hit would have knocked the holder out: that is when the engine
 -- says it hung on.
---
--- The Pokemon keeps the item in its party, and `spent` remembers that this
--- battle's copy used it: it comes back in without one, and the battle's
--- end finds the item where it was.
 local function wrapSash(env)
-  local spent = setmetatable({}, { __mode = "k" })
   env.Patch.wrap(env.HeldItems, "rollFocusBand", "adv_items.items", function(original, ad, target)
     if env.held(target) == "FOCUS_SASH" and ad:hp(target) == ad:maxHp(target) then
       target.expFocusBanded = true
@@ -98,24 +93,7 @@ local function wrapSash(env)
   env.Patch.wrap(env.HeldItems, "focusBandMessage", "adv_items.items", function(original, ad, target)
     original(ad, target)
     if env.held(target) ~= "FOCUS_SASH" then return end
-    local side = ad:ownSide(target)
-    target.expUsedHeldItem = target.item
-    if side then side.expUsedHeldItem = target.item end
-    target.item = 0
-    local mon = env.State.partyMon(target)
-    if mon then spent[mon] = true end
-  end)
-  env.Patch.wrap(env.State, "makeBattler", "adv_items.items", function(original, mon, ...)
-    local battler = original(mon, ...)
-    if mon and spent[mon] and env.held(battler) == "FOCUS_SASH" then battler.item = 0 end
-    return battler
-  end)
-  -- Recycle and Trick write the party's item: a Sash that comes this way
-  -- is good for another hit.
-  env.Patch.wrap(env.Secondary, "persistItem", "adv_items.items", function(original, battler, item)
-    local mon = env.State.partyMon(battler)
-    if mon then spent[mon] = nil end
-    return original(battler, item)
+    env.use(ad, target)
   end)
 end
 
@@ -140,8 +118,8 @@ local function wrapContact(env)
   end)
 end
 
--- env = { Commands, Engine, AdjustRs, HeldItems, Secondary, State, Abilities, Patch,
---         held(battler), isStatus(move), moveNumber(move), moveName(move),
+-- env = { Commands, Engine, AdjustRs, HeldItems, Abilities, Patch,
+--         held(battler), use(adapter, battler), isStatus(move), moveNumber(move), moveName(move),
 --         text(id, fill), menuBattler(state, id) }
 function HeldReactions.install(env)
   wrapMenu(env)

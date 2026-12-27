@@ -20,7 +20,21 @@ Items.ROWS = {
   { "ROCKY_HELMET", 709, "ROCKY HELMET", 4000, "Hurts the attacker\nthat makes direct\ncontact." },
   -- One word, as SILVERPOWDER: FireRed's marts cut a name at 12 letters.
   { "FAIRYFEATHER", 710, "FAIRYFEATHER", 1000, "A hold item that\nraises the power of\nFAIRY-type moves." },
+  -- The second batch (docs/dev/items-2-plan.md).  711 to 714 and 723 to 740
+  -- are taken by its other items.
+  { "HEAT_ROCK", 715, "HEAT ROCK", 4000, "SUNNY DAY lasts\nlonger when the\nholder uses it." },
+  { "DAMP_ROCK", 716, "DAMP ROCK", 4000, "RAIN DANCE lasts\nlonger when the\nholder uses it." },
+  { "SMOOTH_ROCK", 717, "SMOOTH ROCK", 4000, "SANDSTORM lasts\nlonger when the\nholder uses it." },
+  { "ICY_ROCK", 718, "ICY ROCK", 4000, "HAIL lasts longer\nwhen the holder\nuses it." },
+  { "LIGHT_CLAY", 719, "LIGHT CLAY", 4000, "The holder's REFLECT\nand LIGHT SCREEN\nlast longer." },
+  { "POWER_HERB", 720, "POWER HERB", 4000, "Once a battle, the\nholder strikes with\nno turn to charge." },
+  { "BIG_ROOT", 721, "BIG ROOT", 4000, "The holder gets more\nHP back from what it\ndrains." },
+  { "WIDE_LENS", 722, "WIDE LENS", 4000, "A hold item that\nraises the accuracy\nof moves." },
 }
+
+-- The last one the second clerk sells: the ones after it go on sale with the
+-- clerk's own lists (docs/dev/items-2-plan.md, "The shop").
+Items.LAST_SOLD = 710
 
 -- The registry id of an item number, or nil when it is not one of ours.
 Items.BY_NUMBER = {}
