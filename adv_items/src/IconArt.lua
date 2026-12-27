@@ -1,5 +1,5 @@
 -- Pictures of the mod's own items, 24x24, one letter per pixel ("." is
--- see-through), after the later games' icons.  Icons.lua shows them.
+-- see-through), after the later games' icons.  shared/Icons.lua shows them.
 return {
   MUSCLE_BAND = {
     colors = {

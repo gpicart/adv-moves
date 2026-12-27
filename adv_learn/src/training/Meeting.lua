@@ -32,15 +32,21 @@ local function move(rows, id, bytes)
   rows[#rows + 1] = { op = "applymovement", id, bytes }
 end
 
+-- The old man sees the player at the door and comes closer.
+function Meeting.welcome(ids)
+  local rows = { { op = "lockall" } }
+  for _, step in ipairs({ SURPRISED, DOWN }) do
+    move(rows, ids[1], { step })
+    rows[#rows + 1] = { op = "waitmovement", ids[1] }
+  end
+  return rows
+end
+
 -- `ids`: the people's local ids; `texts`: the keys of what he says; `cells`:
 -- their places by the wall.
 function Meeting.script(ids, texts, cells)
-  local rows = { { op = "lockall" } }
+  local rows = Meeting.welcome(ids)
   local function add(op, value) rows[#rows + 1] = { op = op, value } end
-  move(rows, ids[1], { SURPRISED })
-  add("waitmovement", ids[1])
-  move(rows, ids[1], { DOWN })
-  add("waitmovement", ids[1])
   for _, key in ipairs(texts) do
     add("message", key)
     add("waitmessage")
@@ -59,25 +65,32 @@ function Meeting.script(ids, texts, cells)
   return rows
 end
 
-function Meeting.withdraw(bundle, mapId)
+-- Takes a script of ours off the map's door: the meeting, or the one of `key`.
+function Meeting.withdraw(bundle, mapId, key)
   local scripts = bundle.events[mapId].mapScripts
   for i = #(scripts and scripts.onFrame or {}), 1, -1 do
-    if scripts.onFrame[i].script == Meeting.KEY then table.remove(scripts.onFrame, i) end
+    if scripts.onFrame[i].script == (key or Meeting.KEY) then table.remove(scripts.onFrame, i) end
   end
+end
+
+-- Leaves `script` at the map's door: it starts as soon as the player is in.
+function Meeting.wait(bundle, mapId, key, script)
+  local events = bundle.events[mapId]
+  bundle.scripts[key] = script
+  events.mapScripts = events.mapScripts or {}
+  events.mapScripts.onFrame = events.mapScripts.onFrame or {}
+  table.insert(events.mapScripts.onFrame, { var = 1, value = 1, script = key })  -- always
 end
 
 -- `words`, what he says; `cells`, the places by the wall; `toText(s)` makes
 -- the engine's text.
 function Meeting.prepare(bundle, mapId, ids, cells, words, toText)
-  local texts, events = {}, bundle.events[mapId]
+  local texts = {}
   for i, text in ipairs(words) do
     texts[i] = Meeting.KEY .. ":" .. i
     bundle.text[texts[i]] = toText(text)
   end
-  bundle.scripts[Meeting.KEY] = Meeting.script(ids, texts, cells)
-  events.mapScripts = events.mapScripts or {}
-  events.mapScripts.onFrame = events.mapScripts.onFrame or {}
-  table.insert(events.mapScripts.onFrame, { var = 1, value = 1, script = Meeting.KEY })  -- always
+  Meeting.wait(bundle, mapId, Meeting.KEY, Meeting.script(ids, texts, cells))
 end
 
 return Meeting

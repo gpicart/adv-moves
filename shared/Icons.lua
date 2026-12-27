@@ -1,5 +1,5 @@
--- The mod's own items' pictures (docs/dev/items-plan.md) in the bag, the
--- marts and the PC.  The games' packs hold none for them: FireRed and
+-- A mod's own items' pictures (docs/dev/items-plan.md) in the bag, the marts
+-- and the PC.  The games' packs hold none for them: FireRed and
 -- LeafGreen would show nothing and Emerald its "go back" arrow.
 local Icons = {}
 
@@ -19,8 +19,8 @@ local function build(love, art)
   return image
 end
 
--- env = { art, byNumber, love() }.  Returns a function that gives an item
--- number's picture, or nil for the games' own items; each is built once.
+-- env = { art, byNumber, love(), Patch, tag, toNumber(id) }; `tag`, the mod's
+-- own.  Returns a function that gives an item number's picture, or nil for the games' own items; each is built once.
 function Icons.source(env)
   local made = {}
   return function(number)
@@ -35,7 +35,7 @@ end
 -- FireRed and LeafGreen's screens ask for an image.
 function Icons.installKanto(env, BagChrome)
   local ours = Icons.source(env)
-  env.Patch.wrap(BagChrome, "iconImage", "adv_items.icons", function(original, id)
+  env.Patch.wrap(BagChrome, "iconImage", env.tag, function(original, id)
     return ours(env.toNumber(id)) or original(id)
   end)
 end
@@ -43,7 +43,7 @@ end
 -- Emerald, Ruby and Sapphire's screens ask for the drawing itself.
 function Icons.installHoenn(env, BagChrome)
   local ours = Icons.source(env)
-  env.Patch.wrap(BagChrome, "drawItemIcon", "adv_items.icons", function(original, index, x, y, rotation, ox, oy)
+  env.Patch.wrap(BagChrome, "drawItemIcon", env.tag, function(original, index, x, y, rotation, ox, oy)
     local image = ours(index)
     if not image then return original(index, x, y, rotation, ox, oy) end
     local G = env.love().graphics
