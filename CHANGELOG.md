@@ -6,6 +6,7 @@
 - Eight more held items, which nobody sells yet: they go on sale once the second clerk's lists are ready. Heat Rock, Damp Rock, Smooth Rock and Icy Rock make the holder's Sunny Day, Rain Dance, Sandstorm and Hail last 8 turns instead of 5. Light Clay does the same for its Reflect and Light Screen. Big Root gives back 30% more HP from draining moves, Leech Seed and Ingrain. Wide Lens raises accuracy by 10%. Power Herb lets a move that charges for a turn strike at once, one time in each battle.
 - Four more held items, not on sale yet either. Air Balloon keeps the holder off the ground: Ground moves, Spikes, Toxic Spikes and Arena Trap do not reach it until an attack pops the balloon. Weakness Policy, WEAK POLICY in the games, raises Attack and Sp. Atk by two stages when the holder survives a super effective hit. Flame Orb burns the holder and Toxic Orb badly poisons it at the end of the turn. The first two are back after the battle.
 - The eighteen Berries that weaken a type, not on sale yet: Occa halves one super effective Fire hit, Passho a Water one, and so on to Roseli and Fairy; Chilan halves any Normal hit. Only the first hit of a move that strikes several times, and never fixed damage nor a hit on a Substitute. They are back after the battle, and the trainer AI does not count on the player's. Bug Bite eats them too.
+- The thirty new held items have the later games' pictures in the bag, the marts and the PC.
 - The lines of Rocky Helmet and Power Herb say whose Pokemon it is, as the games' own lines do.
 
 ## 1.1.0 (2026-12-27)

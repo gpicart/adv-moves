@@ -31,6 +31,23 @@ local function testRecords()
   same(Items.BY_NUMBER[703], "LIFE_ORB", "a number's id")
 end
 
+-- Every item has a whole picture, and every picture an item.
+local function testPictures()
+  local art, count = require("adv_items.src.IconArt"), 0
+  for _, row in ipairs(Items.ROWS) do
+    local picture, whole = art[row[1]], true
+    check(picture ~= nil, row[1] .. " has a picture")
+    for y = 1, picture and 24 or 0 do
+      local line = picture.rows[y] or ""
+      whole = whole and #line == 24
+      for letter in line:gmatch("%a") do whole = whole and picture.colors[letter] ~= nil end
+    end
+    check(whole, row[1] .. "'s picture is whole")
+  end
+  for _ in pairs(art) do count = count + 1 end
+  same(count, #Items.ROWS, "pictures")
+end
+
 -- An engine whose base damage is 102 (100 before the last +2).
 local function world()
   local w = { info = { effectiveness = 1 }, seen = {} }
@@ -139,6 +156,7 @@ local function testItemData()
 end
 
 testRecords()
+testPictures()
 testPower()
 testExpertBelt()
 testScarf()

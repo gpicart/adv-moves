@@ -21,7 +21,7 @@ Items.ROWS = {
   -- One word, as SILVERPOWDER: FireRed's marts cut a name at 12 letters.
   { "FAIRYFEATHER", 710, "FAIRYFEATHER", 1000, "A hold item that\nraises the power of\nFAIRY-type moves." },
   -- The second batch (docs/dev/items-2-plan.md); its Berries are below.
-  { "AIR_BALLOON", 711, "AIR BALLOON", 4000, "The holder floats\nuntil an attack hits\nit." },
+  { "AIR_BALLOON", 711, "AIR BALLOON", 4000, "The holder floats\nuntil it is hit by\nan attack." },
   -- Cut as its name, for the same marts: the engine finds an item by either.
   { "WEAK_POLICY", 712, "WEAK POLICY", 4000, "A super effective\nhit sharply raises\nATTACK and SP. ATK." },
   { "FLAME_ORB", 713, "FLAME ORB", 4000, "Burns the holder\nwhile it is in\nbattle." },
