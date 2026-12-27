@@ -3,6 +3,7 @@
 -- driver's job (tests/drivers/item_reactions.lua).
 package.path = "./?.lua;" .. package.path
 local HeldReactions = require("adv_items.src.HeldReactions")
+local Spent = require("adv_items.src.Spent")
 local Patch = require("adv_items.src.shared.Patch")
 
 local failures, checks = 0, 0
@@ -37,6 +38,7 @@ local function world()
     isStatus = function(mv) return mv >= 100 end, moveNumber = tonumber, moveName = tostring,
     text = function(_, fill) return "only " .. fill.currentMove end, menuBattler = function(st) return st.me end }
   for k, v in pairs(w) do env[k] = env[k] or v end
+  env.use = Spent.install(env)
   HeldReactions.install(env)
   return w
 end
