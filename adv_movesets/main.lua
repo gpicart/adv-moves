@@ -214,6 +214,10 @@ local function installNewTutors(mod, load, newMoves)
     bundle = World.scriptBundle, badges = World.badgeCounter(mod.find), currentMap = World.currentMap,
     session = function() return require("src.core.game3.runtime").getSession() end,
     closeMessage = function() require("src.ui.game3.message").close() end,
+    story = {
+      met = function() return mod.save:get("tutormet") == true end,
+      meet = function() mod.save:set("tutormet", true) end,
+    },
   }
   Tutors.installLook(env, look)
   Tutors.install(env, set, mod.events)

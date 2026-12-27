@@ -3,6 +3,7 @@
 package.path = "./?.lua;" .. package.path
 local function load(name) return require("adv_movesets.src." .. name) end
 local Tutors, Machines, Patch = load("Tutors"), load("Machines"), load("shared.Patch")
+local TutorIntro = load("TutorIntro")
 local data, records = load("TeachData"), load("NewMoves").collect(load).records
 local set = Tutors.collect(records)
 
@@ -45,7 +46,7 @@ local function testRegions()
 end
 
 local function world(badges)
-  local w = { badges = badges, painted = 0 }
+  local w = { badges = badges, painted = 0, met = false }
   w.bundle = { scripts = {}, text = {} }
   w.Objects = { runtimeByMap = {} }
   function w.Objects.addRuntimeObject(map, def, owner)
@@ -65,6 +66,7 @@ local function world(badges)
     bundle = function() return w.bundle end, badges = function() return w.badges end,
     currentMap = function() return "EM_VERDANTURF_TOWN_POKEMON_CENTER_1F" end,
     session = function() return { party = {} } end,
+    story = { met = function() return w.met end, meet = function() w.met = true end },
   }
   return w
 end
@@ -111,6 +113,47 @@ local function testMenu()
   end
 end
 
+-- The first tutor of the save introduces themselves, once.
+local function testIntro()
+  local w, handlers = world(8), {}
+  local hello = Tutors.KEY .. ":hello"
+  Tutors.install(w.env, set, { on = function(_, name, fn) handlers[name] = fn end })
+  handlers["map.entered"]({ mapId = "EM_VERDANTURF_TOWN_POKEMON_CENTER_1F" })
+  same(w.bundle.text[hello], TutorIntro.text("EM_VERDANTURF_TOWN_POKEMON_CENTER_1F", 1), "the first one's introduction")
+  same(w.met, false, "not met until talked to")
+  w.env.Natives.ALLOW["native:" .. Tutors.NATIVE]({}, {})
+  same(w.met, true, "met once the greeting is read")
+  same(w.bundle.text[hello]:match("^I teach moves") ~= nil, true, "then the short greeting")
+  handlers["map.entered"]({ mapId = "EM_LILYCOVE_CITY_POKEMON_CENTER_1F" })
+  same(w.bundle.text[hello]:match("^I teach moves") ~= nil, true, "and from the others too")
+  w.met = false
+  handlers["map.reloaded"]({ mapId = "JO_LEAGUE_CENTER" })
+  same(w.bundle.text[hello]:find("One is in AZALEA,\none in GOLDENROD,", 1, true) ~= nil, true,
+    "another save: the introduction again, with that region's towns")
+end
+
+-- Every place has a region, its tutor is not their own friend, and the
+-- towns named are where the others are.
+local function testFriends()
+  local prefixes = { "EM_", "RU_", "SA_", "FR_", "LG_", "JO_" }
+  for _, prefix in ipairs(prefixes) do
+    local friends = TutorIntro.friends(prefix .. "ANY", 5)
+    same(#friends, 4, prefix .. ": four friends")
+    for tutor, where in ipairs(friends) do
+      local town = where:sub(4)
+      local found
+      for map, place in pairs(Tutors.PLACES) do
+        if map:sub(1, #town) == town then found = place[1] end
+      end
+      same(found, tutor, prefix .. town .. ": whose town it is")
+    end
+  end
+  same(TutorIntro.text("XX_ANY", 1), nil, "no region: no introduction")
+  for line in (TutorIntro.text("EM_ANY", 1):gsub("\\p", "\n") .. "\n"):gmatch("(.-)\n") do
+    same(#line <= 38, true, "fits the box: " .. line)
+  end
+end
+
 local function testMoves()
   local on = true
   local env = { Patch = Patch, on = function() return on end, learners = { BUG_BITE = { [10] = true } },
@@ -138,6 +181,6 @@ local function testLook()
   for family, look in pairs(Tutors.LOOK) do same(#look.from, #look.colours, family .. ": a colour for each") end
 end
 
-testRows(); testRegions(); testPlaces(); testMenu(); testMoves(); testLook()
+testRows(); testRegions(); testPlaces(); testMenu(); testIntro(); testFriends(); testMoves(); testLook()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

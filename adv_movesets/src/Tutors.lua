@@ -4,6 +4,9 @@
 -- They are the engine's runtime objects, as the second clerk is
 -- (src/Shops.lua): `Tutors.refresh` puts them there on entering a map.
 -- They wear the Black Belt's clothes in another colour.
+local folder = (...):gsub("[^.]+$", "")
+local TutorIntro = require(folder .. "TutorIntro")
+
 local Tutors = {}
 
 Tutors.OWNER = "adv_movesets.tutors"
@@ -107,10 +110,17 @@ function Tutors.installLook(env, look)
   end)
 end
 
+-- What the tutor of a map says first: the save's first one introduces
+-- themselves.
+local function writeHello(env, bundle, mapId)
+  local intro = not env.story.met() and TutorIntro.text(mapId, Tutors.at(mapId)[1])
+  bundle.text[Tutors.KEY .. ":hello"] = env.toText(intro or HELLO)
+end
+
 local function installScript(env, bundle)
   if rawget(bundle.scripts, Tutors.KEY) then return end
   local hello, bye = Tutors.KEY .. ":hello", Tutors.KEY .. ":bye"
-  bundle.text[hello], bundle.text[bye] = env.toText(HELLO), env.toText(BYE)
+  bundle.text[bye] = env.toText(BYE)
   bundle.scripts[Tutors.KEY] = {
     { op = "lock" }, { op = "faceplayer" },
     { op = "message", hello }, { op = "waitmessage" }, { op = "callnative", Tutors.NATIVE },
@@ -135,6 +145,7 @@ function Tutors.refresh(env, mapId)
     return
   end
   installScript(env, bundle)
+  writeHello(env, bundle, mapId)
   env.OwSprites.setObjectPalette(Tutors.GRAPHICS, Tutors.OWNER, env.look.colours, env.look.from)
   if there then return end
   return env.Objects.addRuntimeObject(mapId, {
@@ -142,6 +153,13 @@ function Tutors.refresh(env, mapId)
     graphicsId = Tutors.GRAPHICS, graphics = Tutors.GRAPHICS,
     movementType = FACE_DOWN, rangeX = 0, rangeY = 0, scriptKey = Tutors.KEY,
   }, Tutors.OWNER)
+end
+
+-- The greeting has been read: from now on it is the short one.
+local function meet(env)
+  if env.story.met() then return end
+  env.story.meet()
+  writeHello(env, env.bundle(), env.currentMap())
 end
 
 -- The script's menu: which move, then which Pokemon.  The party menu does
@@ -163,10 +181,14 @@ function Tutors.menu(env, set, done)
 end
 
 -- env = { Objects, OwSprites, Space, Natives, Choice, PartyMenu, look,
---         toText(s), bundle(), badges(), currentMap(), session(), closeMessage() }
+--         toText(s), bundle(), badges(), currentMap(), session(), closeMessage(),
+--         story = { met(), meet() }: whether this save has met a tutor }
 function Tutors.install(env, set, events)
   env.Natives.ALLOW["native:" .. Tutors.NATIVE] = function(ctx, adapters)
-    return env.Natives.yieldHost(ctx, adapters, function(done) Tutors.menu(env, set, done) end)
+    return env.Natives.yieldHost(ctx, adapters, function(done)
+      meet(env)
+      Tutors.menu(env, set, done)
+    end)
   end
   local function refresh(event) Tutors.refresh(env, event and event.mapId) end
   events:on("map.entered", refresh)

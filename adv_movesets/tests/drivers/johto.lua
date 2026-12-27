@@ -6,7 +6,7 @@
 -- already.  Talks to the clerk of every gym town with the other regions'
 -- badges, and then with the town's; to Goldenrod's; to the second
 -- clerk of Advance Items, there from three badges; finds each tutor only with
--- enough badges, and is taught by the first one.  Pictures in
+-- enough badges, hears the first one's introduction, and is taught by them.  Pictures in
 -- POKEPORT_SHOT_DIR.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
@@ -157,6 +157,25 @@ local function secondClerk()
   leave()
 end
 
+-- The first tutor of the save introduces themselves, once.
+local function introduction()
+  local place, presses = TUTORS[1], {}
+  badges(0, 0)
+  for visit = 1, 2 do
+    go(place[1], place[2], place[3], place[4])
+    presses[visit] = 0
+    while not E.Choice.isOpen() and presses[visit] < 20 do
+      U.tap(G, "a")
+      U.wait(260)  -- a whole page
+      presses[visit] = presses[visit] + 1
+      if visit == 1 then shot("intro" .. presses[visit]) end
+    end
+    leave()
+  end
+  check(presses[1] >= 7 and presses[2] <= 3, ("the introduction takes %d presses, the next greeting %d"):format(
+    presses[1], presses[2]))
+end
+
 local function tutors()
   for i, place in ipairs(TUTORS) do
     local map, needs = place[1], place[5]
@@ -205,6 +224,7 @@ return function(game)
     towns()
     store()
     secondClerk()
+    introduction()
     tutors()
     lesson()
   end, debug.traceback)

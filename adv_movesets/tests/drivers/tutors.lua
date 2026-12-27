@@ -1,7 +1,7 @@
 -- Driver: the tutors of the new moves in a real Gen 3 game
 -- (tools/driver.sh).
 --   VERSION=emerald|firered|... tools/driver.sh adv_movesets/tests/drivers/tutors.lua
--- Each of the five: absent with a badge too few, there with enough, in our
+-- The first introduces themselves, once.  Each of the five: absent with a badge too few, there with enough, in our
 -- colour, and their menu opens; the first teaches with the buttons, twice,
 -- and refuses who can't learn.  Pictures in POKEPORT_SHOT_DIR.  ADV_PHASE=2
 -- (after a first run) continues that save in front of a tutor.  Prints
@@ -76,7 +76,7 @@ local function tutorHere(place)
 end
 
 local function openMenu(game)
-  for _ = 1, 12 do
+  for _ = 1, 30 do
     if E.Choice.active then break end
     U.tap(game, "a")
     U.wait(30)
@@ -93,8 +93,29 @@ local function finish(game)
   U.wait(20)
 end
 
+-- The first one talked to introduces themselves, page by page, and tells
+-- where the others are; the next time the greeting is one page.
+local function checkIntro(game, place)
+  local pages = {}
+  for visit = 1, 2 do
+    walkTo(game, place)
+    pages[visit] = 0
+    while not E.Choice.active and pages[visit] < 20 do
+      U.tap(game, "a")
+      U.wait(260)  -- a whole page
+      pages[visit] = pages[visit] + 1
+      if visit == 1 then shot(game, "intro" .. pages[visit]) end
+    end
+    finish(game)
+  end
+  check(pages[1] >= 7 and pages[2] <= 3, ("the introduction takes %d presses, the next greeting %d"):format(
+    pages[1], pages[2]))
+end
+
 local function checkPlaces(game)
   local list = places()
+  setBadges(0)
+  checkIntro(game, list[1])
   check(#list == 5, #list .. " places")
   for i, place in ipairs(list) do
     local row = E.Tutors.ROWS[i]
@@ -181,6 +202,12 @@ return function(game)
       local place = places()[1]
       check(E.Objects._mapId == place.map and tutorHere(place), "the tutor is there after continuing")
       shot(game, "continued")
+      walkTo(game, place)
+      U.tap(game, "a")
+      U.wait(260)
+      U.tap(game, "a")
+      U.wait(60)
+      check(E.Choice.active, "and does not introduce themselves again")
       return
     end
     checkTeaching(game, checkPlaces(game)[1])
