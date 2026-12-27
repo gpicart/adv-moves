@@ -20,6 +20,11 @@ local function report(what, list)
   if #list > 0 then print("[adv_items] " .. what .. ": " .. table.concat(list, ", ")) end
 end
 
+-- A battler's name as the engine's own lines say it: "Foe GEODUDE".
+local function nameOf(ad, battler)
+  return require("src.core.game3.battle.state").prefixedName(ad._st, battler)
+end
+
 -- The numbers of the held items: power, defences, Speed, Life Orb's cost.
 local function installHeldEffects(load, held)
   local State = require("src.core.game3.battle.state")
@@ -52,6 +57,7 @@ local function installHeldReactions(load, held, use)
     Patch = load("shared.Patch"),
     held = held,
     use = use,
+    name = nameOf,
     isStatus = function(mv) return (tonumber(Moves.get(mv).power) or 0) == 0 end,
     moveNumber = function(mv) return tonumber(mv) or (mv and Moves.numForName(mv)) end,
     moveName = Moves.displayName,
@@ -73,8 +79,34 @@ local function installHeldQuiet(mod, load, held, use)
     Patch = load("shared.Patch"),
     held = held,
     use = use,
+    name = nameOf,
     adapter = function() return require("src.core.game3.battle")._adapter end,
   }, mod.hooks)
+end
+
+-- Air Balloon, Weakness Policy, Flame Orb and Toxic Orb.
+local function installHeldAnswers(load, held, use)
+  local Moves = require("src.core.game3.battle.moves")
+  local env = {
+    Engine = require("src.core.game3.battle.engine"),
+    Damage = require("src.core.game3.battle.damage"),
+    Types = require("src.core.game3.battle.types"),
+    AiCmds = require("src.core.game3.battle.ai_cmds"),
+    Adapter = require("src.core.game3.battle.adapter"),
+    Hit = require("src.core.game3.battle.effects.hit"),
+    Secondary = require("src.core.game3.battle.effects.secondary"),
+    Residuals = require("src.core.game3.battle.residuals"),
+    Effects = require("src.core.game3.battle.effects"),
+    OHKO = require("src.core.game3.battle.effect_ids").OHKO,
+    Abilities = require("src.core.game3.battle.abilities"),
+    Patch = load("shared.Patch"),
+    held = held,
+    use = use,
+    name = nameOf,
+    move = Moves.get,
+  }
+  load("HeldAir").install(env)
+  load("HeldAnswers").install(env)
 end
 
 -- The modern held items: their records, always (a save may hold one), and
@@ -92,6 +124,7 @@ local function installItems(mod, load)
   })
   installHeldReactions(load, held, use)
   installHeldQuiet(mod, load, held, use)
+  installHeldAnswers(load, held, use)
 end
 
 -- ITEM DATA: today's numbers for Sitrus Berry and the type items.
