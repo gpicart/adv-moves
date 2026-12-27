@@ -6,6 +6,12 @@
 -- moves it has no row of its own for, at the level the nearest one that
 -- learns them does (Ninetales gets Vulpix's Will-O-Wisp at 22).
 --
+-- A row of its own below the level the species can exist at, or at level 1,
+-- is never reached by levels.  Then the first pre-evolution that learns the
+-- move later gives its level too (Raichu gets Thunderbolt when Pikachu
+-- does); a move no pre-evolution learns comes from MovesetData's `late`
+-- rows (Kadabra's Psybeam).
+--
 -- The full list is never the engine's own: Pokemon.learnset is what wild
 -- Pokemon and trainers without written moves are built from, their last
 -- four rows, and the line's rows would push their own moves out.  Only
@@ -21,17 +27,25 @@ local function levelOf(row) return tonumber(row[1] or row.level) or 0 end
 local function moveOf(row) return tonumber(row[2] or row.move) or 0 end
 
 -- The rows a species takes from its line: `own` is its list, `lists` its
--- pre-evolutions', nearest first.  A move is taken once, from the nearest
--- that has it.  Rows are { level, move number }.
-function LineMoves.taken(own, lists)
-  local have, out = {}, {}
-  for _, row in ipairs(own) do have[moveOf(row)] = true end
+-- pre-evolutions', nearest first; `floor`, the lowest level it can exist at
+-- (1 without it).  A move is taken from the nearest that has it, and when
+-- that row or its own is not reached by levels, from the nearest that has
+-- it above the floor too.  Rows are { level, move number }.
+function LineMoves.taken(own, lists, floor)
+  floor = floor or 1
+  local have, reached, out = {}, {}, {}
+  for _, row in ipairs(own) do
+    local level, move = levelOf(row), moveOf(row)
+    have[move] = true
+    reached[move] = reached[move] or (level > 1 and level >= floor)
+  end
   for _, list in ipairs(lists) do
     for _, row in ipairs(list) do
-      local move = moveOf(row)
-      if move > 0 and not have[move] then
-        have[move] = true
-        out[#out + 1] = { levelOf(row), move }
+      local level, move = levelOf(row), moveOf(row)
+      local later = level > floor and not reached[move]
+      if move > 0 and (later or not have[move]) then
+        have[move], reached[move] = true, level > floor
+        out[#out + 1] = { level, move }
       end
     end
   end
@@ -91,9 +105,46 @@ function LineMoves.ancestors(parents, species)
   return out
 end
 
+-- The ways to evolve whose number is a level (src/core/game3/evolution.lua).
+local BY_LEVEL = { [4] = true, [8] = true, [9] = true, [10] = true, [11] = true, [12] = true,
+  [13] = true, [14] = true }
+
+-- A stone, a trade or friendship has no level: nobody evolves by one before
+-- this, so Raichu's Thunderbolt, at 6 in its list, counts as not reached.
+local BY_OTHER = 10
+
+-- The lowest level a species can exist at by evolving: its evolution's or
+-- BY_OTHER, and never below the pre-evolution's own.
+function LineMoves.floor(evolutions, parents, species, seen)
+  seen = seen or {}
+  if seen[species] then return 1 end
+  seen[species] = true
+  local lowest
+  for _, id in ipairs(parents[species] or {}) do
+    local before = LineMoves.floor(evolutions, parents, id, seen)
+    for _, evo in ipairs(evolutions[id]) do
+      if tonumber(evo.target or evo.species or evo.into) == species then
+        local level = BY_LEVEL[tonumber(evo.method)] and tonumber(evo.param) or BY_OTHER
+        lowest = math.min(lowest or math.huge, math.max(before, level))
+      end
+    end
+  end
+  seen[species] = nil
+  return lowest or 1
+end
+
+-- A species' number, from it, its name or a Pokemon.
+local function numberOf(Pokemon, species)
+  if type(species) == "table" then species = Pokemon.speciesOf(species) end
+  if type(species) == "string" then species = Pokemon.speciesFromName(species) end
+  return tonumber(species)
+end
+
 -- A reader of the engine's lists as they are now (`Pokemon`:
--- src.core.game3.pokemon): taken(species) and rows(species).
-function LineMoves.reader(Pokemon)
+-- src.core.game3.pokemon): taken(species) and rows(species).  late(species):
+-- the rows only the player's Pokemon read (src/PlayerMoves.lua), if any.
+function LineMoves.reader(Pokemon, late)
+  late = late or function() return {} end
   local reader = {}
   -- The engine's table of evolutions -> parents: a new table when the
   -- game's data is read again.
@@ -106,23 +157,22 @@ function LineMoves.reader(Pokemon)
     return byTable[evolutions]
   end
 
-  local function numberOf(species)
-    if type(species) == "table" then species = Pokemon.speciesOf(species) end
-    if type(species) == "string" then species = Pokemon.speciesFromName(species) end
-    return tonumber(species)
-  end
-
   function reader.taken(species)
-    species = numberOf(species)
+    species = numberOf(Pokemon, species)
     if not species then return {} end
-    local lists = {}
-    for i, id in ipairs(LineMoves.ancestors(parents(), species)) do lists[i] = Pokemon.learnset(id) end
-    return LineMoves.taken(Pokemon.learnset(species), lists)
+    local before = parents()
+    local lists = { late(species) }
+    for _, id in ipairs(LineMoves.ancestors(before, species)) do
+      lists[#lists + 1] = Pokemon.learnset(id)
+      lists[#lists + 1] = late(id)
+    end
+    local floor = LineMoves.floor(Pokemon._evolutions or {}, before, species)
+    return LineMoves.taken(Pokemon.learnset(species), lists, floor)
   end
 
   -- The full list, by level.
   function reader.rows(species)
-    species = numberOf(species)
+    species = numberOf(Pokemon, species)
     return LineMoves.merge(species and Pokemon.learnset(species) or {}, reader.taken(species))
   end
 

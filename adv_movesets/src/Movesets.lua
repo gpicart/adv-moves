@@ -77,11 +77,14 @@ local function setOf(list)
 end
 
 -- Writes the data into `content` (mod.content).  Returns the species and
--- moves this game lacks (another mod or a hack), which are left alone, and
--- the tutor moves each species gains, by the species' engine number.
+-- moves this game lacks (another mod or a hack), which are left alone; the
+-- tutor moves each species gains, by the species' engine number; and what
+-- only the player's Pokemon read (src/PlayerMoves.lua), by that number too:
+-- evolution = { move names }, late = { { level, move name } }.
 -- hidden(move): the new moves to leave out (none without it).
 function Movesets.apply(content, data, hidden)
   local missing, tutors, names = {}, {}, {}
+  local player = { evolution = {}, late = {} }
   local filter = newFilter(content, missing, hidden or function() return false end)
   for name in pairs(data.levels) do names[#names + 1] = name end
   table.sort(names)
@@ -94,9 +97,13 @@ function Movesets.apply(content, data, hidden)
       if data.tutor[name] and current.index then
         tutors[current.index] = setOf(filter(data.tutor[name]))
       end
+      if current.index then
+        player.evolution[current.index] = filter((data.evolution or {})[name])
+        player.late[current.index] = filter((data.late or {})[name], 2)
+      end
     end
   end
-  return missing, tutors
+  return missing, tutors, player
 end
 
 -- The tutor check: what the ROM allows, plus the species' new tutor moves.

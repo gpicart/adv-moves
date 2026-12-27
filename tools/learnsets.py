@@ -23,7 +23,8 @@ Rules (docs/dev/moves-plan.md, PR 8):
      the evolution level.
   3. Nothing is learned after level 65.
   4. At most 20 moves, what the engine's move relearner reads: the weakest
-     old moves of the lowest levels give way.
+     old moves of the lowest levels give way, never one learned on
+     evolving.
   5. --keep: what happens to a move the ROM's list has and the new one
      dropped (often for a Gen 4+ move Gen 3 lacks). "stab" (default) keeps
      the damaging moves of the species' own type, at the ROM's level;
@@ -32,6 +33,12 @@ Rules (docs/dev/moves-plan.md, PR 8):
      level by power (a move learned on evolving keeps its level).
   7. A starter learns no attack of its own type before STARTER_FLOOR, so
      the first rival, at level 5, has none either.
+  8. What only the player's Pokemon read, apart from the lists (wild
+     Pokemon and trainers keep theirs): "evolution", the moves the newest
+     game teaches on evolving, at any level; and "late", the rows an
+     evolved species has below the level it can exist at and no
+     pre-evolution learns (Kadabra's Psybeam, at 5), again at the ROM's
+     level or, without a later one, LATE_STEP levels apart from there.
 """
 import argparse
 import csv
@@ -46,6 +53,8 @@ PACE_MIN = 0.8
 PACE_MAX = 2.0
 LAST_MOVE = 354
 NEW_FLOOR = [(120, 45), (100, 38), (90, 32), (80, 28)]  # power, level
+LATE_STEP = 2
+OTHER_FLOOR = 10  # BY_OTHER in adv_movesets/src/LineMoves.lua
 STARTERS = {1, 4, 7, 152, 155, 158, 252, 255, 258}  # Pokedex numbers
 STARTER_FLOOR = 6
 STARTER_TYPES = {"4": "POISON", "10": "FIRE", "11": "WATER",
@@ -156,6 +165,20 @@ def evolution_levels(rom):
     return levels
 
 
+def ancestors(rom):
+    """dex -> its pre-evolutions, nearest first."""
+    by_name = {row["name"]: dex for dex, row in rom.items()}
+    parent = {by_name[evo["species"]]: dex for dex, row in rom.items()
+              for evo in row["evolutions"] if evo.get("species") in by_name}
+    out = {}
+    for dex in rom:
+        out[dex], at = [], parent.get(dex)
+        while at and at not in out[dex]:
+            out[dex].append(at)
+            at = parent.get(at)
+    return out
+
+
 def median(values):
     values = sorted(values)
     n = len(values)
@@ -229,12 +252,14 @@ def starter_floor(moves, types, info, new):
              move) for fit, level, move in moves]
 
 
-def trimmed(moves, info):
+def trimmed(moves, info, on_evolving):
     """At most MAX_ROWS rows, in level order.  Among the old moves of the
-    lowest half, the weakest go first, then the earliest."""
+    lowest half, the weakest go first, then the earliest; never one learned
+    on evolving."""
     moves = sorted(moves, key=lambda m: (m[0], m[1]))
     while len(moves) > MAX_ROWS:
-        half = [m for m in moves[:len(moves) // 2] if m[2] in info]
+        half = [m for m in moves[:len(moves) // 2]
+                if m[2] in info and m[2] not in on_evolving]
         moves.remove(min(half, key=lambda m: (info[m[2]]["power"] >= 60, m[0],
                                               moves.index(m))))
     return moves
@@ -249,7 +274,8 @@ def rom_levels(row):
     return levels
 
 
-def build(rom, names, info, newest, evo_level, mode, new, new_rows):
+def build(rom, names, info, newest, evo_level, mode, new, new_rows,
+          evolution):
     new_by_id = {data["id"]: name for name, data in new.items()}
     lists, paces = {}, {}
     for dex in sorted(rom):
@@ -270,9 +296,46 @@ def build(rom, names, info, newest, evo_level, mode, new, new_rows):
         moves += fitted(extra, 1, evo, new)
         if dex in STARTERS:
             moves = starter_floor(moves, row["types"], info, new)
-        moves = trimmed(moves, info)
+        moves = trimmed(moves, info, evolution.get(dex, []))
         out[dex] = {"name": row["name"], "group": newest[dex][0], "pace": k,
                     "moves": [(lv, m) for lv, _, m in moves]}
+    return out
+
+
+def evolution_moves(newest, names, new):
+    """dex -> the moves the newest game teaches on evolving (level 0), among
+    the ones this mod's games have."""
+    new_by_id = {row["id"]: name for name, row in new.items()}
+    out = {}
+    for dex, (_, methods) in newest.items():
+        found = []
+        for level, move in methods[LEVEL_UP]:
+            name = new_by_id.get(move) or names.get(move)
+            if level == 0 and name and name not in found:
+                found.append(name)
+        if found:
+            out[dex] = found
+    return out
+
+
+def late_rows(data, rom, evo_level):
+    """dex -> [(level, move)], the rows no Pokemon of the line can reach."""
+    out = {}
+    for dex, line in ancestors(rom).items():
+        floor = max([evo_level.get(d, OTHER_FLOOR) for d in ([dex] + line)[:-1]],
+                    default=1)
+        known = {move for d in line for _, move in data[d]["moves"]}
+        in_rom, rows, step = rom_levels(rom[dex]), [], floor
+        for level, move in data[dex]["moves"] if line else []:
+            if not 1 < level < floor or move in known:
+                continue
+            late = in_rom.get(move, 0)
+            if late <= floor:
+                step += LATE_STEP
+                late = step
+            rows.append((min(late, MAX_LEVEL), move))
+        if rows:
+            out[dex] = sorted(rows, key=lambda row: row[0])
     return out
 
 
@@ -319,12 +382,32 @@ def wrap(items, indent):
     return lines
 
 
-def write_lua(path, data, teach):
+def lua_table(key, data, items):
+    """The lines of `key`, { species = { items } }; items: dex -> [text]."""
+    lines = ["  %s = {" % key]
+    for dex in sorted(items):
+        if not items[dex]:
+            continue
+        head = "    %s = { " % data[dex]["name"]
+        body = ", ".join(items[dex]) + " },"
+        if len(head) + len(body) <= 78:
+            lines.append(head + body)
+        else:
+            lines.append(head.rstrip())
+            lines += wrap(items[dex], "      ")
+            lines.append("    },")
+    return lines + ["  },"]
+
+
+def write_lua(path, data, teach, evolution, late):
     lines = [
         "-- Generated by tools/learnsets.py; do not edit by hand.",
         "-- MOVESETS ADVANCE.  levels: species -> {{level, MOVE}}, the whole",
         "-- level-up list (level 1 moves first), source game in the comment.",
         "-- tm, tutor, egg: species -> moves ADDED to what the ROM gives.",
+        "-- evolution: species -> moves offered on evolving, at any level.",
+        "-- late: species -> {{level, MOVE}}, the rows of its list no Pokemon",
+        "-- of the line can reach, again after the evolution's level.",
         "return {",
         "  levels = {",
     ]
@@ -337,20 +420,14 @@ def write_lua(path, data, teach):
         lines.append("    },")
     lines.append("  },")
     for key in ("tm", "tutor", "egg"):
-        lines.append("  %s = {" % key)
-        for dex in sorted(teach):
-            moves = teach[dex][key]
-            if not moves:
-                continue
-            head = "    %s = { " % data[dex]["name"]
-            body = ", ".join('"%s"' % m for m in moves) + " },"
-            if len(head) + len(body) <= 78:
-                lines.append(head + body)
-            else:
-                lines.append(head.rstrip())
-                lines += wrap(['"%s"' % m for m in moves], "      ")
-                lines.append("    },")
-        lines.append("  },")
+        lines += lua_table(key, data, {
+            dex: ['"%s"' % m for m in row[key]]
+            for dex, row in teach.items()})
+    lines += lua_table("evolution", data, {
+        dex: ['"%s"' % m for m in moves] for dex, moves in evolution.items()})
+    lines += lua_table("late", data, {
+        dex: ['{%d, "%s"}' % row for row in rows]
+        for dex, rows in late.items()})
     lines.append("}")
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -360,7 +437,7 @@ def pretty(move):
     return move.replace("_", " ").title()
 
 
-def write_report(path, rom, data, teach, new_ids):
+def write_report(path, rom, data, teach, new_ids, evolution, late):
     lines = [
         "# MOVESETS ADVANCE: what each species learns",
         "",
@@ -369,7 +446,9 @@ def write_report(path, rom, data, teach, new_ids):
         "list comes from, the level-up moves it gains and loses against the",
         "ROM, the new list, and the moves it gains by TM/HM, tutor and egg",
         "(it never loses any of those). Moves of the later games (NEW MOVES)",
-        "are in bold.",
+        "are in bold. The last two columns are the player's only: the moves",
+        "offered on evolving, at any level, and the ones the list has below",
+        "the evolution's level, learned again after it.",
         "",
     ]
     totals = collections.Counter()
@@ -389,19 +468,22 @@ def write_report(path, rom, data, teach, new_ids):
         def names(moves):
             return ", ".join(show(m) for m in sorted(moves)) or "-"
         full = ", ".join("%d %s" % (lv, show(m)) for lv, m in row["moves"])
-        rows.append("| %d | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+        again = ", ".join("%d %s" % (lv, show(m))
+                          for lv, m in late.get(dex, [])) or "-"
+        rows.append("| " + " | ".join(["%s"] * 11) % (
             dex, row["name"].title(), GROUP_NAME[row["group"]],
             names(new - old), names(old - new), full,
             names(teach[dex]["tm"]), names(teach[dex]["tutor"]),
-            names(teach[dex]["egg"])))
+            names(teach[dex]["egg"]), names(evolution.get(dex, [])),
+            again) + " |")
     lines += [
         "Totals: level-up +%d / -%d moves; TM/HM +%d, tutor +%d, egg +%d." % (
             totals["adds"], totals["drops"], totals["tm"], totals["tutor"],
             totals["egg"]),
         "",
         "| # | Species | From | Level-up adds | Level-up drops | New level-up"
-        " list | TM/HM adds | Tutor adds | Egg adds |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        " list | TM/HM adds | Tutor adds | Egg adds | On evolving | Later |",
+        "|" + " --- |" * 11,
     ] + rows
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -424,12 +506,16 @@ def main():
                                                 "pokemon_moves.csv")))
     new = read_new_moves(args.new_ids, read_csv(
         os.path.join(args.pokeapi, "moves.csv")))
-    data = build(rom, names, info, newest, evolution_levels(rom), args.keep,
-                 new, read_new_rows(args.new_rows))
+    evo_level = evolution_levels(rom)
+    evolution = evolution_moves(newest, names, new)
+    data = build(rom, names, info, newest, evo_level, args.keep, new,
+                 read_new_rows(args.new_rows), evolution)
     teach = teachables([d[0] for d in dumps], names, newest)
-    write_lua(args.out, data, teach)
+    late = late_rows(data, rom, evo_level)
+    write_lua(args.out, data, teach, evolution, late)
     if args.report:
-        write_report(args.report, rom, data, teach, set(new))
+        write_report(args.report, rom, data, teach, set(new), evolution,
+                     late)
 
 
 if __name__ == "__main__":
