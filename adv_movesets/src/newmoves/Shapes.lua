@@ -18,40 +18,6 @@ local function at(sprite, paint)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
--- The part of a curved blade from `from` to `to` (0 to 1 of its length), in
--- strips; `thick` and `bend` are parts of the radius.
-local STRIPS = 20
-local function blade(radius, thick, bend, from, to)
-  local function edge(t)
-    local x, belly = (t * 2 - 1) * radius, math.sin(math.pi * t)
-    local y = -bend * radius * belly
-    return x, y - thick * radius * belly, y + thick * radius * belly * 0.35
-  end
-  for i = 0, STRIPS - 1 do
-    local x0, top0, low0 = edge(from + (to - from) * i / STRIPS)
-    local x1, top1, low1 = edge(from + (to - from) * (i + 1) / STRIPS)
-    love.graphics.polygon("fill", x0, top0, x1, top1, x1, low1, x0, low0)
-  end
-end
-
--- One clean cut: it runs from end to end, stays, and thins out.  `side` 1
--- cuts one way, -1 the other.
-function Shapes.slash(color, side)
-  return function(sprite)
-    local t = math.max(0, sprite.age / sprite._op.path.frames)
-    local tip, left = math.min(1, t / 0.35), math.max(0, (t - 0.6) / 0.4)
-    at(sprite, function(radius)
-      love.graphics.scale(side, 1)
-      love.graphics.rotate(-math.pi / 4)
-      for _, row in ipairs({ { 0.44, 0, 0.35 }, { 0.3, 0.15, 0.8 }, { 0.14, 1, 1 } }) do
-        local r, g, b = pale(color, row[2])
-        love.graphics.setColor(r, g, b, row[3])
-        blade(radius, row[1] * (1 - left), 0.22, left * 0.5, tip)
-      end
-    end)
-  end
-end
-
 -- A stone's corners: angle in turns and distance, one row for each stone.
 local STONES = {
   { { 0, 0.95 }, { 0.14, 0.8 }, { 0.3, 1 }, { 0.5, 0.75 }, { 0.62, 0.95 }, { 0.82, 0.85 } },

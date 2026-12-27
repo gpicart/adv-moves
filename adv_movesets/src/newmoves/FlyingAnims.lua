@@ -1,6 +1,7 @@
 -- Animations of the new Flying moves (docs/dev/new-moves.md, AnimKit.lua).
 local Pieces = require((...):gsub("FlyingAnims$", "Pieces"))
 local BlueBird = require((...):gsub("FlyingAnims$", "BlueBird"))
+local Blades = require((...):gsub("FlyingAnims$", "Blades"))
 local piece = Pieces.piece
 
 local Anims = {}
@@ -22,16 +23,16 @@ local function air(x, y, reach, from)
   end, from)
 end
 
--- One long diagonal cut across the target, and the air it lets loose.
+-- Three blades of air fly at the target; the last one cuts right across it.
 function Anims.airSlash(kit)
   local colors = { AIR_WAVE = sky(kit), SPEED_DUST = kit.rgb(16, 24, 31) }
   return kit.script({
-    kit.sound("SE_M_GUST", "user"), kit.lunge(5, 4), kit.delay(8),
-    kit.sound("SE_M_RAZOR_WIND"),
-    Pieces.cut({ x = 36, y = -34, toX = -36, toY = 32, frames = 6, hold = 12, fade = 8, wide = 5,
-      colors = { { 5, 13, 27 }, { 14, 24, 31 }, { 31, 31, 31 } } }),
-    kit.delay(10), kit.sound("SE_M_CUT"), kit.shake("target", 5, 10), kit.flash(sky(kit), { speed = 2 })[1],
-    air(0, 0, 46, 9), kit.delay(5), air(0, 0, 34, 27),
+    kit.sound("SE_M_GUST", "user"), Blades.thrown(Blades.AIR),
+    Blades.landing(kit, sky(kit), "SE_M_RAZOR_WIND", "SE_M_RAZOR_WIND"),
+    kit.sound("SE_M_CUT"),
+    Pieces.cut({ x = 36, y = -34, toX = -36, toY = 32, frames = 3, hold = 5, fade = 8, wide = 5,
+      colors = { { 4, 11, 24 }, { 14, 24, 31 }, { 31, 31, 31 } } }),
+    kit.shake("target", 5, 10), air(0, 0, 46, 9), kit.delay(5), air(0, 0, 34, 27),
   }, { colors = colors })
 end
 

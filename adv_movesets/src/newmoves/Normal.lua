@@ -34,6 +34,7 @@ Moves.SHELL_SMASH = {
   description = "Sharply ups ATTACK, SP. ATK, SPEED. Cuts both DEFs.",
   standIn = "SWORDS_DANCE",
   status = shellSmash,
+  install = function(_, load) load("newmoves.Shell").install() end,
   anim = Anims.shellSmash,
 }
 

@@ -1,6 +1,7 @@
 -- New Dark moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 local Flight, DarkBeam  -- of this folder; DARK_PULSE's `install` loads them
+local blades            -- Blades.lua, the same with NIGHT_SLASH's
 
 -- A step's sprite, moved the way of another one: the engine draws a
 -- template's own sheet, so to change the picture the movement is changed.
@@ -9,16 +10,17 @@ local function moved(step, callback)
   return step
 end
 
--- Three crossing slashes in the dark, in violet.
+-- Two great cuts of darkness that cross on the target, and a third, longer,
+-- through both.
 local function nightSlash(kit)
-  local slice, violet = kit.part("SLASH", "SlashSlice"), kit.rgb(20, 8, 31)
+  local function cut(sound, size)
+    return { kit.sound(sound), kit.shake("target", size, 3), blades.rest(kit, blades.CUT) }
+  end
   return kit.script(kit.background(1, {
-    kit.lunge(4, 6), kit.delay(4),
-    slice({ 1, -16, -10 }), kit.sound("SE_M_RAZOR_WIND"), kit.delay(5),
-    slice({ 1, 14, -2 }), kit.sound("SE_M_RAZOR_WIND"), kit.delay(5),
-    slice({ 1, -2, 10 }), kit.sound("SE_M_CUT"), kit.shake("target", 4, 12), kit.delay(14),
-    kit.flash(violet, { speed = 2, times = 2 })[1],
-  }), { colors = { SLASH = violet } })
+    kit.lunge(4, 6), kit.delay(4), blades.dark(),
+    cut("SE_M_RAZOR_WIND", 2), cut("SE_M_RAZOR_WIND", 2), cut("SE_M_CUT", 6),
+    kit.flash(kit.rgb(20, 8, 31), { speed = 2, times = 2 })[1],
+  }))
 end
 
 -- A dark fist that comes up from below before the foe can move.
@@ -140,6 +142,10 @@ Moves.NIGHT_SLASH = {
   effect = "HIGH_CRITICAL",
   description = "Slashes from the dark. Often a critical.",
   standIn = "SLASH",
+  install = function(_, load)
+    blades = load("newmoves.Blades")
+    blades.install()
+  end,
   anim = nightSlash,
 }
 

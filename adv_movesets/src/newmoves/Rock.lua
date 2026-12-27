@@ -9,6 +9,10 @@ Moves.STONE_EDGE = {
   effect = "HIGH_CRITICAL", flags = { kingsRock = true },
   description = "Stabs with sharp stones. High critical-hit ratio.",
   standIn = "ROCK_SLIDE",
+  install = function(_, load)
+    load("newmoves.Pieces").install()
+    load("newmoves.StoneSpikes").install()
+  end,
   anim = Anims.stoneEdge,
 }
 

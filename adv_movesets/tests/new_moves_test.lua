@@ -218,6 +218,30 @@ for _, way in ipairs({ 1, -1 }) do
   check(Shards.pixelsAt(80, dx, dy) == nil, "the ice is gone")
 end
 
+-- The drawings made of pixels: each one leaves the user, gets to the target
+-- and is over.
+local Blades, Whirl = load("newmoves.Blades"), load("newmoves.Whirl")
+local CROSSING = {
+  blades = function(frame, dx, dy) return Blades.thrownAt(frame, dx, dy, Blades.AIR) end,
+  whirl = Whirl.pixelsAt,
+}
+for name, shape in pairs(CROSSING) do
+  for _, way in ipairs({ 1, -1 }) do
+    local dx, dy, landed, frame = 104 * way, -40 * way, false, 0
+    check(not touches(shape(0, dx, dy), dx, dy), name .. " starts at the user")
+    while shape(frame, dx, dy) and frame < 200 do
+      landed, frame = landed or touches(shape(frame, dx, dy), dx, dy), frame + 1
+    end
+    check(landed and frame < 200, name .. " gets to the target and ends")
+  end
+end
+local Stones, Shell = load("newmoves.StoneSpikes"), load("newmoves.Shell")
+check(#Stones.pixelsAt(34, true) > 500 and #Stones.pixelsAt(34, false) > 500 and not Stones.pixelsAt(80, true),
+  "stones on both sides of the target, then none")
+check(#Shell.pixelsAt(12) > #Shell.pixelsAt(0) and #Shell.pixelsAt(60) < #Shell.pixelsAt(12)
+  and not Shell.pixelsAt(80), "the shell closes, breaks and is gone")
+check(#Blades.darkAt(5, 1) == #Blades.darkAt(5, -1) and not Blades.darkAt(60, 1), "the dark cuts, from either side")
+
 local over = AnimKit.build(function(kit)
   return kit.script({ kit.background(9, { kit.delay(1) }, { 256, 0 }) })
 end, native, labels)
