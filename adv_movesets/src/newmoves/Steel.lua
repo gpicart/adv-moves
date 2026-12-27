@@ -57,6 +57,10 @@ Moves.GYRO_BALL = {
   description = "A high-speed spin. Stronger the slower the user.",
   standIn = "METAL_CLAW",
   powerRule = gyroPower,
+  install = function(_, load)
+    load("newmoves.Pieces").install()
+    load("newmoves.GyroRings").install()
+  end,
   anim = Anims.gyroBall,
 }
 

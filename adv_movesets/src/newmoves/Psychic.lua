@@ -1,7 +1,7 @@
 -- New Psychic moves (record format: docs/dev/new-moves.md).
 local Moves = {}
 
-local Flight, Shapes, Walls  -- of this folder; the records' `install` loads them
+local Flight, Shapes, Walls, Blades, Pieces  -- of this folder; the records' `install` loads them
 
 -- Steps with the background darkened.
 local function dimmed(kit, steps)
@@ -14,21 +14,17 @@ local function mindscape(kit, steps)
   return kit.background(3, { kit.task("SetPsychicBackground", {}, 5), steps })
 end
 
--- A great pink slash of thought across the target, and one back.
+-- Blades of thought take shape before the user and fly at the target; the
+-- last one cuts right across it.
 local function psychoCut(kit)
-  local function slash(side)
-    return { kit.sound("SE_M_CUT"),
-      Flight.step("CUT", 32, 32, { frames = 22, from = { "target", 0, 0 }, size = { 2.9, 2.9 },
-        draw = Shapes.slash({ 1, 0.2, 0.8 }, side), sub = 5 }), kit.delay(6), kit.shake("target", 4, 6),
-      kit.flash(kit.rgb(31, 12, 28), { speed = 1 })[1], kit.delay(9) }
-  end
-  return kit.script({
-    mindscape(kit, {
-      kit.sound("SE_M_PSYBEAM", "user"),
-      kit.flash(kit.rgb(31, 12, 28), { on = "user", speed = 1, times = 2 })[1],
-      kit.wait(), kit.lunge(4, 5), kit.delay(4), slash(1), slash(-1),
-    }),
-  })
+  local pink = kit.rgb(31, 12, 28)
+  return kit.script(mindscape(kit, {
+    kit.sound("SE_M_PSYBEAM", "user"), kit.flash(pink, { on = "user", speed = 1, times = 2 })[1], kit.wait(),
+    Blades.thrown(Blades.MIND), Blades.landing(kit, pink), kit.sound("SE_M_CUT"),
+    Pieces.cut({ x = 36, y = -34, toX = -36, toY = 32, frames = 3, hold = 6, fade = 8, wide = 6,
+      colors = { { 14, 0, 13 }, { 31, 8, 26 }, { 31, 31, 31 } } }),
+    kit.shake("target", 5, 10), kit.flash(pink, { speed = 1 })[1],
+  }))
 end
 
 -- The mind narrows in rings on the user, who then rams the target.
@@ -93,7 +89,10 @@ Moves.PSYCHO_CUT = {
   standIn = "PSYBEAM",
   install = function(_, load)
     Flight, Shapes = load("newmoves.Flight"), load("newmoves.Shapes")
+    Blades, Pieces = load("newmoves.Blades"), load("newmoves.Pieces")
     Flight.install()
+    Blades.install()
+    Pieces.install()
   end,
   anim = psychoCut,
 }

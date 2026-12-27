@@ -2,13 +2,7 @@
 local Moves = {}
 
 local Flight, EnergyBall  -- of this folder; AURA_SPHERE's `install` loads them
-
--- A still picture of `sheet`, `w` by `h`, moved by the engine's `callback`.
-local function piece(kit, sheet, w, h, callback, args)
-  local op = kit.part("SUPERPOWER", "SuperpowerFireball")(args, { tag = sheet })
-  op.template, op.w, op.h, op.callback = "", w, h, callback or op.callback  -- a template would bring its own sheet
-  return op
-end
+local whirl  -- Buzz.lua, the same with VACUUM_WAVE's
 
 -- Steps with the background darkened.
 local function dimmed(kit, steps)
@@ -53,26 +47,15 @@ local function drainPunch(kit)
     HANDS_AND_FEET = kit.rgb(8, 22, 10), IMPACT = kit.rgb(16, 31, 12) } })
 end
 
--- White rings shot from a quick jab, and the air closes on the target.
+-- A quick jab throws a whirl of air, which closes on the target.
 local function vacuumWave(kit)
-  local function ring()
-    return piece(kit, "BLUE_RING", 16, 32, "TranslateAnimSpriteToTargetMonLocation", { 20, 0, 0, 0, 9, 0 })
-  end
-  local crescent = kit.part("AEROBLAST", "AirWaveCrescent")
-  local close = kit.part("CALM_MIND", "ThinRingShrinking")
   return kit.script(dimmed(kit, {
     kit.sound("SE_M_JUMP_KICK", "user"), kit.lunge(3, 7), kit.delay(3),
-    ring(), kit.delay(2),
-    crescent({ 14, -10, 0, 0, 10, 0, 0 }), kit.delay(2),
-    ring(), kit.delay(2),
-    crescent({ 14, 10, 0, 0, 10, 2, 0 }), kit.delay(3),
-    kit.sound("SE_M_RAZOR_WIND2"), close({ 0, 0, 1, 0 }), kit.delay(6), close({ 0, 0, 1, 0 }),
-    kit.shake("target", 3, 8), kit.delay(8),
-    splat(kit, 0, 0, 1), kit.sound("SE_M_COMET_PUNCH"),
+    kit.sound("SE_M_GUST2", "both"), whirl.whirl(), whirl.rest(kit, whirl.FLIGHT),
+    kit.sound("SE_M_RAZOR_WIND2"), kit.shake("target", 3, 8), whirl.rest(kit, whirl.CLOSE),
+    splat(kit, 0, 0, 0), kit.sound("SE_M_COMET_PUNCH"), kit.shake("target", 5, 6),
     kit.flash(kit.rgb(31, 31, 31), { speed = 1 })[1],
-  }), { behind = "target", colors = {
-    THIN_RING = kit.rgb(22, 27, 31), IMPACT = kit.rgb(22, 27, 31),
-    AIR_WAVE_2 = kit.rgb(20, 26, 31), BLUE_RING = kit.rgb(24, 28, 31) } })
+  }), { behind = "target", colors = { IMPACT = kit.rgb(14, 22, 31) } })
 end
 
 -- A blue sphere grows between the user's hands, and a push sends it off
@@ -169,6 +152,10 @@ Moves.VACUUM_WAVE = {
   category = "special", priority = 1,
   description = "A wave of vacuum that always strikes first.",
   standIn = "MACH_PUNCH",
+  install = function(_, load)
+    whirl = load("newmoves.Buzz")
+    whirl.install()
+  end,
   anim = vacuumWave,
 }
 

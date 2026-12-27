@@ -1,6 +1,7 @@
 -- Animations of the new Bug moves (docs/dev/new-moves.md, AnimKit.lua).
 local Pieces = require((...):gsub("BugAnims$", "Pieces"))
 local BugRays = require((...):gsub("BugAnims$", "BugRays"))
+local Buzz = require((...):gsub("BugAnims$", "Buzz"))
 local piece = Pieces.piece
 
 local Anims = {}
@@ -60,20 +61,15 @@ function Anims.xScissor(kit)
   })
 end
 
--- The user cries out, lines of noise at its mouth, and sound rings cross
--- the dusk.
+-- The user cries out, trembling, and its buzz crosses the dusk in wide waves.
 function Anims.bugBuzz(kit)
-  local ring, noise = kit.part("SUPERSONIC", "SupersonicRing"), kit.part("ROAR", "RoarNoiseLine")
-  local lines, waves = {}, {}
-  for i, at in ipairs({ { -8, 0 }, { 0, 2 }, { 8, 1 } }) do lines[i] = noise({ 24, at[1], at[2] }) end
-  for i = 1, 8 do
-    waves[i] = { ring({ 16, 0, 0, i % 2 == 0 and 10 or -10, 24, 0 }),
-      i % 2 == 1 and kit.sound("SE_M_SUPERSONIC", "both") or {}, i % 3 == 0 and lines or {}, kit.delay(5) }
-  end
+  local hum = {}
+  for i = 1, 3 do hum[i] = { kit.sound("SE_M_SUPERSONIC", "both"), kit.delay(i < 3 and 16 or 1) } end
   return kit.script(dusk(kit, {
-    kit.task("SoundTask_PlayDoubleCry", { 0, 255 }), kit.shake("user", 2, 50), lines, kit.delay(16), waves,
-    kit.shake("target", 3, 20), kit.flash(green(kit), { speed = 3, times = 2 })[1],
-  }), { colors = { GOLD_RING = green(kit), NOISE_LINE = green(kit) } })
+    kit.task("SoundTask_PlayDoubleCry", { 0, 255 }), kit.shake("user", 2, 50), kit.delay(16),
+    Buzz.waves(), kit.delay(8), kit.shake("target", 3, 26),
+    kit.flash(green(kit), { speed = 2, times = 3, strength = 8 })[1], hum,
+  }))
 end
 
 -- The user runs in as a green streak, hits, and runs back.

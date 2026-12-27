@@ -31,7 +31,10 @@ Moves.AIR_SLASH = {
   effect = "FLINCH_HIT", chance = 30,
   description = "A blade of air. The foe may flinch.",
   standIn = "AIR_CUTTER",
-  install = function(_, load) load("newmoves.Pieces").install() end,
+  install = function(_, load)
+    load("newmoves.Pieces").install()
+    load("newmoves.Blades").install()
+  end,
   anim = Anims.airSlash,
 }
 

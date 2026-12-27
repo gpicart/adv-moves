@@ -1,6 +1,7 @@
 -- New Poison moves (record format: docs/dev/new-moves.md).
 local Moves = {}
-local Flight, Orbs  -- of this folder; the records' `install` loads them
+local Flight, Orbs, Pieces  -- of this folder; the records' `install` loads them
+local venom  -- WaterShapes.lua, the same
 
 local PURPLE = { 22, 4, 26 }
 
@@ -51,26 +52,30 @@ local function gunkShot(kit)
   })
 end
 
--- A violet shock on the foe, and then the venom that seeps out of it.
+local VENOM = {
+  foam = { 1, 0.8, 1 }, light = { 0.93, 0.45, 0.98 }, water = { 0.7, 0.16, 0.8 }, deep = { 0.45, 0.06, 0.58 },
+  edge = { 0.2, 0, 0.3 },
+}
+local VENOM_STAR = {
+  { points = 11, outer = 35, inner = 15, short = 0.62, color = { 7, 0, 10 } },
+  { points = 11, outer = 29, inner = 13, short = 0.62, color = { 22, 4, 26 } },
+  { points = 9, outer = 18, inner = 8, short = 0.7, angle = 14, color = { 31, 24, 31 } },
+}
+
+-- The user drenches the foe in venom, which burns on it and drips off.
 local function venoshock(kit)
-  local orb, arc = kit.part("THUNDERBOLT", "ThunderboltOrb"), kit.part("THUNDERBOLT", "SparkElectricityFlashing")
   local drop, bubble = kit.part("ACID", "AcidPoisonDroplet"), kit.part("SLUDGE", "PoisonBubble")
-  local arcs, drops, violet = {}, {}, kit.rgb(22, 5, 30)
-  for i = 0, 7 do  -- four wide, and four near the middle between them
-    local near = i > 3
-    arcs[i + 1] = arc({ 0, 0, near and 16 or 32, 44, i % 4 * 64 + (near and 32 or 0), 40, i % 3, -32765 })
-  end
-  for i, x in ipairs({ 18, -18, 4, -8, 24, -26 }) do
-    drops[i] = { drop({ x, -20, 0, 15, 44 }), kit.sound("SE_M_BUBBLE"), kit.delay(5) }
-  end
+  local drips, violet = {}, kit.rgb(unpack(PURPLE))
+  for i, x in ipairs({ 18, -18, 4, -8, 24, -26 }) do drips[i] = { drop({ x, -16, 0, 15, 40 }), kit.delay(3) } end
+  local function shade(from, to) return kit.task("BlendBattleAnimPal", { 1, 0, from, to, kit.rgb(4, 0, 6) }, 10) end
   return kit.script({
-    kit.task("BlendBattleAnimPal", { 1, 0, 0, 8, 0 }, 10), kit.wait(),
-    orb({ 44, 0, 0, 3 }), arcs, kit.sound("SE_M_THUNDERBOLT2"), kit.shake("target", 3, 40),
-    kit.flash(violet, { speed = 3, times = 5, strength = 12 })[1], kit.delay(34),
-    drops, bubble({ 12, 8, 0 }), kit.sound("SE_M_TOXIC"), kit.delay(6),
-    bubble({ -14, 0, 0 }), kit.sound("SE_M_TOXIC"), kit.wait(),
-    kit.task("BlendBattleAnimPal", { 1, 0, 8, 0, 0 }, 10),
-  }, { colors = { SHOCK_3 = violet, SPARK_2 = violet } })
+    shade(0, 8), kit.sound("SE_M_HYDRO_PUMP", "both"), venom.jet(26, VENOM), kit.shake("user", 1, 12), kit.delay(14),
+    kit.shake("target", 3, 14), kit.flash(violet, { speed = 2, times = 3, strength = 12 })[1],
+    venom.splash(kit, 8), kit.delay(4),
+    kit.sound("SE_M_TOXIC"), Pieces.star({ x = 0, y = 0, frames = 3, hold = 4, fade = 7, layers = VENOM_STAR }),
+    kit.shake("target", 5, 10), drips, bubble({ 12, 8, 0 }), kit.sound("SE_M_TOXIC"), kit.delay(6),
+    bubble({ -14, 0, 0 }), kit.wait(), shade(8, 0),
+  }, { colors = { SWEAT_BEAD = violet } })
 end
 
 -- Purple barbs land around the foe, and poison wells up where they fall.
@@ -124,6 +129,11 @@ Moves.VENOSHOCK = {
   end,
   description = "Doubles its power on a poisoned foe.",
   standIn = "SLUDGE",
+  install = function(_, load)
+    venom, Pieces = load("newmoves.WaterShapes"), load("newmoves.Pieces")
+    venom.install()
+    Pieces.install()
+  end,
   anim = venoshock,
 }
 

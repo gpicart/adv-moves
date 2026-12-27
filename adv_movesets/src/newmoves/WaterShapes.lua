@@ -125,7 +125,7 @@ local function drawn(sprites, shape)
   local function draw(s)
     local g = love.graphics
     for _, pixel in ipairs(s._advPixels or {}) do
-      g.setColor(COLORS[pixel[3]] or pixel[3])
+      g.setColor((s._op.palette or COLORS)[pixel[3]] or pixel[3])
       g.rectangle("fill", s.x + pixel[1], s.y + pixel[2], 1, 1)
     end
     g.setColor(1, 1, 1, 1)
@@ -170,8 +170,13 @@ end
 
 function WaterShapes.tail() return WaterShapes.step(TAIL, "target", 0) end
 
--- `frames`: how long the user keeps it up.
-function WaterShapes.jet(frames) return WaterShapes.step(JET, "attacker", 16, frames) end
+-- `frames`: how long the user keeps it up; `palette`: other colours for it,
+-- under the names of COLORS.
+function WaterShapes.jet(frames, palette)
+  local step = WaterShapes.step(JET, "attacker", 16, frames)
+  step.palette = palette
+  return step
+end
 
 -- Drops that jump out of where the jet lands, most of them back towards the
 -- user, for `count` steps of 3 frames.

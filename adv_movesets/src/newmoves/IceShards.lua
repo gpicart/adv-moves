@@ -1,7 +1,7 @@
--- Ice Shard's chunks of ice, drawn pixel by pixel (WaterShapes.lua): they
+-- Ice Shard's chunks of ice, drawn pixel by pixel (Ink.lua): they
 -- freeze in the air round the user, point at the target, fly one after
 -- another and break on it.
-local WaterShapes = require((...):gsub("IceShards$", "WaterShapes"))
+local Ink = require((...):gsub("IceShards$", "Ink"))
 local IceShards = {}
 
 local NAME = "AdvMovesIceShards"
@@ -35,7 +35,7 @@ local function crystal(out, x, y, ux, uy, size)
     if math.abs(side + wide * 0.15) < 0.7 then return WHITE end
     return side < 0 and PALE or BLUE
   end
-  for _, pixel in ipairs(WaterShapes.band(at, 0, long, half, color)) do out[#out + 1] = pixel end
+  Ink.add(out, Ink.band(at, 0, long, half, color))
 end
 
 -- The cold it leaves in the air behind it.
@@ -43,10 +43,10 @@ local function streak(out, x, y, ux, uy, length)
   local function at(d) return x - ux * d, y - uy * d end
   local function half(d) return 2.6 * (1 - d / length) end
   local function color(d, side)
-    if WaterShapes.noise(d * 0.16, side * 0.8) < 0.3 then return nil end
+    if Ink.noise(d * 0.16, side * 0.8) < 0.3 then return nil end
     return math.abs(side) < 1 and WHITE or PALE
   end
-  for _, pixel in ipairs(WaterShapes.band(at, 0, length, half, color)) do out[#out + 1] = pixel end
+  Ink.add(out, Ink.band(at, 0, length, half, color))
 end
 
 -- The glint of a shard that has just frozen: a cross that opens and closes.
@@ -100,18 +100,9 @@ function IceShards.pixelsAt(frame, dx, dy)
   return out
 end
 
-function IceShards.install()
-  WaterShapes.callback(NAME, function(s, frame)
-    if not s._advWay then
-      local tx, ty = s._vm:battlerCenter(s._vm:targetId())
-      s.x, s.y = s._vm:battlerCenter(s._vm:attackerId())
-      s._advWay = { tx - s.x, ty - s.y }
-    end
-    return IceShards.pixelsAt(frame, s._advWay[1], s._advWay[2])
-  end)
-end
+function IceShards.install() Ink.install(NAME, IceShards.pixelsAt) end
 
 -- The step for kit.script.
-function IceShards.volley() return WaterShapes.step(NAME, "attacker", 0) end
+function IceShards.volley() return Ink.step(NAME) end
 
 return IceShards
