@@ -144,6 +144,42 @@ local function testBag()
   same(Items.CAPACITY.ITEMS, 42, "the other pockets stay")
 end
 
-testRows(); testRecords(); testDescriptions(); testData(); testAnswers(); testPictures(); testBag()
+-- A bag of the engine's shape: rows kept until the pocket changes, a place
+-- taken from by its number.
+local function orderEnv(ids, sortById)
+  local rows = {}
+  for i, id in ipairs(ids) do rows[i] = { id = id } end
+  local env = { Patch = Patch }
+  env.ItemsData = {
+    BAG_MODEL = { sortById = sortById }, isHm = function(id) return id >= 339 and id <= 346 end,
+  }
+  env.Bag = {
+    listPocket = function() return rows end,
+    removeSlot = function(_, _, index) return rows[index] and rows[index].id end,
+  }
+  Machines.installOrder(env)
+  return env.Bag
+end
+
+local function testOrder()
+  local function shown(bag, pocket)
+    local ids = {}
+    for i, row in ipairs(bag.listPocket({}, pocket)) do ids[i] = row.id end
+    return table.concat(ids, " ")
+  end
+  local ids = { 289, 338, 339, 346, 751, 799 }
+  local bag = orderEnv(ids, { TM_CASE = true })
+  same(shown(bag, "TM_CASE"), "289 338 751 799 339 346", "TM51 follows TM50, HMs last")
+  same(bag.listPocket({}, "TM_CASE"), bag.listPocket({}, "TM_CASE"), "the same rows while nothing changes")
+  same(bag.removeSlot({}, "TM_CASE", 3), 751, "the place shown is the one taken from")
+  same(bag.removeSlot({}, "TM_CASE", 5), 339, "an HM's too")
+  same(bag.removeSlot({}, "TM_CASE", 9), nil, "no place, nothing taken")
+  same(shown(bag, "ITEMS"), "289 338 339 346 751 799", "the other pockets stay")
+  same(bag.removeSlot({}, "ITEMS", 3), 339, "and their places")
+  local kanto = orderEnv({ 339, 289, 751 }, {})
+  same(shown(kanto, "TM_CASE"), "339 289 751", "FireRed keeps its HMs first")
+end
+
+testRows(); testRecords(); testDescriptions(); testData(); testAnswers(); testPictures(); testBag(); testOrder()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
