@@ -24,9 +24,10 @@ local function world()
   w.State = { heal = function(_, amount) return amount end }
   w.Hit = { run = function(M) M.healed = w.State.heal(M.healing or M.user, 100) end }
   w.Secondary = { changeStat = function(_, b, stat, n) b.stages[stat] = (b.stages[stat] or 0) + n end }
-  w.ad = { playAnim = function() end, displayName = function() return "X" end,
+  w.ad = { playAnim = function() end,
     say = function(_, text) w.said[#w.said + 1] = text end }
-  local env = { Patch = Patch, held = function(b) return b and b.item end, adapter = function() return w.ad end,
+  local env = { Patch = Patch, held = function(b) return b and b.item end, name = function() return "X" end,
+    adapter = function() return w.ad end,
     use = function(_, b) w.used[#w.used + 1] = b.item; b.item = nil end }
   for k, v in pairs(w) do env[k] = env[k] or v end
   HeldQuiet.install(env, { wrap = function(_, name, fn) w.hooks[name] = fn end })

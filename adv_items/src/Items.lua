@@ -20,8 +20,13 @@ Items.ROWS = {
   { "ROCKY_HELMET", 709, "ROCKY HELMET", 4000, "Hurts the attacker\nthat makes direct\ncontact." },
   -- One word, as SILVERPOWDER: FireRed's marts cut a name at 12 letters.
   { "FAIRYFEATHER", 710, "FAIRYFEATHER", 1000, "A hold item that\nraises the power of\nFAIRY-type moves." },
-  -- The second batch (docs/dev/items-2-plan.md).  711 to 714 and 723 to 740
-  -- are taken by its other items.
+  -- The second batch (docs/dev/items-2-plan.md).  723 to 740 are taken by
+  -- its Berries.
+  { "AIR_BALLOON", 711, "AIR BALLOON", 4000, "The holder floats\nuntil an attack hits\nit." },
+  -- Cut as its name, for the same marts: the engine finds an item by either.
+  { "WEAK_POLICY", 712, "WEAK POLICY", 4000, "A super effective\nhit sharply raises\nATTACK and SP. ATK." },
+  { "FLAME_ORB", 713, "FLAME ORB", 4000, "Burns the holder\nwhile it is in\nbattle." },
+  { "TOXIC_ORB", 714, "TOXIC ORB", 4000, "Badly poisons the\nholder while it is\nin battle." },
   { "HEAT_ROCK", 715, "HEAT ROCK", 4000, "SUNNY DAY lasts\nlonger when the\nholder uses it." },
   { "DAMP_ROCK", 716, "DAMP ROCK", 4000, "RAIN DANCE lasts\nlonger when the\nholder uses it." },
   { "SMOOTH_ROCK", 717, "SMOOTH ROCK", 4000, "SANDSTORM lasts\nlonger when the\nholder uses it." },

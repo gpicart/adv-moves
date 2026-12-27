@@ -30,11 +30,11 @@ local function world()
     partyMon = function(b) return b.mon end }
   w.Abilities = { onDamage = function() return false end }
   w.ad = { hp = function(_, b) return b.hp end, maxHp = function() return 60 end,
-    ownSide = function() return w.side end, displayName = function() return "X" end,
+    ownSide = function() return w.side end,
     applyHpLoss = function(_, b, n) b.hp = b.hp - n end,
     say = function(_, text) w.said[#w.said + 1] = text end }
   w.side = {}
-  local env = { Patch = Patch, held = function(b) return b.item end,
+  local env = { Patch = Patch, held = function(b) return b.item end, name = function() return "X" end,
     isStatus = function(mv) return mv >= 100 end, moveNumber = tonumber, moveName = tostring,
     text = function(_, fill) return "only " .. fill.currentMove end, menuBattler = function(st) return st.me end }
   for k, v in pairs(w) do env[k] = env[k] or v end

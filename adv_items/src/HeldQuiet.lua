@@ -79,7 +79,7 @@ local function wrapStrike(env, charged)
     local ad, user = M.adapter, M.user
     M:attackString()
     ad:playAnim("general", "HELD_ITEM_EFFECT", user, user)
-    ad:say(ad:displayName(user) .. " became fully\ncharged by its POWER HERB!")
+    ad:say(env.name(ad, user) .. " became fully\ncharged by its POWER HERB!")
     if STRIKE[move] then M.extraEffect = { eff = STRIKE[move] } end
     if move == "SKULL_BASH" and (user.stages.defense or 0) < 6 then
       env.Secondary.changeStat(ad, user, "defense", 1, { user = true, allowPtr = true })
@@ -116,7 +116,8 @@ local function installHooks(env, hooks, charged)
 end
 
 -- env = { Engine, Effects, EffectCtx, Capabilities, Hit, State, Secondary, Patch,
---         held(battler), use(adapter, battler), adapter() }
+--         held(battler), use(adapter, battler), adapter(),
+--         name(adapter, battler) }
 function HeldQuiet.install(env, hooks)
   local charged = setmetatable({}, { __mode = "k" })  -- battler -> the move it does not have to charge
   wrapLengths(env)
