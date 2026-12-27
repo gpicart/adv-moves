@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Eight more held items, which nobody sells yet: they go on sale once the second clerk's lists are ready. Heat Rock, Damp Rock, Smooth Rock and Icy Rock make the holder's Sunny Day, Rain Dance, Sandstorm and Hail last 8 turns instead of 5. Light Clay does the same for its Reflect and Light Screen. Big Root gives back 30% more HP from draining moves, Leech Seed and Ingrain. Wide Lens raises accuracy by 10%. Power Herb lets a move that charges for a turn strike at once, one time in each battle.
+
+## 1.1.0 (2026-12-27)
+
 - With MOVESETS on ADVANCE, the move the later games teach on evolving is offered when the Pokemon evolves, at any level and by any way: Kadabra's Confusion, Arcanine's Extremespeed with a Fire Stone, Scizor's Bullet Punch by a trade. Nobody offered most of them before; 86 species have one.
 - An evolved Pokemon learns the moves its list had below the level it evolves at, which it could never reach: Kadabra learns Psybeam at 21 and Reflect at 23, Gyarados Ice Fang at 24. A Pokemon evolved early, by a stone too, also learns its pre-evolution's moves that its own list has at level 1: Raichu learns Thunderbolt when Pikachu does. Wild Pokemon and trainers keep the moves they had.
 - With Advance Across the Sea and its HALF PRICES on, MR. EV, MR. IV and MRS. NATURE charge half too. With TRAINERS on CHEAP they still ask for 100.
@@ -12,9 +15,6 @@
 - The hit is heard in Ice Fang, Icicle Crash, Spirit Break, Stone Edge, Iron Head, Wave Crash and Giga Impact: another sound started on top of it and cut it off.
 - Ice Fang, Icicle Crash and Triple Axel's ice sounds like ice, not like electricity.
 - Dragon Pulse's ray sounds while it lasts, and Hex, Iron Head, Venoshock and Hone Claws no longer have long silences.
-
-## 1.0.2 (2026-12-26)
-
 - With REUSABLE TMS on, a TM is bought once: the shops sell one without asking how many, and with one in the bag or in the PC the clerk says you already have it. The same with the TMs the Game Corners give for coins.
 - Leaving RELEARN with B or CANCEL goes straight back to the party menu, without asking whether to give up teaching. The move relearners in the towns still ask.
 - Struggle Bug has a new animation: thin rays of green light shoot out of the user, hang round it and close in on the target together.
