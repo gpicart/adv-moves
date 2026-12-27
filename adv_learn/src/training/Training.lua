@@ -37,8 +37,7 @@ end
 local function newStory(mod)
   local World, story = require(shared .. "World"), {}
   local function here()
-    local region = World.regionOf(mod.find, World.currentMap())
-    return region and region.id or "here"
+    return load("Places").regionId(World, mod.find, World.currentMap()) or "here"
   end
   function story.met() return mod.save:get("familymet") ~= nil end
   function story.meet() mod.save:set("familymet", here()) end
@@ -58,10 +57,7 @@ end
 -- The badges of the map's region.
 local function badgesOf(mod)
   local World = require(shared .. "World")
-  return function(mapId)
-    local region = World.regionOf(mod.find, mapId)
-    return region and region.badges() or World.badgeCount()
-  end
+  return function(mapId) return load("Places").badges(World, mod.find, mapId) end
 end
 
 local function newPeople(mod, parts, story)
