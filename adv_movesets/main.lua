@@ -133,11 +133,11 @@ end
 
 -- MOVESETS: level-up lists from the latest games, and the TM/HM, tutor
 -- and egg moves they add; read when the game starts.  Returns whether they
--- are on.
+-- are on, and what only the player's Pokemon read of them.
 local function applyMovesets(mod, load, newMoves)
   if mod.options:get("movesets") == "original" then return false end
   local Movesets = load("Movesets")
-  local missing, tutors = Movesets.apply(mod.content, load("MovesetData"), function(move)
+  local missing, tutors, player = Movesets.apply(mod.content, load("MovesetData"), function(move)
     return newMoves.numbers[move] ~= nil and not (newMoves.on and newMoves.records[move])
   end)
   report("movesets: not in this game's data", missing)
@@ -151,18 +151,26 @@ local function applyMovesets(mod, load, newMoves)
     tutors = tutors,
     moveName = function(n) return moveName[n] end,
   })
-  return true
+  return true, player
 end
 
 -- The moves of a Pokemon's pre-evolutions (src/LineMoves.lua), with either
--- MOVESETS.  Returns the reader of the full lists.
-local function installLineMoves(load)
+-- MOVESETS, and with ADVANCE the moves offered on evolving
+-- (src/PlayerMoves.lua; `player`: from applyMovesets).  Returns the reader of
+-- the full lists and the reader of the moves on evolving.
+local function installLineMoves(load, player)
   local LineMoves, Pokemon = load("LineMoves"), require("src.core.game3.pokemon")
-  local reader = LineMoves.reader(Pokemon)
+  local PlayerMoves = load("PlayerMoves")
+  local own = PlayerMoves.reader(player, require("src.core.game3.battle.moves").numForName)
+  PlayerMoves.install({
+    Evolution = require("src.core.game3.evolution"), LearnMove = require("src.core.game3.battle.learn_move"),
+    Pokemon = Pokemon, Patch = load("shared.Patch"),
+  }, own)
+  local reader = LineMoves.reader(Pokemon, own.late)
   LineMoves.install({
     Pokemon = Pokemon, MoveLearn = require("src.core.game3.move_learn"), Patch = load("shared.Patch"),
   }, reader)
-  return reader
+  return reader, own
 end
 
 -- The new TMs in the marts.
@@ -224,6 +232,9 @@ local function publish(mod, load, state)
   -- pre-evolutions' moves too: { { level, move number }, ... } by level.
   -- Pokemon.learnset stays the species' own list.
   exports.lineMoves = state.line.rows
+  -- The moves a species is offered on evolving into it, at any level: a list
+  -- of move numbers, empty with MOVESETS on ORIGINAL.
+  exports.evolutionMoves = state.evolving.evolution
   -- The new moves: records[id], byNumber[number]; whether Pokemon learn them.
   exports.NewMoves = state.newMoves
   exports.newMoves = function() return state.newMoves.on end
@@ -246,8 +257,9 @@ return function(mod)
   local state = {}
   state.moveData = applyMoveData(mod, load)
   state.newMoves = applyNewMoves(mod, load)
-  state.movesets = applyMovesets(mod, load, state.newMoves)
-  state.line = installLineMoves(load)
+  local player
+  state.movesets, player = applyMovesets(mod, load, state.newMoves)
+  state.line, state.evolving = installLineMoves(load, player)
   state.machines = installMachines(mod, load, state.newMoves, category)
   installTmShops(mod, load, state)
   state.tutorMoves = installNewTutors(mod, load, state.newMoves)

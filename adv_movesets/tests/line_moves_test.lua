@@ -17,8 +17,13 @@ end
 -- The rule.
 local own = { { 1, 10 }, { 20, 11 } }
 local taken = LineMoves.taken(own, { { { 1, 12 }, { 5, 10 }, { 20, 13 }, { 30, 12 } }, { { 7, 13 }, { 9, 14 } } })
-check(text(taken) == "1:12 20:13 9:14", "each move once, from the nearest that has it: " .. text(taken))
-check(text(LineMoves.merge(own, taken)) == "1:10 1:12 9:14 20:11 20:13", "by level, the species' own first")
+check(text(taken) == "1:12 5:10 20:13 30:12 9:14", "from the nearest that has it: " .. text(taken))
+check(text(LineMoves.merge(own, taken)) == "1:10 1:12 5:10 9:14 20:11 20:13 30:12",
+  "by level, the species' own first")
+-- A species that exists from level 16 on: its own rows below are not reached.
+local evolved = { { 1, 10 }, { 12, 11 }, { 16, 12 }, { 30, 13 } }
+taken = LineMoves.taken(evolved, { { { 6, 10 }, { 19, 11 }, { 25, 11 }, { 20, 12 }, { 40, 13 }, { 9, 14 } } }, 16)
+check(text(taken) == "19:11 9:14", "a row below the floor comes again with the pre-evolution's: " .. text(taken))
 check(text(LineMoves.taken({ { level = 1, move = 10 } }, { { { level = 4, move = 11 } } })) == "4:11",
   "rows with names")
 check(text(own) == "1:10 20:11", "the species' list is not touched")
@@ -29,6 +34,15 @@ local EVOLUTIONS = { [1] = { { target = 2 } }, [2] = { { target = 3 }, { target 
 local parents = LineMoves.parents(EVOLUTIONS)
 check(table.concat(LineMoves.ancestors(parents, 3), " ") == "2 1", "the nearest first")
 check(#LineMoves.ancestors(parents, 1) == 0 and #LineMoves.ancestors(parents, 5) == 0, "a first stage has none")
+local LEVELS = { [1] = { { method = 4, param = 16, target = 2 } },
+  [2] = { { method = 5, param = 0, target = 3 }, { method = 7, param = 90, target = 4 } },
+  [6] = { { method = 5, param = 0, target = 7 }, { method = 4, param = 37, target = 7 } },
+  [5] = { { method = 4, param = 9, target = 5 } } }
+local before = LineMoves.parents(LEVELS)
+local function floorOf(species) return LineMoves.floor(LEVELS, before, species) end
+check(floorOf(1) == 1 and floorOf(2) == 16, "from the evolution's level")
+check(floorOf(3) == 16 and floorOf(4) == 16, "a trade or a stone: the pre-evolution's")
+check(floorOf(7) == 10 and floorOf(5) == 1, "the earliest of two ways, 10 without a level; a loop ends")
 check(#LineMoves.ancestors({ [6] = { 7 }, [7] = { 6 } }, 6) == 1, "a loop ends")
 
 -- The engine's functions.
@@ -68,6 +82,11 @@ check(#Pokemon.learnset(3) == 2, "the engine's list stays the species' own")
 local mon = { species = 3, level = 21, moves = { [100] = true } }
 check(text(MoveLearn.relearnableMoves(mon)) == "104 101", "remembers up to its level what it does not know")
 check(#MoveLearn.relearnableMoves(nil) == 0, "no Pokemon, nothing to remember")
+
+-- The rows only the player's Pokemon read, the pre-evolutions' too.
+local late = LineMoves.reader(Pokemon, function(species) return species == 2 and { { 21, 106 } } or {} end)
+check(text(late.taken(2)) == "21:106 8:101 22:102", "a late row: " .. text(late.taken(2)))
+check(text(late.taken(3)):find("21:106", 1, true) ~= nil, "and for what it evolves into")
 
 -- The game's data read again: a new table of evolutions.
 Pokemon._evolutions = {}

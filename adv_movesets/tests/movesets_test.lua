@@ -45,6 +45,21 @@ local function has(list, move)
 end
 check(has(data.levels.PLUSLE, "SPARK"), "Plusle keeps Spark (own-type attack the new list dropped)")
 check(has(data.levels.GYARADOS, "BITE") == 20, "Gyarados learns Bite on evolving, at 20")
+-- What only the player's Pokemon read.
+check(data.evolution.KADABRA[1] == "CONFUSION", "Kadabra is offered Confusion on evolving")
+check(data.evolution.ARCANINE[1] == "EXTREMESPEED", "Arcanine, by a stone, Extremespeed")
+check(has(data.late.KADABRA, "PSYBEAM") == 21, "Kadabra's Psybeam again at the ROM's level, 21")
+for name, moves in pairs(data.evolution) do
+  for _, move in ipairs(moves) do
+    check(has(data.levels[name] or {}, move), name .. ": " .. move .. " is in its list")
+  end
+end
+for name, rows in pairs(data.late) do
+  for _, row in ipairs(rows) do
+    local own = has(data.levels[name] or {}, row[2])
+    check(own and own < row[1] and row[1] <= 65, name .. ": " .. row[2] .. " later than in its list")
+  end
+end
 check(has(data.levels.BULBASAUR, "TACKLE") == 1, "Bulbasaur starts with Tackle")
 check(data.levels.DITTO[1][2] == "TRANSFORM" and #data.levels.DITTO == 1, "Ditto only Transform")
 -- No starter has an attack of its own type at level 5, the first rival's.
@@ -89,8 +104,10 @@ local fake = {
   tm = { AAA = { "T2", "T1" } },
   tutor = { AAA = { "U1", "GONE" } },
   egg = { AAA = { "E2" } },
+  evolution = { AAA = { "M2", "GONE" } },
+  late = { AAA = { { 12, "M2" }, { 14, "GONE" } } },
 }
-local missing, tutors = Movesets.apply(content, fake)
+local missing, tutors, player = Movesets.apply(content, fake)
 local a = content.pokemon:get("AAA")
 check(#a.level1Moves == 1 and a.level1Moves[1] == "M1", "level 1 moves")
 check(#a.learnset == 1 and a.learnset[1].move == "M2" and a.learnset[1].level == 7,
@@ -98,6 +115,8 @@ check(#a.learnset == 1 and a.learnset[1].move == "M2" and a.learnset[1].level ==
 check(#a.tmhm == 2 and a.tmhm[1] == "T1" and a.tmhm[2] == "T2", "TM/HM added to the ROM's")
 check(#a.eggMoves == 2 and a.eggMoves[2] == "E2", "egg moves added to the ROM's")
 check(tutors[1] and tutors[1].U1 and not tutors[1].GONE, "tutor set by engine number")
+check(#player.evolution[1] == 1 and player.evolution[1][1] == "M2", "moves on evolving by engine number")
+check(#player.late[1] == 1 and player.late[1][1][1] == 12 and #player.late[2] == 0, "late rows too")
 local miss = table.concat(missing, " ")
 check(miss:find("CCC") and miss:find("GONE"), "absent species and moves reported: " .. miss)
 
