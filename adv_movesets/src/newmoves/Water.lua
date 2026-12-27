@@ -138,8 +138,9 @@ Moves.WAVE_CRASH = {
         kit.sound("SE_M_SURF", "both"), kit.task("CreateSurfWave", { 0 }), kit.delay(wait),
         dash(kit, { 92, -34, frames }), spray(kit, "user", math.floor(frames / 3)),  -- 3 frames each
         kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 8, 16),
-        kit.part("DIVE", "DiveWaterSplash")({ 1 }, { on = "target" }), kit.sound("SE_M_DIVE"),
-        spray(kit, "target", 4), kit.delay(20), back(kit, 14), kit.delay(15), kit.shake("user", 3, 8),
+        kit.part("DIVE", "DiveWaterSplash")({ 1 }, { on = "target" }),
+        spray(kit, "target", 4), kit.sound("SE_M_DIVE"), kit.delay(20), back(kit, 14),
+        kit.delay(15), kit.shake("user", 3, 8),
       })
     end
     return kit.bySide(ride(8, 34), ride(34, 50))

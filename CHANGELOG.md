@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New animations for five moves. Power Whip: a thorny vine grows out of the user and comes over in one lash. Brave Bird: the user shoots into the sky and dives as a bird of blue fire. Play Rough: a scuffle inside a pink cloud, with hearts and stars. Bulldoze: the user jumps, and the ground breaks all the way to the foe. Dual Chop: each blow leaves a cut of violet energy.
+- The hit is heard in Ice Fang, Icicle Crash, Spirit Break, Stone Edge, Iron Head, Wave Crash and Giga Impact: another sound started on top of it and cut it off.
+- Ice Fang, Icicle Crash and Triple Axel's ice sounds like ice, not like electricity.
+- Dragon Pulse's ray sounds while it lasts, and Hex, Iron Head, Venoshock and Hone Claws no longer have long silences.
+
 ## 1.0.2 (2026-12-26)
 
 - Leaving RELEARN with B or CANCEL goes straight back to the party menu, without asking whether to give up teaching. The move relearners in the towns still ask.

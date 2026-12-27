@@ -3,7 +3,8 @@ local Moves = {}
 
 -- Pieces of their animations: a hit on the target (size 0, the big one, to
 -- 3), `count` ice crystals flashing on it (all of them small ones, if
--- asked) and `count` splinters thrown out of it.
+-- asked; the first ones silent, so that the hit is heard) and `count`
+-- splinters thrown out of it.
 local function hit(kit, x, y, size)
   return kit.part("ICICLE_SPEAR", "BasicHitSplat")({ x, y, 1, size }, { on = "target" })
 end
@@ -14,7 +15,7 @@ local function crystals(kit, count, allSmall)
   local out = {}
   for i = 1, count do
     local crystal = i % 2 == 1 and not allSmall and large or small
-    out[i] = { crystal({ SPOTS[i][1], SPOTS[i][2], 0 }), kit.sound("SE_M_THUNDER_WAVE"), kit.delay(3) }
+    out[i] = { crystal({ SPOTS[i][1], SPOTS[i][2], 0 }), i > 3 and kit.sound("SE_M_ICY_WIND") or {}, kit.delay(3) }
   end
   return out
 end
@@ -75,7 +76,7 @@ Moves.ICE_FANG = {
     return kit.script({
       kit.task("BlendBattleAnimPal", { 1, 1, 0, 6, 0 }, 10), kit.wait(),
       kit.sound("SE_M_BITE"), jaw({ 0, -32, 0, 0, 819, 10 }), jaw({ 0, 32, 4, 0, -819, 10 }), kit.delay(10),
-      kit.sound("SE_M_ICY_WIND"), hit(kit, 0, 0, 1), kit.shake("target", 4, 10), splinters(kit, 10),
+      kit.sound("SE_M_VITAL_THROW2"), hit(kit, 0, 0, 1), kit.shake("target", 4, 10), splinters(kit, 10),
       kit.flash(blue, { on = "target", speed = 2 })[1], crystals(kit, 7, true),
       kit.wait(), kit.task("BlendBattleAnimPal", { 1, 1, 6, 0, 0 }, 10),
     }, { colors = { SHARP_TEETH = blue, IMPACT = blue } })

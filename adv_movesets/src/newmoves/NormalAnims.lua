@@ -14,8 +14,7 @@ function Anims.gigaImpact(kit)
   local splat, ring = kit.part("IRON_TAIL", "BasicHitSplat"), kit.part("SOFTBOILED", "ThinRingExpanding")
   local blasts = {}
   for i, at in ipairs({ { 0, 0 }, { 22, -18 }, { -22, 14 }, { 20, 18 }, { -20, -20 }, { 0, -4 } }) do
-    blasts[i] = { boom({ at[1], at[2], 1, 0 }, { on = "target" }),
-      i % 2 == 1 and kit.sound("SE_M_SELF_DESTRUCT", "target") or {}, kit.delay(5) }
+    blasts[i] = { boom({ at[1], at[2], 1, 0 }, { on = "target" }), kit.delay(5) }
   end
   return kit.script({
     fade(kit, dark, 0, 11), orb(), kit.sound("SE_M_CHARGE", "user"), kit.delay(38),
