@@ -28,7 +28,8 @@ stores of Lilycove and Celadon sell every TM up to the number of badges.
 
 %s
 
-Tutors wear purple, teach for free and as often as asked. The first one you talk to tells you where the others are:
+Tutors wear purple, teach for free and as often as asked. The first one
+you come across walks up to you and tells you where the others are:
 
 %s
 

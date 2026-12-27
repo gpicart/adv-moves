@@ -192,6 +192,25 @@ local function installTmShops(mod, load, state)
   })
 end
 
+-- What the first tutor's walk to the player asks of the engine.
+local function addWalking(env)
+  local Player, Collision = require("src.core.game3.player"), require("src.core.game3.collision")
+  local Flags, Objects = require("src.core.game3.scripting.flags"), env.Objects
+  local NAMES = { [0x10] = "down", [0x11] = "up", [0x12] = "left", [0x13] = "right" }
+  function env.player() return { x = Player.cellX, y = Player.cellY } end
+  -- On the mat of a door out: not from upstairs, nor continuing a save.
+  function env.atDoor()
+    return Collision.arrowWarpDir(Collision.behavior(Player.cellX, Player.cellY)) == "down"
+  end
+  function env.isFree(tutor, from, to, way)
+    return not Objects.playerBlocks(to.x, to.y, tutor.currentElevation)
+      and Collision.canEnter(nil, to.x, to.y, { fromX = from.x, fromY = from.y, dir = NAMES[way.byte],
+        surfing = false, elevation = tutor.currentElevation }) == true
+  end
+  function env.walk(tutor, bytes, done) Objects.applyMovement(tutor.localId, bytes, done) end
+  function env.setResult(ctx, value) Flags.setVar(env.Space.getStore(), ctx, 0x800D, value) end
+end
+
 -- The tutors of the new moves.  With NEW MOVES off nobody is there.
 local function installNewTutors(mod, load, newMoves)
   local Tutors, Patch, World = load("Tutors"), load("shared.Patch"), load("shared.World")
@@ -219,6 +238,7 @@ local function installNewTutors(mod, load, newMoves)
       meet = function() mod.save:set("tutormet", true) end,
     },
   }
+  addWalking(env)
   Tutors.installLook(env, look)
   Tutors.install(env, set, mod.events)
   return set

@@ -157,23 +157,26 @@ local function secondClerk()
   leave()
 end
 
--- The first tutor of the save introduces themselves, once.
+-- Comes in by the door for the first time in the save: the tutor walks up,
+-- introduces themselves and goes back; the next time in, nobody moves.
 local function introduction()
-  local place, presses = TUTORS[1], {}
+  local map = TUTORS[1][1]
+  local function busy() return E.Space.getVm():isRunning() end
   badges(0, 0)
-  for visit = 1, 2 do
-    go(place[1], place[2], place[3], place[4])
-    presses[visit] = 0
-    while not E.Choice.isOpen() and presses[visit] < 20 do
-      U.tap(G, "a")
-      U.wait(260)  -- a whole page
-      presses[visit] = presses[visit] + 1
-      if visit == 1 then shot("intro" .. presses[visit]) end
-    end
-    leave()
+  go(map, 7, 8, "up")
+  check(busy(), "by the door: the first tutor comes")
+  for page = 1, 20 do
+    U.wait(260)
+    shot("visit" .. page)
+    U.tap(G, "a")
+    U.wait(60)
+    if not require("src.ui.game3.message").open then break end
   end
-  check(presses[1] >= 7 and presses[2] <= 3, ("the introduction takes %d presses, the next greeting %d"):format(
-    presses[1], presses[2]))
+  for _ = 1, 400 do if not busy() then break end U.wait(1) end
+  check(not busy(), "and goes back")
+  go("JO_VIOLET_CENTER", 7, 7, "up")
+  go(map, 7, 8, "up")
+  check(not busy(), "the next time in nobody comes")
 end
 
 local function tutors()

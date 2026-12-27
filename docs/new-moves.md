@@ -31,7 +31,8 @@ count is of both regions' badges.
 | 7 | Mossdeep / Cinnabar | 77 Scald, 78 Discharge, 79 Power Gem, 80 Flash Cannon, 81 Dark Pulse, 82 Dazzling Gleam, 83 Nasty Plot |
 | 8 | Sootopolis / Viridian | 84 Play Rough, 85 Close Combat, 86 Focus Blast, 87 Brave Bird, 88 Hurricane, 89 Bug Buzz, 90 Gunk Shot, 91 Earth Power, 92 Stone Edge, 93 Dragon Pulse, 94 Flare Blitz, 95 Liquidation, 96 Wild Charge, 97 Energy Ball, 98 Giga Impact, 99 Acrobatics |
 
-Tutors wear purple, teach for free and as often as asked. The first one you talk to tells you where the others are:
+Tutors wear purple, teach for free and as often as asked. The first one
+you come across walks up to you and tells you where the others are:
 
 | Hoenn / Kanto | There from | Moves |
 | --- | --- | --- |

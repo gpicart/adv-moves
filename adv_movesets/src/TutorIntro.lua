@@ -19,7 +19,11 @@ local PAGES = {
   "One is %s,\none %s,",
   "one %s, and the last one\n%s.",
   "Some of them wait for TRAINERS with\nfive GYM BADGES, others with eight.",
-  "Tell them I said hello!\nNow, which move will it be?",
+}
+-- The last page: talked to at their place, or having come up to the player.
+local ENDINGS = {
+  asked = "Tell them I said hello!\nNow, which move will it be?",
+  visit = "Tell them I said hello! I'll be over\nthere if you want to learn a move.",
 }
 
 -- Where the other four are ("in LILYCOVE"), or nil on a map of no region we know.
@@ -33,11 +37,13 @@ function TutorIntro.friends(mapId, tutor)
   return list
 end
 
--- The whole introduction of a map's tutor, or nil.
-function TutorIntro.text(mapId, tutor)
+-- The whole introduction of a map's tutor, or nil.  `ending`: "asked" or
+-- "visit".
+function TutorIntro.text(mapId, tutor, ending)
   local friends = TutorIntro.friends(mapId, tutor)
   if not friends then return nil end
-  return (table.concat(PAGES, "\\p"):format(friends[1], friends[2], friends[3], friends[4]))
+  local pages = table.concat(PAGES, "\\p"):format(friends[1], friends[2], friends[3], friends[4])
+  return pages .. "\\p" .. ENDINGS[ending]
 end
 
 return TutorIntro
