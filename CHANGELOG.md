@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With Advance Across the Sea and its HALF PRICES on, MR. EV, MR. IV and MRS. NATURE charge half too. With TRAINERS on CHEAP they still ask for 100.
 - New animations for five moves. Power Whip: a thorny vine grows out of the user and comes over in one lash. Brave Bird: the user shoots into the sky and dives as a bird of blue fire. Play Rough: a scuffle inside a pink cloud, with hearts and stars. Bulldoze: the user jumps, and the ground breaks all the way to the foe. Dual Chop: each blow leaves a cut of violet energy.
 - The hit is heard in Ice Fang, Icicle Crash, Spirit Break, Stone Edge, Iron Head, Wave Crash and Giga Impact: another sound started on top of it and cut it off.
 - Ice Fang, Icicle Crash and Triple Axel's ice sounds like ice, not like electricity.
