@@ -1,5 +1,5 @@
 -- Driver: the bag's HELD ITEMS pocket in a real Gen 3 game (tools/driver.sh).
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_items/tests/drivers/held_pocket.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_items/tests/drivers/held_pocket.lua
 -- Phase 1 opens the bag, then moves, tosses, sells, stores and gives held
 -- items with the pad, runs the lessons that press the buttons by themselves
 -- and saves.  Two more runs continue that save, each saving again:
@@ -12,7 +12,8 @@ local U = require("tests.drivers.util")
 local version = os.getenv("ADV_DRIVER_VERSION") or "?"
 local dir = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 local phase = tonumber(os.getenv("ADV_PHASE")) or 1
-local isKanto = version ~= "emerald"
+local isKanto = version == "firered" or version == "leafgreen"
+local isRuby = version == "ruby" or version == "sapphire"
 local HELD = "HELD_ITEMS"
 local fails, checks, E = 0, 0, {}
 
@@ -85,6 +86,42 @@ local function checkShown(game)
   shut()
 end
 
+-- Ruby and Sapphire swap two items instead.
+local function checkSwap(game)
+  open({ pocket = HELD })
+  press(game, "up", "up", "up", "up", "up", "select", "down", "down", "select")
+  same(text(E.Menu.list()), "187:1 700:3 200:1 215:4 186:2", "Leftovers and King's Rock swapped")
+  press(game, "left")
+  U.wait(30)
+  press(game, "select", "down", "a")
+  same(text(E.Menu.list()), "22:12 13:5 86:6 44:2 201:1", "the two Potions swapped")
+  same(stored(), "22:12 187:1 13:5 700:3 86:6 200:1 44:2 215:4 201:1 186:2", "stored among the rest")
+  press(game, "right")
+  U.wait(30)
+  press(game, "up", "up", "up", "up", "select", "down", "a")
+  same(text(E.Menu.list()), "700:3 187:1 200:1 215:4 186:2", "King's Rock and Muscle Band swapped")
+  shut()
+end
+
+-- Left and right go round the six, and the Berries open where they are.
+local function checkRound(game)
+  local seen = {}
+  open({ pocket = "ITEMS" })
+  for i = 1, 6 do
+    press(game, "right")
+    U.wait(30)
+    seen[i] = E.Menu.currentPocket()
+    if i > 1 then shot(game, "round_" .. i) end
+  end
+  same(table.concat(seen, " "), HELD .. " POKE_BALLS TM_CASE BERRY_POUCH KEY_ITEMS ITEMS", "right goes round")
+  press(game, "left")
+  same(E.Menu.currentPocket(), "KEY_ITEMS", "and left")
+  shut()
+  open({ location = "blender" })
+  same(E.Menu.currentPocket(), "BERRY_POUCH", "the blender opens the Berries")
+  shut()
+end
+
 local function checkMove(game)
   open({ pocket = HELD })
   press(game, "up", "up", "up", "up", "up", "select", "down", "down", "down", "select")
@@ -136,7 +173,13 @@ end
 
 local function checkStore(game)
   open({ location = "itempc", pocket = "ITEMS" })
-  same(#E.Menu.list(), 10, "the PC shows both kinds in ITEMS")
+  if isRuby then
+    press(game, "right")
+    U.wait(30)
+    same(E.Menu.currentPocket(), HELD, "the PC goes to it too")
+  else
+    same(#E.Menu.list(), 10, "the PC shows both kinds in ITEMS")
+  end
   for i, row in ipairs(E.Menu.list()) do
     if E.Items.toNumericId(row.id) == 215 then E.Menu.cursor = i end
   end
@@ -164,9 +207,11 @@ local function checkGive(game)
   shot(game, "6_give")
   E.Menu.cursor = 3
   press(game, "a")
-  choose(game, "GIVE")
-  U.wait(60)
-  press(game, "a", "a")
+  if not isRuby then   -- they give at once
+    choose(game, "GIVE")
+    U.wait(60)
+    press(game, "a", "a")
+  end
   for _ = 1, 30 do
     if not (E.Menu.open or E.PartyMenu.open) then break end
     press(game, "b")
@@ -226,7 +271,12 @@ local function first(game)
   for _, row in ipairs(BAG) do E.Bag.add(E.session.bag, row[1], row[2]) end
   E.session.money = 3000
   checkShown(game)
-  checkMove(game)
+  if isRuby then
+    checkSwap(game)
+    checkRound(game)
+  else
+    checkMove(game)
+  end
   checkToss(game)
   checkSell(game)
   checkStore(game)

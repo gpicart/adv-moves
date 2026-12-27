@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The bag has a HELD ITEMS pocket, second after ITEMS, for the items a Pokemon holds: the games' own and the new ones. GIVE from the party opens the bag on it. The save stays the same, so turning it off or playing without the mod puts them back in ITEMS. HELD POCKET option, ON by default. In Emerald, FireRed and LeafGreen; Ruby and Sapphire do not have it yet.
+- The bag has a HELD ITEMS pocket, second after ITEMS, for the items a Pokemon holds: the games' own and the new ones. GIVE from the party opens the bag on it. The save stays the same, so turning it off or playing without the mod puts them back in ITEMS. HELD POCKET option, ON by default.
 - The second clerk asks what you want and opens one of four lists: BATTLE ITEMS, TYPE ITEMS, BERRIES or POKé BALLS. The lists grow with the badges, from 34 things with three to 74 with seven; the new items are on them, and so are Scope Lens, White Herb and the Lum, Salac, Liechi and Petaya Berries. Choice Band, Choice Specs, Choice Scarf, Life Orb, Focus Sash, Expert Belt, Assault Vest and Rocky Helmet now wait for the sixth badge; who has one keeps it.
 - The second clerk has dark hair and a purple apron, to be told apart from the other one.
 - Eight more held items. Heat Rock, Damp Rock, Smooth Rock and Icy Rock make the holder's Sunny Day, Rain Dance, Sandstorm and Hail last 8 turns instead of 5. Light Clay does the same for its Reflect and Light Screen. Big Root gives back 30% more HP from draining moves, Leech Seed and Ingrain. Wide Lens raises accuracy by 10%. Power Herb lets a move that charges for a turn strike at once, one time in each battle.

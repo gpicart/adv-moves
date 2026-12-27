@@ -11,7 +11,7 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 | ITEM DATA | MODERN or ORIGINAL numbers for Sitrus Berry and the type items | At once |
 | ITEM SHOPS | A second clerk in every town mart | Next start |
 | BAG SPACE | UNLIMITED or ORIGINAL number of places in the bag's pockets | Next start |
-| HELD POCKET | A HELD ITEMS pocket in the bag. Not in Ruby and Sapphire yet | Next start |
+| HELD POCKET | A HELD ITEMS pocket in the bag | Next start |
 
 ## What it changes
 
@@ -31,7 +31,7 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 
   Battle items cost 4,000 (Eviolite 2,000, White Herb 1,000), type items and the eighteen Berries 1,000, the other four Berries 200, and the balls the game's price. The clerk who was there sells what they always did. The ITEM SHOPS option turns it off, prices included.
 - The bag's pockets hold any number of different items. How many of one item fit in a place, the PC's storage and the Battle Pyramid's bag stay as in the game. The BAG SPACE option (UNLIMITED / ORIGINAL) turns it off; a bag that is already over the limit keeps what it holds.
-- The bag has a HELD ITEMS pocket, after ITEMS, with every item that only works while a Pokemon holds it, the games' own and the new ones. GIVE from the party opens the bag on it. Berry Juice, Dragon Scale and Up-Grade stay in ITEMS, and the Berries in theirs. In the PC, DEPOSIT ITEM still shows both kinds together. The save does not change: with the HELD POCKET option off, or without the mod, the items are back in ITEMS. Ruby and Sapphire do not have it yet.
+- The bag has a HELD ITEMS pocket, after ITEMS, with every item that only works while a Pokemon holds it, the games' own and the new ones. GIVE from the party opens the bag on it. Berry Juice, Dragon Scale and Up-Grade stay in ITEMS, and the Berries in theirs. In the PC, DEPOSIT ITEM still shows both kinds together, except in Ruby and Sapphire, whose PC goes from one pocket to another. The save does not change: with the HELD POCKET option off, or without the mod, the items are back in ITEMS.
 
 ## With the other parts
 
