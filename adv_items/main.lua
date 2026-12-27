@@ -110,6 +110,22 @@ local function installHeldAnswers(load, held, use)
   load("HeldAnswers").install(env)
 end
 
+-- The eighteen Berries that weaken a type.
+local function installHeldBerries(load, held, use)
+  local ID, berryOf = require("src.core.game3.battle.types").ID, {}
+  for name, id in pairs(load("Items").BERRY_OF) do berryOf[name == "FAIRY" and 18 or ID[name]] = id end
+  load("HeldBerries").install({
+    Damage = require("src.core.game3.battle.damage"),
+    Hit = require("src.core.game3.battle.effects.hit"),
+    Patch = load("shared.Patch"),
+    NORMAL = ID.NORMAL,
+    berryOf = berryOf,
+    held = held,
+    use = use,
+    name = nameOf,
+  })
+end
+
 -- The modern held items: their records, always (a save may hold one), and
 -- what they do in battle.
 local function installItems(mod, load)
@@ -126,6 +142,7 @@ local function installItems(mod, load)
   installHeldReactions(load, held, use)
   installHeldQuiet(mod, load, held, use)
   installHeldAnswers(load, held, use)
+  installHeldBerries(load, held, use)
 end
 
 -- ITEM DATA: today's numbers for Sitrus Berry and the type items.

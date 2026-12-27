@@ -5,8 +5,11 @@
 local BugBite = {}
 
 local FIRST_BERRY, LAST_BERRY = 133, 174  -- Cheri to Starf; no one can take an Enigma Berry
+local FIRST_OF_OURS, LAST_OF_OURS = 723, 740  -- Advance Items' own, which do nothing for the user
 
-function BugBite.isBerry(item) return item >= FIRST_BERRY and item <= LAST_BERRY end
+function BugBite.isBerry(item)
+  return item >= FIRST_BERRY and item <= LAST_BERRY or item >= FIRST_OF_OURS and item <= LAST_OF_OURS
+end
 
 -- The adapter, except that whoever eats seems to be at 1 HP: a Berry for a
 -- pinch works then.  Healing goes to the real one, which knows the HP.
