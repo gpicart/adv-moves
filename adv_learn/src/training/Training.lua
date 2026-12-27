@@ -123,11 +123,19 @@ local function opener(parts)
   end
 end
 
+-- HALF PRICES of Advance Across the Sea, where it is installed.
+local function discounted(mod, price)
+  local sea = mod.find("adv_across_the_sea")
+  local ask = sea and sea.exports and sea.exports.price
+  return ask and ask(price) or price
+end
+
 local function newVisits(mod, parts, story)
   return load("Visits").new({
     Natives = parts.Natives, isEgg = parts.Pokemon.isEgg, session = parts.Runtime.getSession,
     setVar = function(ctx, var, value) parts.Flags.setVar(parts.Space.getStore(), ctx, var, value) end,
     cheap = function() return mod.options:get("trainers") == "cheap" end,
+    discounted = function(price) return discounted(mod, price) end,
     open = opener(parts), greet = story.greet,
   }, load("Family"))
 end

@@ -5,7 +5,8 @@
 -- without money and with an Egg; CHEAP and OFF; many natures by the engine's
 -- own functions; saves inside the center.  Pictures
 -- in POKEPORT_SHOT_DIR.  ADV_PHASE=2 (after a first run) continues that
--- save.  Prints PASS/FAIL lines.
+-- save.  With Advance Across the Sea's folder as an extra mod, its HALF
+-- PRICES too.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
 local version = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -358,6 +359,23 @@ local function setTrainers(game, value)
   game.mods.modOptions.adv_learn = options.modOptions.adv_learn
 end
 
+-- HALF PRICES of Advance Across the Sea, by its row in OPTIONS.
+local function switchHalf(game)
+  local Runtime = require("src.mods.Runtime")
+  for _, row in ipairs(Runtime.call("ui.options.rows", function(_, rows) return rows end, game, {})) do
+    if row.id == "adv_across_the_sea.halfPrices" then return row.step(game, 1) end
+  end
+  check(false, "HALF PRICES is a row of OPTIONS")
+end
+
+local function checkHalf(game, mon)
+  if not game.mods.exports.adv_across_the_sea then return end
+  switchHalf(game)
+  walkTo(game, E.Family.TOP)
+  checkPaying(game, mon, 250)
+  switchHalf(game)
+end
+
 local function first(game)
   setTrainers(game, "normal")
   checkMeeting(game)
@@ -369,6 +387,7 @@ local function first(game)
   checkTalent(game, mon, 3000)
   checkNature(game, mon, 500)
   checkWarnings(game, mon)
+  checkHalf(game, mon)
   checkHiddenPower()
   checkNumbers()
   setTrainers(game, "cheap")
