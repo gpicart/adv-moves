@@ -4,7 +4,7 @@ Twelve more held items of the later games, the eighteen Berries that weaken
 a super effective hit, and a clerk who also sells what the bosses hold. The
 first batch is [items-plan.md](items-plan.md).
 
-Status: agreed (2026-12-27); PR 1 below is the first one coded.
+Status: agreed (2026-12-27); PRs 1 to 5 below are coded, 6 is next.
 
 ## What gpicart asked for (2026-12-27)
 
@@ -100,7 +100,9 @@ up to the seventh. As on Crystal, the strongest wait for the sixth:
 
 Those of the sixth badge are sold from the third today. Who has one keeps it.
 
-A picture of the clerk's question goes to gpicart before it is coded.
+gpicart agreed to the question from a picture, and asked for the new clerk in
+another colour: dark hair and a purple apron, in every region
+(`ClerkLook.lua`).
 
 ## The bosses
 

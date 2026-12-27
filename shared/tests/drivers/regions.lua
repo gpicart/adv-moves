@@ -118,9 +118,10 @@ local function store()
   go("FR_PEWTER_CITY_MART", 4, 2, "left")
   shot("clerk")
   local clerk = ours("FR_PEWTER_CITY_MART", "adv_items")
-  check(clerk and E.Space.resolveObjectGraphicsId(clerk) == E.kanto.sprite("OBJ_EVENT_GFX_CLERK"),
-    "Pewter's second clerk wears Kanto's clothes")
-  check(count(talk(), 700, 712) > 5, "and the second clerk is in Pewter")
+  local own = E.kanto.sprite("OBJ_EVENT_GFX_CLERK")
+  check(clerk and E.Space.resolveObjectGraphicsId(clerk) == 900000 + own,
+    "Pewter's second clerk is Kanto's clerk, in other colours")
+  check(count(talk(), 700, 722) == 5, "and the second clerk is in Pewter")
   leave()
 end
 
