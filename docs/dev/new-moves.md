@@ -89,8 +89,10 @@ All 75 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
    LeafGreen. A sound cuts the one before it on the same player, and nearly
    all are on the first; `SE_M_GUST`, `SE_M_GUST2`, `SE_M_TAKE_DOWN`,
    `SE_M_TWISTER` and `SE_M_SKY_UPPERCUT` are on the second, so they go over
-   another. Ruby and Sapphire lack many of Emerald's sheets: use only
-   sheets the five games have.
+   another. Of two that start in the same frame on one player only the
+   last is heard: give the hit its 15 frames before the next. Ruby and
+   Sapphire lack many of Emerald's sheets: use only sheets the five games
+   have.
 
    A script is a list of steps, so a move can also write its own. The
    sheets' names are the `tag` of its `loadspritegfx` steps, in the

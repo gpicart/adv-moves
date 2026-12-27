@@ -66,7 +66,7 @@ local function venoshock(kit)
   return kit.script({
     kit.task("BlendBattleAnimPal", { 1, 0, 0, 8, 0 }, 10), kit.wait(),
     orb({ 44, 0, 0, 3 }), arcs, kit.sound("SE_M_THUNDERBOLT2"), kit.shake("target", 3, 40),
-    kit.flash(violet, { speed = 3, times = 5, strength = 12 })[1], kit.wait(),
+    kit.flash(violet, { speed = 3, times = 5, strength = 12 })[1], kit.delay(34),
     drops, bubble({ 12, 8, 0 }), kit.sound("SE_M_TOXIC"), kit.delay(6),
     bubble({ -14, 0, 0 }), kit.sound("SE_M_TOXIC"), kit.wait(),
     kit.task("BlendBattleAnimPal", { 1, 0, 8, 0, 0 }, 10),

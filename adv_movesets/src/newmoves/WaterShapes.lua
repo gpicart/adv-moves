@@ -24,7 +24,7 @@ local function hash(x, y)
   return n - math.floor(n)
 end
 
-local function noise(x, y)
+function WaterShapes.noise(x, y)
   local ix, iy = math.floor(x), math.floor(y)
   local fx, fy = x - ix, y - iy
   fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
@@ -32,6 +32,7 @@ local function noise(x, y)
   local low = hash(ix, iy + 1) * (1 - fx) + hash(ix + 1, iy + 1) * fx
   return top * (1 - fy) + low * fy
 end
+local noise = WaterShapes.noise
 
 -- The water's colour `along` pixels down the stream (the flow taken away)
 -- and `side` pixels off its middle, `depth` pixels inside its edge.
@@ -43,10 +44,11 @@ local function waterColor(along, side, depth)
   return streak > 0.3 and "water" or "deep"
 end
 
--- Pixels of a stream along at(d), d = from .. to: a list of { x, y, color }.
--- half(d) is half its width; `flow` how far the water has run; `core`, if
--- given, half the width of the dark tail inside.
-function WaterShapes.pixels(at, from, to, half, flow, core)
+-- Pixels of a band along the line at(d), d = from .. to: a list of
+-- { x, y, color }.  half(d) is half its width; color(d, side, wide) its
+-- colour `side` pixels off the middle, where it is `wide` to each side: a
+-- name of COLORS or { r, g, b }, or nil for a hole.
+function WaterShapes.band(at, from, to, half, color)
   local seen, out = {}, {}
   for step = math.floor(from * 2), math.floor(to * 2) do
     local d = step / 2
@@ -55,23 +57,31 @@ function WaterShapes.pixels(at, from, to, half, flow, core)
     local long = math.max(math.sqrt((x2 - x) ^ 2 + (y2 - y) ^ 2), 0.01)
     local nx, ny = -(y2 - y) / long, (x2 - x) / long
     if ny < 0 then nx, ny = -nx, -ny end  -- sides run from top to bottom
-    local along, dark = d - flow, core and core(d) or 0
-    local wide = half(d) + (noise(along * 0.22, 3) - 0.5) * 3
+    local wide = half(d)
     for twice = math.ceil(-wide * 2), math.floor(wide * 2) do
       local side = twice / 2
       local px, py = math.floor(x + nx * side + 0.5), math.floor(y + ny * side + 0.5)
-      local color = waterColor(along, side, wide - math.abs(side))
-      if math.abs(side) < dark then color = side < -dark * 0.35 and "tailLight" or "tail" end
-      local key = py * 1024 + px
+      local paint, key = color(d, side, wide), py * 1024 + px
       local pixel = seen[key]
-      if not pixel then
+      if paint and not pixel then
         pixel = { px, py }
         seen[key], out[#out + 1] = pixel, pixel
       end
-      pixel[3] = color
+      if paint then pixel[3] = paint end
     end
   end
   return out
+end
+
+-- A stream of water as such a band.  `flow`: how far the water has run;
+-- `core`, if given, half the width of the dark tail inside.
+function WaterShapes.pixels(at, from, to, half, flow, core)
+  local function wide(d) return half(d) + (noise((d - flow) * 0.22, 3) - 0.5) * 3 end
+  return WaterShapes.band(at, from, to, wide, function(d, side, edge)
+    local dark = core and core(d) or 0
+    if math.abs(side) < dark then return side < -dark * 0.35 and "tailLight" or "tail" end
+    return waterColor(d - flow, side, edge - math.abs(side))
+  end)
 end
 
 -- The jet at `frame`, `length` frames long, to { dx, dy } from its start;
@@ -115,7 +125,7 @@ local function drawn(sprites, shape)
   local function draw(s)
     local g = love.graphics
     for _, pixel in ipairs(s._advPixels or {}) do
-      g.setColor(COLORS[pixel[3]])
+      g.setColor(COLORS[pixel[3]] or pixel[3])
       g.rectangle("fill", s.x + pixel[1], s.y + pixel[2], 1, 1)
     end
     g.setColor(1, 1, 1, 1)

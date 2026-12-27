@@ -44,7 +44,8 @@ local function shadowClaw(kit)
   }, { colors = { CLAW_SLASH = kit.rgb(18, 6, 30) } })
 end
 
--- Violet will-o'-wisps close on the target, and an evil eye opens over it.
+-- Violet will-o'-wisps close on the target, and an evil eye opens over it,
+-- twice; a ghost comes out of the second.
 local function hex(kit)
   local fire = kit.part("WILL_O_WISP", "WillOWispFire")
   local eye = kit.part("MEAN_LOOK", "MeanLookEye")
@@ -57,9 +58,10 @@ local function hex(kit)
   end
   return kit.script({
     kit.background(2, {
-      wisps, kit.wait(), kit.sound("SE_M_CONFUSE_RAY"), eye({}, { on = "target" }), kit.delay(50),
-      kit.shake("target", 3, 20), kit.flash(kit.rgb(16, 2, 24), { speed = 3, times = 2, strength = 13 })[1], kit.wait(),
-      kit.sound("SE_M_NIGHTMARE"), ghost({}, { on = "target" }),
+      wisps, kit.wait(), kit.sound("SE_M_CONFUSE_RAY"), eye({}, { on = "target" }), kit.delay(44),
+      kit.shake("target", 3, 20),
+      kit.flash(kit.rgb(16, 2, 24), { speed = 3, times = 2, strength = 13 })[1], kit.delay(26),
+      kit.sound("SE_M_CONFUSE_RAY"), kit.delay(34), kit.sound("SE_M_NIGHTMARE"), ghost({}, { on = "target" }),
     }),
   }, { colors = { WISP_FIRE = kit.rgb(20, 4, 30), EYE = kit.rgb(24, 4, 20) } })
 end

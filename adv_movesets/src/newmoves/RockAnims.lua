@@ -14,9 +14,9 @@ end
 -- top of the screen.
 function Anims.stoneEdge(kit)
   local rock, splat = kit.part("ANCIENTPOWER", "AncientPowerRock"), kit.part("IRON_TAIL", "BasicHitSplat")
-  local function pillar(x, layer)
+  local function pillar(x, layer, silent)
     local out = { plain("ICICLE_SPEAR", "RockFragment", { x, 42, 0, -126, 14, 0 }, { on = "target", sub = layer }),
-      kit.sound("SE_M_ROCK_THROW", "target") }
+      silent and {} or kit.sound("SE_M_ROCK_THROW", "target") }
     for i = 1, 8 do
       local stone = rock({ x + (i % 2 * 6 - 3), 42, 0, -126, 14, 2 + i % 2 }, { on = "target", sub = layer + 1 })
       stone.callback = "RockFragment"
@@ -29,7 +29,7 @@ function Anims.stoneEdge(kit)
     pillar(-30, 2), kit.delay(2), pillar(30, 2), kit.delay(2), pillar(-14, 66), kit.delay(2),
     splat({ 0, -6, 1, 0 }), kit.sound("SE_M_MEGA_KICK2", "target"), kit.task("ShakeMonInPlace", { 1, 0, 6, 20, 1 }),
     kit.flash(kit.rgb(31, 26, 18), { on = "target", speed = 1, strength = 12 })[1],
-    pillar(0, 2), pillar(14, 2),
+    pillar(0, 2, true), pillar(14, 2),
   }, { colors = { ICICLE_SPEAR = kit.rgb(19, 14, 8), ROCKS = kit.rgb(19, 14, 8), IMPACT = kit.rgb(31, 22, 10) } })
 end
 

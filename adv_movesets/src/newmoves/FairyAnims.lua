@@ -48,6 +48,49 @@ function Anims.pixieSlap(kit)
   }, { colors = { HANDS_AND_FEET = pink, IMPACT = pink, SPARKLE_6 = kit.rgb(31, 20, 27) }, behind = "target" })
 end
 
+local Pieces, Flight, Clouds  -- of this folder; installPlayRough loads them
+function Anims.installPlayRough(_, load)
+  Pieces, Flight, Clouds = load("newmoves.Pieces"), load("newmoves.Flight"), load("newmoves.Clouds")
+  Pieces.install()
+  Flight.install()
+end
+
+local SCUFFLE = 70  -- its frames
+local CLOUD = { line = { 0.55, 0.2, 0.42 }, body = { 1, 0.78, 0.88 }, light = { 1, 0.95, 0.97 } }
+local ROSE_STAR = {
+  { points = 12, outer = 40, inner = 18, short = 0.66, color = { 21, 3, 14 } },
+  { points = 12, outer = 34, inner = 16, short = 0.66, color = { 31, 14, 23 } },
+  { points = 10, outer = 22, inner = 10, short = 0.7, angle = 13, color = { 31, 31, 28 } },
+}
+
+-- A fist or a foot that pokes out of the cloud, and what flies off with it.
+local function scuffleBlow(kit, i)
+  local at = ({ { -34, -12 }, { 32, 8 }, { 14, -30 }, { -28, 18 }, { 34, -16 }, { -10, -32 } })[i]
+  local far = { at[1] * 2, at[2] * 1.9 - 10 }
+  local heart = i % 2 == 0
+  return {
+    Flight.step("HANDS_AND_FEET", 32, 32, { frames = 9, from = { "target", at[1] * 0.6, at[2] * 0.6 },
+      to = { "target", at[1], at[2] }, cell = i % 3, spin = 0.1, sub = 9 }),
+    Pieces.piece(heart and "MAGENTA_HEART" or "YELLOW_STAR", { x = at[1], y = at[2], toX = far[1], toY = far[2],
+      w = heart and 16 or 32, h = heart and 16 or 32, frames = 22, fade = 7, scale = heart and 1 or 0.6 }),
+    kit.sound(i % 2 == 0 and "SE_M_COMET_PUNCH" or "SE_M_DOUBLE_SLAP"), kit.delay(9) }
+end
+
+-- The user runs in and both vanish in a cloud of blows, hearts and stars;
+-- the last blow clears it.
+function Anims.playRough(kit)
+  local blows = {}
+  for i = 1, 6 do blows[i] = scuffleBlow(kit, i) end
+  return kit.script({ kit.sound("SE_M_CHARM", "user"), Pieces.dash(kit, {
+    { op = "invisible", battler = "attacker" },
+    Flight.step("IMPACT", 32, 32, { frames = SCUFFLE, from = { "target", -4, 2 }, draw = Clouds.brawl(CLOUD),
+      sub = 6 }),
+    kit.shake("target", 3, 28), blows, { op = "visible", battler = "attacker" },
+    kit.sound("SE_M_MEGA_KICK2"), Pieces.star({ x = 0, y = 0, frames = 2, hold = 5, fade = 6, layers = ROSE_STAR }),
+    kit.shake("target", 7, 14), kit.flash(kit.rgb(31, 12, 22), { speed = 1, strength = 12 })[1], kit.delay(16),
+  }) }, { colors = { HANDS_AND_FEET = kit.rgb(31, 14, 24), YELLOW_STAR = kit.rgb(31, 26, 8) } })
+end
+
 -- The user burns with a pink aura, rams in the dark, and stars burst out
 -- of the foe.
 function Anims.spiritBreak(kit)
@@ -65,7 +108,7 @@ function Anims.spiritBreak(kit)
     splat({ 0, 0, 1, 0 }), kit.sound("SE_M_MEGA_KICK2", "target"),
     kit.flash(kit.rgb(31, 18, 28), { on = "target", speed = 2, strength = 14 })[1],
     kit.task("ShakeMon2", { 1, 5, 0, 14, 1 }), ring({ 0, 0, 1, 1 }), stars,
-    kit.sound("SE_M_SWIFT", "target"), kit.wait(),
+    kit.delay(14), kit.sound("SE_M_SWIFT", "target"), kit.wait(),
     slide({ 0, 0, 5 }), kit.wait(), fade(kit, night, 10, 0),
   }, { colors = { IMPACT = magenta, YELLOW_STAR = kit.rgb(31, 12, 24), THIN_RING = kit.rgb(31, 16, 26),
     FOCUS_ENERGY = magenta }, behind = "target" })

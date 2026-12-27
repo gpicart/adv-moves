@@ -18,27 +18,11 @@ Moves.BRAVE_BIRD = {
   effect = "DOUBLE_EDGE",
   description = "A reckless dive that also hurts the user.",
   standIn = "DOUBLE_EDGE",
-  -- The user burns blue and becomes a blue bird that goes through the
-  -- target; feathers fly off the blow.
-  anim = function(kit)
-    local blue = kit.rgb(8, 18, 31)
-    local bird = kit.part("SKY_ATTACK", "SkyAttackBird")
-    local splat, feather = kit.part("TACKLE", "BasicHitSplat"), kit.part("FEATHERDANCE", "FallingFeather")
-    return kit.script({
-      kit.sound("SE_M_FLAME_WHEEL", "user"), kit.shake("user", 2, 14),
-      kit.task("BlendBattleAnimPal", { 2, 1, 0, 14, blue }, 10), kit.wait(),
-      kit.task("AttackerFadeToInvisible", { 0 }, 5), kit.wait(), Anims.GONE,
-      kit.sound("SE_M_SKY_UPPERCUT", "user"), bird({}), kit.delay(14),
-      splat({ 0, 0, 1, 0 }), kit.sound("SE_M_MEGA_KICK2"), kit.shake("target", 7, 16),
-      kit.flash(blue, { speed = 2, times = 2 })[1],
-      feather({ 0, -12, 32, 2, 104, 11304, 32, 1 }), feather({ 0, -12, 224, 2, 104, 11304, 32, 1 }),
-      kit.delay(6), splat({ -18, 12, 1, 2 }), feather({ 0, -12, 128, 2, 104, 11304, 32, 1 }),
-      kit.delay(6), splat({ 18, -12, 1, 2 }), feather({ 0, -12, 96, 2, 104, 11304, 32, 1 }),
-      kit.wait(), kit.task("InitAttackerFadeFromInvisible"),
-      kit.task("AttackerFadeFromInvisible", { 1 }, 5), kit.wait(),
-      kit.task("BlendBattleAnimPal", { 2, 1, 14, 0, blue }, 10),
-    }, { colors = { BIRD = blue, IMPACT = blue, WHITE_FEATHER = kit.rgb(18, 25, 31) }, behind = "user" })
+  install = function(_, load)
+    load("newmoves.Pieces").install()
+    load("newmoves.BlueBird").install()
   end,
+  anim = Anims.braveBird,
 }
 
 Moves.AIR_SLASH = {

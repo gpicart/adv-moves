@@ -129,8 +129,8 @@ local function honeClaws(kit)
   return kit.script({
     swipe(0), kit.delay(6), swipe(1), kit.wait(), kit.delay(6),
     swipe(0), swipe(1), kit.sound("SE_M_CUT", "user"), kit.wait(),
-    glint({ -12, -14 }), glint({ 12, -14 }), kit.sound("SE_M_HARDEN", "user"),
-    kit.task("MetallicShine", { 0, 0, 0 }, 5),
+    kit.sound("SE_M_HARDEN", "user"), kit.task("MetallicShine", { 0, 0, 0 }, 5), kit.delay(30),
+    glint({ -12, -14 }), glint({ 12, -14 }), kit.sound("SE_M_DETECT", "user"),
   }, { colors = { CLAW_SLASH = kit.rgb(18, 10, 28) } })
 end
 

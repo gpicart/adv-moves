@@ -29,7 +29,7 @@ Moves.THUNDER_FANG = {
       kit.sound("SE_M_BITE"),
       teeth({ 0, -32, 0, 0, 819, 10 }), teeth({ 0, 32, 4, 0, -819, 10 }),
       bolt({ 0, -48 }), kit.delay(1), bolt({ 0, -16 }), kit.delay(1), bolt({ 0, 16 }), kit.delay(8),
-      kit.sound("SE_M_TRI_ATTACK2"), kit.shake("target", 4, 12), kit.flash(yellow(kit), { speed = 2 })[1],
+      kit.sound("SE_M_THUNDERBOLT"), kit.shake("target", 4, 12), kit.flash(yellow(kit), { speed = 2 })[1],
       crackle(kit, spark), kit.wait(),
       kit.task("BlendBattleAnimPal", { 1, 1, 8, 0, 0 }, 10),
     }, { colors = { SHARP_TEETH = yellow(kit) }, behind = "target" })

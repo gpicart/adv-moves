@@ -52,13 +52,14 @@ function Anims.ironHead(kit)
     sparks[#sparks + 1] = spark(out, { on = "target", tag = "SPARKLE_6" })
   end
   return kit.script({
-    kit.task("MetallicShine", { 1, 0, 0 }, 5), kit.sound("SE_M_HARDEN", "user"), kit.wait(),
+    kit.task("MetallicShine", { 1, 0, 0 }, 5), kit.sound("SE_M_HARDEN", "user"), kit.delay(44),
     glint({ 20, -18 }), kit.sound("SE_M_DETECT", "user"), kit.delay(10),
     slide({ 0, -18, 0, 0, 10 }), kit.delay(14), slide({ 0, 34, 0, 0, 3 }), kit.delay(3),
-    splat({ 0, 0, 1, 0 }), ring({ 0, 0, 1, 1 }), sparks, kit.sound("SE_M_HEADBUTT", "target"),
-    kit.sound("SE_M_VICEGRIP", "target"), kit.task("ShakeMon2", { 1, 6, 0, 12, 1 }),
-    kit.task("ShakeBattleTerrain", { 2, 0, 6, 1 }), kit.delay(12),
-    back({ 0, 0, 6 }), kit.wait(), kit.task("SetGrayscaleOrOriginalPal", { 0, 1 }, 5),
+    splat({ 0, 0, 1, 0 }), ring({ 0, 0, 1, 1 }), sparks, kit.sound("SE_M_MEGA_KICK2", "target"),
+    kit.task("ShakeMon2", { 1, 6, 0, 12, 1 }),
+    kit.task("ShakeBattleTerrain", { 2, 0, 6, 1 }), kit.delay(14),
+    kit.sound("SE_M_VICEGRIP", "target"), back({ 0, 0, 6 }), kit.wait(),
+    kit.task("SetGrayscaleOrOriginalPal", { 0, 1 }, 5),
   }, { colors = { IMPACT = kit.rgb(18, 21, 27), THIN_RING = kit.rgb(22, 25, 31),
     SPARKLE_4 = kit.rgb(16, 19, 26) }, behind = "target" })
 end

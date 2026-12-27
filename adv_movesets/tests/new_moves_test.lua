@@ -193,6 +193,19 @@ for _, way in ipairs({ 1, -1 }) do
   end
 end
 
+-- Power Whip's vine is not on the target until its lash, and goes back;
+-- Brave Bird's bird comes from above and leaves past the target.
+local Vine, Bird = load("newmoves.Vine"), load("newmoves.BlueBird")
+for _, way in ipairs({ 1, -1 }) do
+  local dx, dy = 94 * way, -58 * way
+  check(not touches(Vine.pixelsAt(Vine.CURL, dx, dy), dx, dy) and touches(Vine.pixelsAt(Vine.HIT, dx, dy), dx, dy),
+    "the vine lands on the target")
+  check(Vine.pixelsAt(Vine.HIT + 20, dx, dy) == nil, "the vine goes back")
+  check(not touches(Bird.pixelsAt(2, way), 0, 0) and touches(Bird.pixelsAt(Bird.HIT, way), 0, 0),
+    "the bird gets to the target")
+  check(Bird.pixelsAt(30, way) == nil, "the bird leaves")
+end
+
 local over = AnimKit.build(function(kit)
   return kit.script({ kit.background(9, { kit.delay(1) }, { 256, 0 }) })
 end, native, labels)

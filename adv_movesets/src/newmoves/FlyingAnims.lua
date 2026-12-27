@@ -1,5 +1,6 @@
 -- Animations of the new Flying moves (docs/dev/new-moves.md, AnimKit.lua).
 local Pieces = require((...):gsub("FlyingAnims$", "Pieces"))
+local BlueBird = require((...):gsub("FlyingAnims$", "BlueBird"))
 local piece = Pieces.piece
 
 local Anims = {}
@@ -58,6 +59,42 @@ function Anims.acrobatics(kit)
     kit.shake("target", 3, 14), hits, strike(kit, 0, 0, true), kit.flash(sky(kit), { speed = 2 })[1], kit.wait(),
     kit.task("InitAttackerFadeFromInvisible"), kit.task("AttackerFadeFromInvisible", { 1 }, 5),
   }, { colors = { LEER = sky(kit), AIR_WAVE = sky(kit), SPEED_DUST = kit.rgb(16, 24, 31) }, behind = "user" })
+end
+
+local BLUE_BLAST = {
+  { points = 13, outer = 42, inner = 18, short = 0.62, color = { 2, 6, 23 } },
+  { points = 13, outer = 36, inner = 16, short = 0.62, color = { 6, 16, 31 } },
+  { points = 11, outer = 24, inner = 11, short = 0.7, angle = 11, color = { 31, 31, 31 } },
+}
+
+-- Feathers blown off the blow: out at first, then down.
+local function feathers()
+  local out = {}
+  for i, way in ipairs({ { -46, -18 }, { 40, -30 }, { -26, 26 }, { 48, 12 }, { -8, -42 }, { 20, 30 } }) do
+    out[i] = piece("WHITE_FEATHER", { x = way[1] * 0.2, y = way[2] * 0.2, toX = way[1], toY = way[2] + 8,
+      angle = i * 50, flip = i % 2 == 0, frames = 30, fade = 10, scale = 0.8 })
+  end
+  return out
+end
+
+-- Blue fire rises round the user, which shoots up into the sky and comes
+-- down as a bird of that fire, through the target.
+function Anims.braveBird(kit)
+  local blue, flame = kit.rgb(8, 18, 31), kit.part("ENDURE", "EndureEnergy")
+  local aura = {}
+  for i, x in ipairs({ -22, 14, -6, 24, -16, 6 }) do aura[i] = { flame({ 0, x, 26, 2 }), kit.delay(3) } end
+  return kit.script({
+    kit.task("BlendBattleAnimPal", { 1, 1, 0, 7, kit.rgb(1, 3, 10) }, 10),
+    kit.task("BlendBattleAnimPal", { 2, 1, 0, 12, blue }, 10), kit.sound("SE_M_FLAME_WHEEL2", "user"), aura,
+    kit.shake("user", 2, 5), kit.delay(8),
+    kit.sound("SE_M_FLY", "user"), kit.task("SlideMonToOffset", { 0, 0, -130, 0, 9 }), kit.delay(11),
+    kit.sound("SE_M_SKY_UPPERCUT", "both"), BlueBird.dive(), kit.delay(BlueBird.HIT - 1),
+    kit.sound("SE_M_MEGA_KICK2"), Pieces.star({ x = 0, y = 0, frames = 2, hold = 5, fade = 6, layers = BLUE_BLAST }),
+    kit.shake("target", 8, 18), feathers(), kit.flash(blue, { speed = 1, times = 2 })[1], kit.delay(16),
+    kit.sound("SE_M_WING_ATTACK", "user"), kit.task("SlideMonToOriginalPos", { 0, 0, 12 }), kit.delay(12),
+    kit.task("BlendBattleAnimPal", { 2, 1, 12, 0, blue }, 10),
+    kit.task("BlendBattleAnimPal", { 1, 1, 7, 0, kit.rgb(1, 3, 10) }, 10),
+  }, { colors = { FOCUS_ENERGY = blue, WHITE_FEATHER = kit.rgb(18, 25, 31) } })
 end
 
 return Anims
