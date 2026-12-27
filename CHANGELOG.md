@@ -1,11 +1,8 @@
 # Changelog
 
-## Unreleased
-
-- With REUSABLE TMS on, a TM is bought once: the shops sell one without asking how many, and with one in the bag or in the PC the clerk says you already have it. The same with the TMs the Game Corners give for coins.
-
 ## 1.0.2 (2026-12-26)
 
+- With REUSABLE TMS on, a TM is bought once: the shops sell one without asking how many, and with one in the bag or in the PC the clerk says you already have it. The same with the TMs the Game Corners give for coins.
 - Leaving RELEARN with B or CANCEL goes straight back to the party menu, without asking whether to give up teaching. The move relearners in the towns still ask.
 - Struggle Bug has a new animation: thin rays of green light shoot out of the user, hang round it and close in on the target together.
 - Aqua Jet has a new animation and new sounds: water coils round the user, which flies inside a jet of water and bursts on the target.
