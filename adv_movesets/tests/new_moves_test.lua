@@ -206,6 +206,18 @@ for _, way in ipairs({ 1, -1 }) do
   check(Bird.pixelsAt(30, way) == nil, "the bird leaves")
 end
 
+-- Ice Shard's ice freezes round the user, gets to the target and is gone.
+local Shards = load("newmoves.IceShards")
+for _, way in ipairs({ 1, -1 }) do
+  local dx, dy = 104 * way, -40 * way
+  local early, landed = Shards.pixelsAt(Shards.LAUNCH, dx, dy), false
+  for frame = Shards.LAUNCH, Shards.LAUNCH + 20 do
+    landed = landed or touches(Shards.pixelsAt(frame, dx, dy), dx, dy)
+  end
+  check(#early > 0 and not touches(early, dx, dy) and landed, "the shards leave the user for the target")
+  check(Shards.pixelsAt(80, dx, dy) == nil, "the ice is gone")
+end
+
 local over = AnimKit.build(function(kit)
   return kit.script({ kit.background(9, { kit.delay(1) }, { 256, 0 }) })
 end, native, labels)

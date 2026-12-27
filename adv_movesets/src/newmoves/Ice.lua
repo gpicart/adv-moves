@@ -42,6 +42,30 @@ local function axel(kit, n)
   }, { colors = { IMPACT = blue, RAPID_SPIN = blue } })
 end
 
+local shards, pieces  -- newmoves/IceShards.lua and Pieces.lua, once installed
+
+local ICE_STAR = {
+  { points = 11, outer = 34, inner = 14, short = 0.62, color = { 3, 9, 22 } },
+  { points = 11, outer = 29, inner = 12, short = 0.62, color = { 12, 22, 31 } },
+  { points = 9, outer = 18, inner = 8, short = 0.7, angle = 13, color = { 31, 31, 31 } },
+}
+
+-- Chunks of ice freeze in the air round the user, point at the target and
+-- fly one after another; the last one bursts.
+local function iceShard(kit)
+  local dark = kit.rgb(2, 4, 12)
+  local function shade(from, to) return kit.task("BlendBattleAnimPal", { 1, 0, from, to, dark }, 10) end
+  local function lands(sound) return { kit.sound(sound), kit.shake("target", 2, 3), kit.delay(3) } end
+  return kit.script({
+    shade(0, 8), kit.sound("SE_M_ICY_WIND", "user"), shards.volley(),
+    kit.delay(shards.LAUNCH - 1), kit.sound("SE_M_GUST2", "both"), kit.delay(shards.FLIGHT),
+    lands("SE_M_HORN_ATTACK"), lands("SE_M_HORN_ATTACK"),
+    kit.sound("SE_M_BRICK_BREAK"), pieces.star({ x = 0, y = 0, frames = 2, hold = 3, fade = 6, layers = ICE_STAR }),
+    kit.flash(kit.rgb(14, 24, 31), { speed = 1, strength = 12 })[1],
+    kit.shake("target", 5, 10), kit.wait(), shade(8, 0),
+  })
+end
+
 -- Quick Attack's flags: King's Rock works with a move that only goes first.
 Moves.ICE_SHARD = {
   name = "ICE SHARD", type = "ICE", power = 40, accuracy = 100, pp = 30,
@@ -49,18 +73,12 @@ Moves.ICE_SHARD = {
   effect = "QUICK_ATTACK", flags = { kingsRock = true },
   description = "Throws chunks of ice. It always goes first.",
   standIn = "QUICK_ATTACK",
-  -- A handful of small shards, low and fast, that splinter on the target.
-  anim = function(kit)
-    local shard, dark, shards = kit.part("ICE_BEAM", "IceBeamInnerCrystal"), kit.rgb(2, 4, 12), {}
-    for i, y in ipairs({ -10, 8, 0, -6, 12 }) do
-      shards[i] = { kit.sound("SE_M_RAZOR_WIND2", "user"), shard({ 14, y, 0, y, 9 }), kit.delay(4) }
-    end
-    return kit.script({
-      kit.task("BlendBattleAnimPal", { 1, 0, 0, 7, dark }, 10), kit.delay(5), shards,
-      kit.sound("SE_M_HORN_ATTACK"), hit(kit, 0, 0, 2), kit.shake("target", 3, 8), splinters(kit, 8), kit.wait(),
-      kit.task("BlendBattleAnimPal", { 1, 0, 7, 0, dark }, 10),
-    }, { colors = { IMPACT = kit.rgb(12, 24, 31), ICE_CRYSTALS = kit.rgb(12, 24, 31) } })
+  install = function(_, load)
+    shards, pieces = load("newmoves.IceShards"), load("newmoves.Pieces")
+    shards.install()
+    pieces.install()
   end,
+  anim = iceShard,
 }
 
 Moves.ICE_FANG = {
