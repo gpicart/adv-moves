@@ -57,10 +57,6 @@ for i, row in ipairs(Items.BERRIES) do
   Items.ROWS[#Items.ROWS + 1] = { id, Items.FIRST_BERRY + i - 1, row[1] .. " BERRY", 1000, what:format(row[2]) }
 end
 
--- The last one the second clerk sells: the ones after it go on sale with the
--- clerk's own lists (docs/dev/items-2-plan.md, "The shop").
-Items.LAST_SOLD = 710
-
 -- The registry id of an item number, or nil when it is not one of ours.
 Items.BY_NUMBER = {}
 for _, row in ipairs(Items.ROWS) do Items.BY_NUMBER[row[2]] = row[1] end

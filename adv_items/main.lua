@@ -154,23 +154,25 @@ end
 -- game starts.
 local function installShops(mod, load)
   if mod.options:get("itemshops") == false then return end
-  local Shops, World, Items, ours = load("Shops"), load("shared.World"), load("Items"), {}
-  for _, row in ipairs(Items.ROWS) do
-    if row[2] <= Items.LAST_SOLD then ours[#ours + 1] = row[2] end
-  end
-  report("item shops: not in this game's data", Shops.setPrices(mod.content))
+  local Shops, Stock, World = load("Shops"), load("ShopStock"), load("shared.World")
+  report("item shops: not in this game's data", Stock.setPrices(mod.content))
   Shops.install({
     Marts = require("src.core.game3.marts"),
     Objects = require("src.core.game3.objects"),
+    Multichoice = require("src.core.game3.scripting.multichoice"),
+    OwSprites = require("src.core.game3.ow_sprites"),
+    Space = require("src.core.game3.scripting.space"),
     Patch = load("shared.Patch"),
     CELL = 16,
+    Stock = Stock, Script = load("ShopScript"), Look = load("ClerkLook"),
+    fairy = mod.content.type_chart:get("FAIRY") ~= nil,
+    toText = require("src.core.game3.scripting.text_ir").fromAscii,
     bundle = World.scriptBundle,
     badges = World.badgeCounter(mod.find),
     playerAt = function(x, y)
       local Player = require("src.core.game3.player")
       return Player.cellX == x and Player.cellY == y
     end,
-    stock = Shops.stock(ours, mod.content.type_chart:get("FAIRY") ~= nil),
   }, mod.events)
 end
 
@@ -231,4 +233,5 @@ return function(mod)
   mod.exports = mod.exports or {}
   mod.exports.Items = load("Items")
   mod.exports.Shops = load("Shops")
+  mod.exports.ShopStock = load("ShopStock")
 end
