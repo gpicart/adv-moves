@@ -1,5 +1,5 @@
 -- Advance Items: held items of the later games, a second clerk who sells
--- them, and a bag without a limit, for the Gen 3 games
+-- them, a bag without a limit and a pocket for them, for the Gen 3 games
 -- (docs/dev/items-plan.md).  One of the mods of the Advance Moves pack
 -- (docs/dev/pack-plan.md); it needs none of the others.
 --
@@ -14,10 +14,16 @@ local OPTIONS = {
   { key = "itemshops", place = 8, atStart = true, type = "toggle", label = "ITEM SHOPS", default = true },
   { key = "bagspace", place = 9, atStart = true, type = "choice", label = "BAG SPACE",
     default = "unlimited", choices = { { "UNLIMITED", "unlimited" }, { "ORIGINAL", "original" } } },
+  { key = "heldpocket", place = 10, atStart = true, type = "toggle", label = "HELD POCKET", default = true },
 }
 
 local function report(what, list)
   if #list > 0 then print("[adv_items] " .. what .. ": " .. table.concat(list, ", ")) end
+end
+
+-- A battler's name as the engine's own lines say it: "Foe GEODUDE".
+local function nameOf(ad, battler)
+  return require("src.core.game3.battle.state").prefixedName(ad._st, battler)
 end
 
 -- The numbers of the held items: power, defences, Speed, Life Orb's cost.
@@ -52,6 +58,7 @@ local function installHeldReactions(load, held, use)
     Patch = load("shared.Patch"),
     held = held,
     use = use,
+    name = nameOf,
     isStatus = function(mv) return (tonumber(Moves.get(mv).power) or 0) == 0 end,
     moveNumber = function(mv) return tonumber(mv) or (mv and Moves.numForName(mv)) end,
     moveName = Moves.displayName,
@@ -73,8 +80,50 @@ local function installHeldQuiet(mod, load, held, use)
     Patch = load("shared.Patch"),
     held = held,
     use = use,
+    name = nameOf,
     adapter = function() return require("src.core.game3.battle")._adapter end,
   }, mod.hooks)
+end
+
+-- Air Balloon, Weakness Policy, Flame Orb and Toxic Orb.
+local function installHeldAnswers(load, held, use)
+  local Moves = require("src.core.game3.battle.moves")
+  local env = {
+    Engine = require("src.core.game3.battle.engine"),
+    Damage = require("src.core.game3.battle.damage"),
+    Types = require("src.core.game3.battle.types"),
+    AiCmds = require("src.core.game3.battle.ai_cmds"),
+    Adapter = require("src.core.game3.battle.adapter"),
+    Hit = require("src.core.game3.battle.effects.hit"),
+    Secondary = require("src.core.game3.battle.effects.secondary"),
+    Residuals = require("src.core.game3.battle.residuals"),
+    Effects = require("src.core.game3.battle.effects"),
+    OHKO = require("src.core.game3.battle.effect_ids").OHKO,
+    Abilities = require("src.core.game3.battle.abilities"),
+    Patch = load("shared.Patch"),
+    held = held,
+    use = use,
+    name = nameOf,
+    move = Moves.get,
+  }
+  load("HeldAir").install(env)
+  load("HeldAnswers").install(env)
+end
+
+-- The eighteen Berries that weaken a type.
+local function installHeldBerries(load, held, use)
+  local ID, berryOf = require("src.core.game3.battle.types").ID, {}
+  for name, id in pairs(load("Items").BERRY_OF) do berryOf[name == "FAIRY" and 18 or ID[name]] = id end
+  load("HeldBerries").install({
+    Damage = require("src.core.game3.battle.damage"),
+    Hit = require("src.core.game3.battle.effects.hit"),
+    Patch = load("shared.Patch"),
+    NORMAL = ID.NORMAL,
+    berryOf = berryOf,
+    held = held,
+    use = use,
+    name = nameOf,
+  })
 end
 
 -- The modern held items: their records, always (a save may hold one), and
@@ -92,6 +141,8 @@ local function installItems(mod, load)
   })
   installHeldReactions(load, held, use)
   installHeldQuiet(mod, load, held, use)
+  installHeldAnswers(load, held, use)
+  installHeldBerries(load, held, use)
 end
 
 -- ITEM DATA: today's numbers for Sitrus Berry and the type items.
@@ -103,23 +154,25 @@ end
 -- game starts.
 local function installShops(mod, load)
   if mod.options:get("itemshops") == false then return end
-  local Shops, World, Items, ours = load("Shops"), load("shared.World"), load("Items"), {}
-  for _, row in ipairs(Items.ROWS) do
-    if row[2] <= Items.LAST_SOLD then ours[#ours + 1] = row[2] end
-  end
-  report("item shops: not in this game's data", Shops.setPrices(mod.content))
+  local Shops, Stock, World = load("Shops"), load("ShopStock"), load("shared.World")
+  report("item shops: not in this game's data", Stock.setPrices(mod.content))
   Shops.install({
     Marts = require("src.core.game3.marts"),
     Objects = require("src.core.game3.objects"),
+    Multichoice = require("src.core.game3.scripting.multichoice"),
+    OwSprites = require("src.core.game3.ow_sprites"),
+    Space = require("src.core.game3.scripting.space"),
     Patch = load("shared.Patch"),
     CELL = 16,
+    Stock = Stock, Script = load("ShopScript"), Look = load("ClerkLook"),
+    fairy = mod.content.type_chart:get("FAIRY") ~= nil,
+    toText = require("src.core.game3.scripting.text_ir").fromAscii,
     bundle = World.scriptBundle,
     badges = World.badgeCounter(mod.find),
     playerAt = function(x, y)
       local Player = require("src.core.game3.player")
       return Player.cellX == x and Player.cellY == y
     end,
-    stock = Shops.stock(ours, mod.content.type_chart:get("FAIRY") ~= nil),
   }, mod.events)
 end
 
@@ -127,6 +180,29 @@ end
 local function installBagSpace(mod, load)
   if mod.options:get("bagspace") == "original" then return end
   load("BagSpace").install(require("src.core.game3.items_data"), load("shared.Patch"))
+end
+
+-- HELD POCKET: a pocket for what Pokemon hold; read when the game starts.
+local function installHeldPocket(mod, load)
+  if mod.options:get("heldpocket") == false then return end
+  local HeldPocket, ours = load("HeldPocket"), load("Items").BY_NUMBER
+  local ItemsData, Profile = require("src.core.game3.items_data"), require("src.core.game3.profile")
+  HeldPocket.install({
+    ItemsData = ItemsData,
+    BagMenu = require("src.ui.game3.bag_menu"),
+    BagChrome = require("src.ui.game3.bag_chrome"),
+    HoennBag = require("src.ui.game3.rse.bag_menu"),
+    TeachyTv = require("src.ui.game3.teachy_tv"),
+    Ruby = load("HeldPocketRuby"),
+    RubyBag = require("src.ui.game3.rs.bag_menu"),
+    SceneKit = require("src.ui.game3.rse.scene_kit"),
+    Bag = require("src.core.game3.bag"),
+    love = function() return love end,
+    Patch = load("shared.Patch"),
+    isHeld = function(id) return HeldPocket.isHeld(ItemsData.toNumericId(id) or tonumber(id), ours) end,
+    gameOf = function(version) return Profile.of(version).id end,
+    sessionGame = Profile.sessionVersion,
+  })
 end
 
 -- The new items' pictures.
@@ -152,8 +228,10 @@ return function(mod)
   installShops(mod, load)
   installItemIcons(load)
   installBagSpace(mod, load)
+  installHeldPocket(mod, load)
 
   mod.exports = mod.exports or {}
   mod.exports.Items = load("Items")
   mod.exports.Shops = load("Shops")
+  mod.exports.ShopStock = load("ShopStock")
 end

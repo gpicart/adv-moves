@@ -46,7 +46,7 @@ for i, id in ipairs(IDS) do
   check(OptionsPage.install(Rows, envs[i].options), id .. " in the page")
 end
 check(OptionsPage.install(Rows, envs[1].options), "installing twice is fine")
-check(#Rows.GROUPS[#Rows.GROUPS].members == 14, "fourteen rows, none twice")
+check(#Rows.GROUPS[#Rows.GROUPS].members == 15, "fifteen rows, none twice")
 check(#Rows.GROUPS == groupsBefore + 1 and #Rows.ORDER == orderBefore + 1, "one page for all")
 check(OptionsPage.install({}, envs[1].options) == false, "no engine table: nothing installed")
 
@@ -75,8 +75,8 @@ local function open(list)
   return byLabel, table.concat(labels, ","), page.value()
 end
 local row, labels, count = open(envs)
-check(count == "14 OPTIONS", "ADVANCE MOVES shows " .. count)
-check(labels == "SPLIT,CATEGORY MARK,FAIRY,MOVE DATA,MOVESETS,NEW MOVES,ITEM DATA,ITEM SHOPS,BAG SPACE,"
+check(count == "15 OPTIONS", "ADVANCE MOVES shows " .. count)
+check(labels == "SPLIT,CATEGORY MARK,FAIRY,MOVE DATA,MOVESETS,NEW MOVES,ITEM DATA,ITEM SHOPS,BAG SPACE,HELD POCKET,"
   .. "REUSABLE TMS,REUSABLE TUTORS,RELEARN,DEX MOVES,TRAINERS", "in the page's order: " .. labels)
 local _, alone, one = open({ envs[3] })
 check(alone == "FAIRY" and one == "1 OPTIONS", "Advance Fairy alone: one row")

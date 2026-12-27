@@ -21,7 +21,7 @@ All in this repository, one version, one Release with a zip each.
 | Advance Split (`adv_split`) | Physical or special by move, and the mark in the battle's move box | SPLIT, CATEGORY MARK |
 | Advance Fairy (`adv_fairy`) | The Fairy type, its chart, species and icon | FAIRY |
 | Advance Movesets (`adv_movesets`) | Modern move numbers, the level-up, TM, tutor and egg lists, the 75 new moves, their TMs, marts and tutors | MOVE DATA, MOVESETS, NEW MOVES |
-| Advance Items (`adv_items`) | The held items, the second clerk, the bag without a limit | ITEM DATA, ITEM SHOPS, BAG SPACE |
+| Advance Items (`adv_items`) | The held items, the second clerk, the bag without a limit | ITEM DATA, ITEM SHOPS, BAG SPACE, HELD POCKET |
 | Advance Learning (`adv_learn`) | TMs and tutors that teach again, RELEARN, the moves page in the Pokedex | REUSABLE TMS, REUSABLE TUTORS, RELEARN, DEX MOVES |
 | **Advance Moves** (`adv_moves`) | The pack: no code, it asks for the five | none |
 

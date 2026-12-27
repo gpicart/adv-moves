@@ -66,13 +66,13 @@ local function checkNewMove(mods, id, own)
   end
 end
 
--- What the second clerk sells: Fairy Feather only with the type.
+-- The second clerk's TYPE ITEMS: Fairy Feather only with the type.
 local function checkClerk(mods)
   local feather, count = false, 0
-  for _, item in ipairs(require("src.core.game3.marts").itemsFor(mods.adv_items.Shops.KEY)) do
+  for _, item in ipairs(require("src.core.game3.marts").itemsFor("adv_items:clerk:2")) do
     feather, count = feather or item == FAIRY_FEATHER, count + 1
   end
-  check(count > 20, "the second clerk sells " .. count .. " things")
+  check(count >= 17, "the second clerk sells " .. count .. " type items")
   check(feather == (mods.adv_fairy ~= nil), "Fairy Feather is " .. (feather and "" or "not ") .. "on sale")
 end
 

@@ -19,6 +19,8 @@ Brings moves, types and items from the later games to Ruby, Sapphire, Emerald, F
 
 Everything is on by default. You can turn each part off in the game's OPTION screen, under ADVANCE MOVES. Some changes count from the next start of the game: the row says NEXT START.
 
+The version after 1.1.0 will have thirty more held items, such as Air Balloon and the Berries that weaken a type, and a pocket for them in the bag.
+
 ## The mods
 
 Advance Moves is a pack of five mods. You can also install them one by one. Each page has the details:

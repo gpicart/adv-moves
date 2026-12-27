@@ -7,7 +7,8 @@ Family.CHEAP = 100
 
 -- Map name without the game's prefix: the column of the right wall where
 -- they stand, one below the other, from the row TOP down.
-Family.WALL = { MAUVILLE_CITY_POKEMON_CENTER_1F = 13, CELADON_CITY_POKEMON_CENTER_1F = 14 }
+-- The last one is Johto's, of A Tale Across the Sea.
+Family.WALL = { MAUVILLE_CITY_POKEMON_CENTER_1F = 13, CELADON_CITY_POKEMON_CENTER_1F = 14, GOLDENROD_CENTER = 14 }
 Family.TOP = 3
 
 -- Their clothes' new colours, from light to dark, and the grandson's hair.

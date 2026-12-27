@@ -12,6 +12,7 @@ local Trainer = require("adv_learn.src.training.Trainer")
 local Meeting = require("adv_learn.src.training.Meeting")
 local Visits = require("adv_learn.src.training.Visits")
 local Family = require("adv_learn.src.training.Family")
+local Places = require("adv_learn.src.training.Places")
 
 local function same(got, want, msg) t.check(got == want, ("%s: %s, expected %s"):format(msg, tostring(got), want)) end
 local function values(hp, atk, def, spa, spd, spe)
@@ -228,6 +229,24 @@ local function testVisits()
   same(w.session.money, 0, "CHEAP stays at 100")
 end
 
+-- A map of a region with a game, one of Johto, and a game of one region.
+local function testPlaces()
+  local kanto = { id = "kanto", badges = function() return 5 end }
+  local World = {
+    regionOf = function(find, mapId) return find and mapId == "FR_MAP" and kanto or nil end,
+    badgeCount = function() return 7 end,
+  }
+  local johto = { id = "johto", badges = function() return 3 end, owns = function(mapId) return mapId == "JO_MAP" end }
+  local function find() return { exports = { drawnRegions = function() return { johto } end } } end
+  same(Places.regionId(World, find, "FR_MAP"), "kanto", "a region with a game")
+  same(Places.badges(World, find, "FR_MAP"), 5, "and its badges")
+  same(Places.regionId(World, find, "JO_MAP"), "johto", "Johto")
+  same(Places.badges(World, find, "JO_MAP"), 3, "its own badges, not the game's")
+  same(Places.regionId(World, nil, "MAP"), nil, "a game of one region")
+  same(Places.badges(World, nil, "MAP"), 7, "the game's badges")
+  same(Family.wallAt("JO_GOLDENROD_CENTER"), 14, "Goldenrod's wall")
+end
+
 testEffort()
 testStats()
 testScreen()
@@ -237,4 +256,5 @@ testTalent()
 testNatureSearch()
 testNatureTable()
 testVisits()
+testPlaces()
 t.finish()

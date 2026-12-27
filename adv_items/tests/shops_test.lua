@@ -1,8 +1,11 @@
--- The second clerk (src/Shops.lua) and the bag without a limit
+-- The second clerk (src/Shops.lua, ShopStock, ShopScript, ClerkLook) and the bag without a limit
 -- (src/BagSpace.lua) on stand-in engine modules.  Real marts are the
 -- driver's job (tests/drivers/shops.lua).
 package.path = "./?.lua;" .. package.path
 local Shops = require("adv_items.src.Shops")
+local Stock = require("adv_items.src.ShopStock")
+local Script = require("adv_items.src.ShopScript")
+local Look = require("adv_items.src.ClerkLook")
 local BagSpace = require("adv_items.src.BagSpace")
 local Patch = require("adv_items.src.shared.Patch")
 
@@ -27,10 +30,12 @@ local function world()
       CC_FRONTIER_MART = { objects = { clerk("plain") } },
       DD_TOWN_HOUSE = { objects = { clerk("plain") } },
     },
+    text = {},
     scripts = {
       parcel = { { op = "lock" }, { op = "goto_if" }, { op = "pokemart", 7 }, { op = "end" } },
       plain = { { op = "goto_if" }, { op = "lock" }, { op = "message", "hi" },
-        { op = "pokemart", 9, items = 9, ptr = 9 }, { op = "release" }, { op = "end" } },
+        { op = "pokemart", 9, items = 9, ptr = 9 },
+        { op = "loadword", 0, "bye" }, { op = "callstd", 4 }, { op = "release" }, { op = "end" } },
     },
   }
   w.Objects = { runtimeByMap = {}, at = function(x, y)
@@ -42,8 +47,13 @@ local function world()
     w.Objects.runtimeByMap[map] = { def }
   end
   function w.Objects.removeRuntimeObject(id) w.removed = id end
-  w.env = { Objects = w.Objects, Patch = Patch, CELL = 16, stock = { 700 },
+  w.OwSprites = { get = function(id) return id end, prefetch = function(id) return id end,
+    setObjectPalette = function(id) w.painted = id end }
+  w.Space = { resolveObjectGraphicsId = function() return 16 end }
+  w.env = { Objects = w.Objects, Patch = Patch, CELL = 16, Multichoice = { LISTS = {} },
+    OwSprites = w.OwSprites, Space = w.Space, Stock = Stock, Script = Script, Look = Look, fairy = true,
     Marts = { itemsFor = function(key) return { key } end },
+    toText = function(text) return { text } end,
     bundle = function() return w.bundle end, badges = function() return w.badges end,
     playerAt = function() return false end }
   return w
@@ -54,11 +64,9 @@ local function testClerk()
   Shops.refresh(w.env, "BB_TOWN_MART")
   local def = w.Objects.runtimeByMap.BB_TOWN_MART[1]
   same(def.x .. "," .. def.y, "1,2", "stands above the clerk")
-  same(def.scriptKey, Shops.KEY, "has our script")
-  same(def.graphicsId .. def.region, "83kanto", "dressed as the clerk, of the same region")
-  local rows = w.bundle.scripts[Shops.KEY]
-  same(#rows, 5, "script starts at its lock, no jumps")
-  same(rows[3][1], Shops.KEY, "script opens our list")
+  same(def.scriptKey, Script.KEY, "has our script")
+  same(def.graphicsId - Look.FIRST .. def.region, "83kanto", "dressed as the clerk, of the same region")
+  same(w.painted, def.graphicsId, "in our colours")
   same(w.bundle.scripts.plain[4][1], 9, "the clerk's own script is as it was")
   Shops.refresh(w.env, "BB_TOWN_MART")
   same(w.Objects.runtimeByMap.BB_TOWN_MART[1], def, "not added twice")
@@ -88,33 +96,89 @@ local function testCustomer()
   same(w.customer.cellX, 3, "one who walks is left alone")
 end
 
+local function opsOf(rows)
+  local ops = {}
+  for i, row in ipairs(rows) do ops[i] = row.op end
+  return table.concat(ops, " ")
+end
+
+local function testScript()
+  local w = world()
+  Shops.refresh(w.env, "BB_TOWN_MART")
+  local scripts = w.bundle.scripts
+  same(opsOf(scripts[Script.KEY]), "lock message goto", "greets as the game's clerk, then the question")
+  local menu = scripts[scripts[Script.KEY][3].target]
+  same(opsOf(menu), "multichoice" .. (" compare_var_to_value goto_if"):rep(4) .. " loadword callstd release end",
+    "four lists, then goodbye")
+  same(table.concat(w.env.Multichoice.LISTS[menu[1][3]].labels, ","),
+    "BATTLE ITEMS,TYPE ITEMS,BERRIES,POKé BALLS,CANCEL", "the menu")
+  for i = 1, 4 do
+    same(menu[2 * i].value, i - 1, "answer " .. i)
+    local list = scripts[menu[2 * i + 1].target]
+    same(list[1][1], Script.listKey(i), "opens list " .. i)
+    same(scripts[list[#list].target], menu, "and asks again")
+    same(w.bundle.text[list[2].ptr][1], "Anything else?", "in few words")
+  end
+  same(Script.write(w.bundle, scripts.parcel, 4, w.env.toText), false, "not a script with conditions")
+end
+
+local function testLook()
+  local w = world()
+  Look.install(w.env)
+  same(w.OwSprites.get(Look.FIRST + 68), 68, "our number is the clerk's picture")
+  same(w.OwSprites.get(68), 68, "the clerk's own stays")
+  same(w.Space.resolveObjectGraphicsId({ graphicsId = Look.FIRST + 68 }), Look.FIRST + 68, "not taken for a stock one")
+  same(w.Space.resolveObjectGraphicsId({ graphicsId = 68 }), 16, "others as the engine says")
+end
+
 local function testList()
   local w, handlers = world(), {}
   Shops.install(w.env, { on = function(_, name, fn) handlers[name] = fn end })
-  same(w.env.Marts.itemsFor(Shops.KEY)[1], 700, "our list for our key")
+  same(w.env.Marts.itemsFor(Script.listKey(1))[1], 700, "our list for our key")
+  same(#w.env.Marts.itemsFor(Script.listKey(3)), 1, "one Berry with three badges")
+  w.badges = 7
+  same(#w.env.Marts.itemsFor(Script.listKey(3)), 22, "all of them with seven, in the same game")
   same(w.env.Marts.itemsFor(9)[1], 9, "other lists untouched")
   handlers["map.entered"]({ mapId = "BB_TOWN_MART" })
   same(#w.Objects.runtimeByMap.BB_TOWN_MART, 1, "comes on entering")
-  local function count(list, id)
-    local n = 0
-    for _, v in ipairs(list) do if v == id then n = n + 1 end end
-    return n
+end
+
+-- Each count as in the plan's table.
+local function testBadges()
+  local function total(badges, fairy)
+    local n, seen = 0, {}
+    for i in ipairs(Stock.LISTS) do
+      for _, item in ipairs(Stock.items(i, badges, fairy)) do
+        n = n + 1
+        same(seen[item], nil, item .. " once")
+        seen[item] = true
+      end
+    end
+    return n, seen
   end
-  same(count(Shops.stock({ 700, 710 }, true), 710), 1, "Fairy Feather once with FAIRY")
-  same(count(Shops.stock({ 700, 710 }, false), 710), 0, "no Fairy Feather without FAIRY")
-  same(#Shops.stock({ 700, 710 }, true), 2 + 3 + 17 + 7, "size of the list")
+  for badges, want in pairs({ [3] = 34, [4] = 41, [5] = 59, [6] = 67, [7] = 74, [8] = 74, [24] = 74 }) do
+    same(total(badges, true), want, badges .. " badges")
+  end
+  local n, seen = total(8, false)
+  same(n, 72, "without FAIRY, two less")
+  same(seen[710] or seen[740], nil, "Fairy Feather and Roseli Berry")
+  local _, all = total(8, true)
+  for _, row in ipairs(require("adv_items.src.Items").ROWS) do same(all[row[2]], true, row[1] .. " is on sale") end
 end
 
 local function testPrices()
   local patched = {}
-  local rows = { CHOICE_BAND = { index = 186 }, CHARCOAL = { index = 215 }, POTION = { index = 13 } }
+  local rows = { CHOICE_BAND = { index = 186 }, CHARCOAL = { index = 215 }, POTION = { index = 13 },
+    LUM_BERRY = { index = 141 }, WHITE_HERB = { index = 180 } }
   local items = { each = function() return pairs(rows) end,
     patch = function(_, id, row) patched[id] = row.price end }
-  local missing = Shops.setPrices({ items = items })
+  local missing = Stock.setPrices({ items = items })
   same(patched.CHOICE_BAND, 4000, "Choice Band's price")
   same(patched.CHARCOAL, 1000, "Charcoal's price")
+  same(patched.WHITE_HERB, 1000, "White Herb's price")
+  same(patched.LUM_BERRY, 200, "Lum Berry's price")
   same(patched.POTION, nil, "Potion's price is the game's")
-  same(#missing, 18, "names what the game lacks")
+  same(#missing, 22, "names what the game lacks")
 end
 
 local function testBag()
@@ -129,7 +193,10 @@ end
 testClerk()
 testWhere()
 testCustomer()
+testScript()
+testLook()
 testList()
+testBadges()
 testPrices()
 testBag()
 print(("shops_test: %d/%d checks passed"):format(checks - failures, checks))
