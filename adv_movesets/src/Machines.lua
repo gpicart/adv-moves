@@ -152,6 +152,42 @@ function Machines.installPocket(env)
   resize()
 end
 
+-- The TMs of `rows`, then its HMs, each in the order they had.
+function Machines.hmsLast(rows, isHm)
+  local out, hms = {}, {}
+  for _, row in ipairs(rows) do
+    local list = isHm(row.id) and hms or out
+    list[#list + 1] = row
+  end
+  for _, row in ipairs(hms) do out[#out + 1] = row end
+  return out
+end
+
+-- Ruby, Sapphire and Emerald sort the pocket by item number, which puts ours
+-- after the HMs: TM50, HM01 to HM08, TM51.  It is shown with the HMs last, as
+-- those games have it; what the save holds stays as the engine sorts it.
+-- FireRed and LeafGreen put the HMs first and need nothing.
+function Machines.installOrder(env)
+  local Bag, Items = env.Bag, env.ItemsData
+  local shown = setmetatable({}, { __mode = "k" })  -- the engine's rows -> ours
+  local listPocket = Bag.listPocket
+  local function byNumber(pocket) return pocket == "TM_CASE" and Items.BAG_MODEL.sortById[pocket] end
+  env.Patch.wrap(Bag, "listPocket", "adv_movesets.order", function(original, bag, pocket)
+    local rows = original(bag, pocket)
+    if not byNumber(pocket) then return rows end
+    shown[rows] = shown[rows] or Machines.hmsLast(rows, Items.isHm)
+    return shown[rows]
+  end)
+  -- Takes from a place of the list: the one shown becomes the stored one.
+  env.Patch.wrap(Bag, "removeSlot", "adv_movesets.order", function(original, bag, pocket, index, ...)
+    local row = byNumber(pocket) and Bag.listPocket(bag, pocket)[index]
+    for i, stored in ipairs(row and listPocket(bag, pocket) or {}) do
+      if stored == row then index = i; break end
+    end
+    return original(bag, pocket, index, ...)
+  end)
+end
+
 -- The games' own TM whose disc has a type's colour.  No Gen 3 TM is Bug or
 -- Fairy: those borrow Grass's and Psychic's.
 Machines.DISC = {

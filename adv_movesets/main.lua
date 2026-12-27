@@ -112,6 +112,7 @@ local function installMachines(mod, load, newMoves, category)
   }))
   local env = {
     ItemsData = ItemsData,
+    Bag = require("src.core.game3.bag"),
     Pokemon = require("src.core.game3.pokemon"),
     Breeding = require("src.core.game3.breeding"),
     Kanto = require("src.ui.game3.bag_chrome"),
@@ -128,6 +129,7 @@ local function installMachines(mod, load, newMoves, category)
   Machines.installDescriptions(env, set)
   Machines.installPictures(env, set)
   Machines.installPocket(env)
+  Machines.installOrder(env)
   return set
 end
 

@@ -56,6 +56,25 @@ local function checkBag()
   check(#slots == 52, "all in the TM pocket (" .. #slots .. ")")
 end
 
+-- FireRed and LeafGreen: HMs first.  The others: HMs last, after TM99; a
+-- place of the list gives that TM to the PC.
+local function checkOrder()
+  local bag, ids = E.session.bag, {}
+  for i, row in ipairs(E.Bag.listPocket(bag, "TM_CASE")) do ids[i] = E.Items.toNumericId(row.id) end
+  local want = numbers()
+  table.insert(want, 1, 289); table.insert(want, 2, 293)
+  table.insert(want, frlg and 1 or #want + 1, 339)
+  check(table.concat(ids, " ") == table.concat(want, " "),
+    "TM51 follows the game's TMs, HMs " .. (frlg and "first" or "last"))
+  if frlg then return end
+  check(require("src.core.game3.storage").depositItem(E.session, "TM_CASE", 3, 1)
+    and not E.Bag.has(bag, 751, 1), "the third place gives TM51 to the PC")
+  E.Bag.add(bag, 751, 1)
+  check(E.Bag.removeSlot(bag, "TM_CASE", 3, 1) and not E.Bag.has(bag, 751, 1) and E.Bag.has(bag, 339, 1),
+    "and the third place taken is TM51")
+  E.Bag.add(bag, 751, 1)
+end
+
 -- Every TM on a species that learns it and on one that does not.
 local function checkTeaching()
   local mon = E.session.party[1]
@@ -89,14 +108,17 @@ local function checkBagScreen(game)
   if frlg then Case.show(E.session, E.session.bag, {}) else Menu.show(E.session.bag, { session = E.session }) end
   U.wait(60)
   if not frlg then
-    for _ = 1, 2 do U.tap(game, "right"); U.wait(40) end
+    for _ = 1, 5 do
+      if Menu.currentPocket() == "TM_CASE" then break end
+      U.tap(game, "right"); U.wait(40)
+    end
   end
   for i = 1, 52 do
     U.tap(game, "down")
     U.wait(6)
-    if i == 16 or i == 35 or i == 50 then U.wait(20); shot(game, "machines_bag" .. i) end
+    if i == 2 or i == 16 or i == 35 or i == 50 then U.wait(20); shot(game, "machines_bag" .. i) end
   end
-  check(true, "the whole list drawn")
+  check(frlg or Menu.currentPocket() == "TM_CASE", "the whole list drawn")
   local Screen = frlg and Case or Menu
   Screen.close()
   U.wait(40)
@@ -139,6 +161,7 @@ end
 local function first(game)
   E.Party.giveMon(E.session, GASTLY, 30, "GASTLY")
   checkBag()
+  checkOrder()
   checkTeaching()
   checkButtons(game)
   checkBagScreen(game)
