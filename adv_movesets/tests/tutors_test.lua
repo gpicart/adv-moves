@@ -3,6 +3,7 @@
 package.path = "./?.lua;" .. package.path
 local function load(name) return require("adv_movesets.src." .. name) end
 local Tutors, Machines, Patch = load("Tutors"), load("Machines"), load("shared.Patch")
+local OldTutors = load("OldTutors")
 local TutorIntro, TutorVisit = load("TutorIntro"), load("TutorVisit")
 local data, records = load("TeachData"), load("NewMoves").collect(load).records
 local set = Tutors.collect(records)
@@ -89,7 +90,6 @@ local function testPlaces()
   local def = w.Objects.runtimeByMap[map][1]
   same(def.x .. "," .. def.y, "11,5", "five: at their place")
   same(def.graphicsId, Tutors.GRAPHICS, "with our picture")
-  same(w.painted, 1, "in our colour")
   same(w.bundle.scripts[Tutors.KEY][3][1], Tutors.KEY .. ":hello", "the script greets")
   Tutors.refresh(w.env, map)
   same(w.Objects.runtimeByMap[map][1], def, "not added twice")
@@ -105,6 +105,10 @@ local function testMenu()
   Tutors.install(w.env, set, { on = function(_, name, fn) handlers[name] = fn end })
   handlers["map.entered"]({ mapId = "EM_VERDANTURF_TOWN_POKEMON_CENTER_1F" })
   same(#w.Objects.runtimeByMap.EM_VERDANTURF_TOWN_POKEMON_CENTER_1F, 1, "comes on entering")
+  same(w.painted, 1, "in our colour")
+  handlers["map.entered"]({ mapId = "EM_ROUTE_111" })
+  same(w.painted, 2, "which is there on every map")
+  handlers["map.entered"]({ mapId = "EM_VERDANTURF_TOWN_POKEMON_CENTER_1F" })
   local talk = w.env.Natives.ALLOW["native:" .. Tutors.NATIVE]
   same(talk({}, {}), true, "the script waits for the menu")
   same(table.concat(w.labels, ","), "BUG BITE,VACUUM WAVE,EXIT", "the menu")
@@ -235,7 +239,28 @@ local function testLook()
   for family, look in pairs(Tutors.LOOK) do same(#look.from, #look.colours, family .. ": a colour for each") end
 end
 
-testRows(); testRegions(); testPlaces(); testMenu(); testIntro(); testVisit()
+-- The games' own tutors, dressed as the new ones.
+local function testOld()
+  local function person(x, y, region) return { x = x, y = y, graphicsId = 17, graphics = 17, region = region } end
+  local tutor, neighbour, kanto = person(13, 7), person(12, 7), person(47, 3, "kanto")
+  local events = { EM_MAUVILLE_CITY = { objects = { neighbour, tutor } }, FR_ROUTE_4 = { objects = { kanto } },
+    JO_MAUVILLE_CITY = { objects = { person(13, 7) } }, EM_ROUTE_111 = {}, EM_PACIFIDLOG_TOWN_POKEMON_CENTER_1F = {} }
+  local w, handlers = world(0), {}
+  w.env.Space.ensureBundle = function() return { events = events } end
+  Tutors.install(w.env, set, { on = function(_, name, fn) handlers[name] = fn end })
+  handlers["game.ready"]({})
+  same(tutor.graphicsId .. "," .. tutor.graphics, "9044,9044", "a tutor of Emerald's")
+  same(kanto.graphicsId, Tutors.GRAPHICS, "one of Kanto's")
+  same(kanto.region, nil, "whose number is no longer Kanto's")
+  same(neighbour.graphicsId, 17, "who stands beside stays the same")
+  same(events.JO_MAUVILLE_CITY.objects[1].graphicsId, 17, "and other regions' maps")
+  same(OldTutors.dress(events, Tutors.GRAPHICS), 2, "again, the same two")
+  local count = 0
+  for _, places in pairs(OldTutors.PLACES) do count = count + #places end
+  same(count, 28, "sixteen in Kanto and twelve in Hoenn")
+end
+
+testOld(); testRows(); testRegions(); testPlaces(); testMenu(); testIntro(); testVisit()
 testPath(); testFriends(); testMoves(); testLook()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

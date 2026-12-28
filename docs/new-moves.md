@@ -34,7 +34,8 @@ tutors count the badges of every region together.
 | 8 | Sootopolis / Viridian | 84 Play Rough, 85 Close Combat, 86 Focus Blast, 87 Brave Bird, 88 Hurricane, 89 Bug Buzz, 90 Gunk Shot, 91 Earth Power, 92 Stone Edge, 93 Dragon Pulse, 94 Flare Blitz, 95 Liquidation, 96 Wild Charge, 97 Energy Ball, 98 Giga Impact, 99 Acrobatics |
 
 Tutors wear purple, teach for free and as often as asked. The first one
-you come across walks up to you and tells you where the others are:
+you come across walks up to you and tells you where the others are. The
+games' own tutors wear it too, and keep their place, words and move:
 
 | Hoenn / Kanto | There from | Moves |
 | --- | --- | --- |

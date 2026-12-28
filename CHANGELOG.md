@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The games' own move tutors wear the purple of the new ones, so every tutor is known at a glance: 16 in FireRed and LeafGreen, 12 in Emerald, and all of them in A Tale Across the Sea. They stay where they were and teach the same. With NEW MOVES off they look as in the game.
 - With MOVESETS on ADVANCE, the move of an HM can be forgotten like any other. Some Pokemon learn one by level, as Mudkip does Rock Smash at 8, and could not replace it without the Move Deleter.
 - With A Tale Across the Sea, the new TMs the marts and department stores sell go by the region where you have the most badges, not by all of them added up: eight in Kanto and two in Hoenn sell what eight do, four and four what four do. A town still asks for its own leader's badge. Without that mod nothing changes.
 - With A Tale Across the Sea, the second clerk goes by the region where you have the most badges too: they come with three badges of the same region, and their lists grow with that region's. Without that mod nothing changes.
