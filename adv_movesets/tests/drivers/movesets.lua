@@ -126,6 +126,12 @@ return function(game)
       check(not MoveLearn.canLearnTutorMove(index.MAGIKARP, metronome), "Magikarp never learns Metronome")
     end
     check(Pokemon.canLearnTmIndex(sp, tmSlot[num("SOLARBEAM")]), "Bulbasaur keeps TM SolarBeam")
+
+    -- An HM's move learned by level goes like any other.
+    local mudkip = { species = index.MUDKIP, level = 9,
+      moves = { num("ROCK_SMASH"), num("TACKLE"), num("GROWL"), num("WATER_GUN") }, pp = {}, maxPp = {} }
+    check(Pokemon.replaceMove(mudkip, 1, num("MUD_SLAP")) == num("ROCK_SMASH")
+      and mudkip.moves[1] == num("MUD_SLAP"), "Mudkip forgets Rock Smash")
   end)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   print(("ADV %s: %d/%d checks passed"):format(version, checks - fails, checks))

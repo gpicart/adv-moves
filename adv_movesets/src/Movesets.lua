@@ -119,6 +119,14 @@ function Movesets.install(env)
       local name = move and env.moveName(move)
       return name ~= nil and set[name] == true
     end)
+  Movesets.letForget(env)
+end
+
+-- The lists have moves of HMs (Mudkip's Rock Smash at 8), long before the HM
+-- and with no Move Deleter near: they can be replaced like any other.
+-- `Pokemon.isHmMove` is what keeps them, in every screen and in battle.
+function Movesets.letForget(env)
+  env.Patch.wrap(env.Pokemon, "isHmMove", "adv_movesets.forget", function() return false end)
 end
 
 return Movesets
