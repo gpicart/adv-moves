@@ -134,7 +134,8 @@ local function tutors()
     local def = ours(map, "adv_movesets.tutors")
     if check(def, map .. ": the tutor is there") then
       go(map, def.x, def.y + 1, "up")
-      for _ = 1, 12 do
+      -- The first one introduces themselves, which takes several boxes.
+      for _ = 1, 200 do
         if E.Choice.isOpen() then break end
         U.tap(G, "a")
         U.wait(20)
