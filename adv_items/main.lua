@@ -168,7 +168,7 @@ local function installShops(mod, load)
     fairy = mod.content.type_chart:get("FAIRY") ~= nil,
     toText = require("src.core.game3.scripting.text_ir").fromAscii,
     bundle = World.scriptBundle,
-    badges = World.badgeCounter(mod.find),
+    badges = World.bestRegionCounter(mod.find),
     playerAt = function(x, y)
       local Player = require("src.core.game3.player")
       return Player.cellX == x and Player.cellY == y

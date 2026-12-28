@@ -5,7 +5,7 @@
 -- That mod's `johto` branch, and FireRed imported in the same identity
 -- already.  Talks to the clerk of every gym town with the other regions'
 -- badges, and then with the town's; to Goldenrod's; to the second
--- clerk of Advance Items, there from three badges; finds each tutor only with
+-- clerk of Advance Items, there from three badges of one region; finds each tutor only with
 -- enough badges, hears the first one's introduction, and is taught by them.  Pictures in
 -- POKEPORT_SHOT_DIR.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
@@ -148,9 +148,9 @@ end
 -- Advance Items' second clerk, from three badges on, Johto's among them.
 local function secondClerk()
   local map = "JO_VIOLET_MART"
-  badges(2, 0)
+  badges(2, 2)
   go(map, 4, 2, "left")
-  check(not tutorAt(map, "adv_items"), map .. ": no second clerk with two of Johto's badges")
+  check(not tutorAt(map, "adv_items"), map .. ": no second clerk with two of Johto's badges and two of Hoenn's")
   go("JO_VIOLET_CENTER", 7, 7, "up")
   badges(3, 0)
   go(map, 4, 2, "left")
