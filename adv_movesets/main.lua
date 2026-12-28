@@ -176,6 +176,16 @@ local function installLineMoves(load, player)
   return reader, own
 end
 
+-- The strong moves of the ones that evolve with a stone, kept for later in
+-- the relearners (src/StoneMoves.lua), with MOVESETS on ADVANCE.
+local function installStoneMoves(load, line)
+  local Moves = require("src.core.game3.battle.moves")
+  load("StoneMoves").install({
+    Pokemon = require("src.core.game3.pokemon"), MoveLearn = require("src.core.game3.move_learn"),
+    Patch = load("shared.Patch"), powerOf = function(move) return Moves.get(move).power end,
+  }, line)
+end
+
 -- The new TMs in the marts.
 local function installTmShops(mod, load, state)
   local World = load("shared.World")
@@ -288,6 +298,7 @@ return function(mod)
   local player
   state.movesets, player = applyMovesets(mod, load, state.newMoves)
   state.line, state.evolving = installLineMoves(load, player)
+  if state.movesets then installStoneMoves(load, state.line) end
   state.machines = installMachines(mod, load, state.newMoves, category)
   installTmShops(mod, load, state)
   state.tutorMoves = installNewTutors(mod, load, state.newMoves)
