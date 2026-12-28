@@ -149,6 +149,7 @@ local function applyMovesets(mod, load, newMoves)
   end
   Movesets.install({
     MoveLearn = require("src.core.game3.move_learn"),
+    Pokemon = require("src.core.game3.pokemon"),
     Patch = load("shared.Patch"),
     tutors = tutors,
     moveName = function(n) return moveName[n] end,

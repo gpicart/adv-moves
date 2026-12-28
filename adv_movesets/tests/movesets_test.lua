@@ -129,14 +129,16 @@ local MoveLearn = {
   tutorMove = function(t) return ({ [0] = 100, [1] = 101 })[t] end,
   canLearnTutorMove = function(species, tutor) return species == 2 and tutor == 0 end,
 }
+local Pokemon = { isHmMove = function(move) return move == 249 end }
 Movesets.install({
-  MoveLearn = MoveLearn, Patch = Patch, tutors = tutors,
+  MoveLearn = MoveLearn, Pokemon = Pokemon, Patch = Patch, tutors = tutors,
   moveName = function(n) return ({ [100] = "X", [101] = "U1" })[n] end,
 })
 check(MoveLearn.canLearnTutorMove(2, 0), "ROM tutor kept")
 check(MoveLearn.canLearnTutorMove(1, 1), "new tutor move")
 check(not MoveLearn.canLearnTutorMove(1, 0), "no tutor move it was not given")
 check(not MoveLearn.canLearnTutorMove(3, 1), "a species without new tutor moves")
+check(not Pokemon.isHmMove(249), "an HM's move can be forgotten")
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
