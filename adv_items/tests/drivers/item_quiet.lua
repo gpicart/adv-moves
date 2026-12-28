@@ -166,6 +166,24 @@ local function checkPowerHerb()
   check(E.me.item == N.POWER_HERB, "Power Herb: Recycle brings it back")
 end
 
+-- In a double battle the engine names who fights by number.
+local function checkByNumber()
+  local me, them = E.State.idOf(E.me), E.State.idOf(E.them)
+  local rec = require("src.core.game3.battle.moves")._rom[TACKLE]
+  local before, hits = rec.accuracy, 0
+  rec.accuracy = 91
+  for _ = 1, 200 do
+    reset(N.WIDE_LENS)
+    use(me, them, TACKLE)
+    if E.them.mon.hp < 800 then hits = hits + 1 end
+  end
+  rec.accuracy = before
+  check(hits == 200, "Wide Lens, by number: " .. hits .. " hits of 200")
+  reset(N.POWER_HERB)
+  use(me, them, SOLAR_BEAM)
+  check(E.them.mon.hp < 800 and E.me.item == 0, "Power Herb, by number: strikes at once, and is used")
+end
+
 local function checkPartyAfter(session)
   reset(N.POWER_HERB)
   local mon = E.State.partyMon(E.me)
@@ -194,6 +212,7 @@ local function run(game)
   checkBigRoot()
   checkWideLens()
   checkPowerHerb()
+  checkByNumber()
   checkPartyAfter(session)
 end
 

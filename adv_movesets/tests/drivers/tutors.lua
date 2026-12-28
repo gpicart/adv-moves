@@ -235,6 +235,7 @@ return function(game)
   local ok, err = pcall(function()
     if again then
       local place = places()[1]
+      for _ = 1, 12 do U.tap(game, "b") U.wait(20) end  -- FireRed and LeafGreen tell the story so far
       check(E.Objects._mapId == place.map and tutorHere(place), "the tutor is there after continuing")
       shot(game, "continued")
       walkTo(game, place)

@@ -131,6 +131,8 @@ local function checkGift()
     mapOf(KANTO and "VIRIDIAN_CITY_POKEMON_CENTER_1F" or "OLDALE_TOWN_POKEMON_CENTER_1F")
   local own = mapOf(KANTO and "CELADON_CITY_POKEMON_CENTER_1F" or "MAUVILLE_CITY_POKEMON_CENTER_1F")
   badges(8)
+  go(other, 7, 8)
+  listen()  -- the first tutor of Advance Movesets, who comes up once a save
   go(first, 7, 8)
   check(not busy() and #family(first) == 0, "nobody before the League")
   league("hoenn", true)
