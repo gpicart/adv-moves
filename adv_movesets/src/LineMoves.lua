@@ -141,8 +141,9 @@ local function numberOf(Pokemon, species)
 end
 
 -- A reader of the engine's lists as they are now (`Pokemon`:
--- src.core.game3.pokemon): taken(species) and rows(species).  late(species):
--- the rows only the player's Pokemon read (src/PlayerMoves.lua), if any.
+-- src.core.game3.pokemon): taken(species), rows(species), ancestors(species)
+-- and floor(species).  late(species): the rows only the player's Pokemon read
+-- (src/PlayerMoves.lua), if any.
 function LineMoves.reader(Pokemon, late)
   late = late or function() return {} end
   local reader = {}
@@ -157,17 +158,22 @@ function LineMoves.reader(Pokemon, late)
     return byTable[evolutions]
   end
 
+  function reader.ancestors(species) return LineMoves.ancestors(parents(), species) end
+
+  function reader.floor(species)
+    local before = parents()
+    return LineMoves.floor(Pokemon._evolutions or {}, before, species)
+  end
+
   function reader.taken(species)
     species = numberOf(Pokemon, species)
     if not species then return {} end
-    local before = parents()
     local lists = { late(species) }
-    for _, id in ipairs(LineMoves.ancestors(before, species)) do
+    for _, id in ipairs(reader.ancestors(species)) do
       lists[#lists + 1] = Pokemon.learnset(id)
       lists[#lists + 1] = late(id)
     end
-    local floor = LineMoves.floor(Pokemon._evolutions or {}, before, species)
-    return LineMoves.taken(Pokemon.learnset(species), lists, floor)
+    return LineMoves.taken(Pokemon.learnset(species), lists, reader.floor(species))
   end
 
   -- The full list, by level.
