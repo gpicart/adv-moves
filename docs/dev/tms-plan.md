@@ -20,8 +20,8 @@ in one PR.
   Celadon sell every TM whose row and power the count allows.
 - **With A Tale Across the Sea** the count, for what the shops sell, is the
   most badges the player has in one region (`World.bestRegionCounter`): 8 and
-  2 are 8, 4 and 4 are 4. The tutors and Advance Items' second clerk add up
-  every region's (`World.badgeCounter`).
+  2 are 8, 4 and 4 are 4. Advance Items' second clerk goes by the same; the
+  tutors add up every region's (`World.badgeCounter`).
 - No leader's gift TM changes.
 
 ## TMs
