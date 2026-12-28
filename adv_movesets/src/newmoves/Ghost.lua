@@ -66,6 +66,33 @@ local function hex(kit)
   }, { colors = { WISP_FIRE = kit.rgb(20, 4, 30), EYE = kit.rgb(24, 4, 20) } })
 end
 
+-- A small soul kindles by the user, flies to the target in a wave and goes
+-- up in flames there.
+local wisp  -- newmoves/SoulWisp.lua, once installed
+local function soulWisp(kit)
+  local dusk = kit.rgb(5, 2, 12)
+  local function shade(from, to) return kit.task("BlendBattleAnimPal", { 1, 1, from, to, dusk }, 10) end
+  return kit.script({
+    shade(0, 8), kit.sound("SE_M_EMBER", "user"), wisp.flight(), kit.delay(wisp.LAUNCH - 2),
+    kit.sound("SE_M_FLAME_WHEEL", "both"), kit.delay(wisp.FLIGHT - 2),
+    kit.sound("SE_M_NIGHTMARE"), kit.shake("target", 3, 12),
+    kit.flash(kit.rgb(14, 10, 30), { on = "target", speed = 2, times = 2 })[1], kit.wait(), shade(8, 0),
+  })
+end
+
+-- Our own, as Pixie Slap: no later game has a special Ghost move this weak.
+Moves.SOUL_WISP = {
+  name = "SOUL WISP", type = "GHOST", power = 40, accuracy = 100, pp = 30,
+  category = "special",
+  description = "Sends a small, wandering soul flying at the foe.",
+  standIn = "SHADOW_BALL",
+  install = function(_, load)
+    wisp = load("newmoves.SoulWisp")
+    wisp.install()
+  end,
+  anim = soulWisp,
+}
+
 Moves.SHADOW_SNEAK = {
   name = "SHADOW SNEAK", type = "GHOST", power = 40, accuracy = 100, pp = 30,
   category = "physical", contact = true, priority = 1,

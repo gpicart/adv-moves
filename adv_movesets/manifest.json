@@ -14,5 +14,5 @@
   "optional_dependencies": ["adv_fairy"],
   "conflicts": ["adv_moves@<0.2.0"],
   "permissions": ["engine_internals"],
-  "description": "Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): current move numbers and movesets, and 75 new moves with their TMs and tutors. Each part has its own option. It works alone, or as part of Advance Moves. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Modern moves for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): current move numbers and movesets, and 76 new moves with their TMs and tutors. Each part has its own option. It works alone, or as part of Advance Moves. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

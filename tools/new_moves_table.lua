@@ -8,7 +8,7 @@ local set = load("NewMoves").collect(load)
 local HEAD = [[
 # The new moves
 
-%d moves of the later games, learned by level with MOVESETS on ADVANCE
+%d moves, nearly all of the later games, learned by level with MOVESETS on ADVANCE
 (who and when: [dev/learnsets.md](dev/learnsets.md)). The NEW MOVES option
 turns them off on the next start. Each has an animation of its own, made
 from the game's pieces.
@@ -25,6 +25,8 @@ A town's mart sells its TMs, at the end of the clerk's list, once its
 leader is beaten. The TMs of the fifth to seventh towns also need five
 badges, and those of the last one eight, whichever they are. The department
 stores of Lilycove and Celadon sell every TM up to the number of badges.
+With A Tale Across the Sea, a town's leader is their own region's and every
+count is of both regions' badges.
 
 %s
 

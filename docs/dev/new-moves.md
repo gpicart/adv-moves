@@ -1,9 +1,9 @@
 # adv_movesets: new moves (stage 3)
 
-75 moves of the later games, picked by gpicart (2026-12-24) in the spirit
+76 moves, nearly all of the later games, picked by gpicart (2026-12-24) in the spirit
 of Gleaming Crystal's: the ones that fill what a type or a role lacks.
 
-All 75 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
+All 76 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
 `tools/new_moves_table.sh`: run it again after changing a record.
 
 ## Where things are
@@ -20,7 +20,7 @@ All 75 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
 
 1. **The record**, in `src/newmoves/<Type>.lua`, by its id in `Ids.lua`.
    Numbers of the latest games (PokeAPI `moves.csv`), or Gleaming
-   Crystal's for its own moves (Pixie Slap).
+   Crystal's for its own moves (Pixie Slap). Soul Wisp is ours alone.
 
    | Field | What |
    | --- | --- |
@@ -122,7 +122,7 @@ All 75 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
 ## Who learns them
 
 By level, with MOVESETS on ADVANCE (`tools/learnsets.py`): the newest
-game's own list, now with the 75 moves; then `tools/learnsets/newmoves.tsv`
+game's own list, now with the 76 moves; then `tools/learnsets/newmoves.tsv`
 (Gleaming Crystal's lists for Kanto and Johto, and rows by hand where a
 species had nothing, mostly in Hoenn). A strong new move is not learned
 early: power 80 from level 28, 90 from 32, 100 from 38, 120 from 45.
@@ -132,7 +132,7 @@ No TM, tutor or egg move teaches them yet.
 
 ## Numbers and saves
 
-A save keeps a move by its number (355 to 429), with nothing else about
+A save keeps a move by its number (355 to 430), with nothing else about
 it. So the moves are registered with NEW MOVES off too, and with the
 option off a loaded save's new moves turn into their stand-ins (party,
 boxes, Day-Care). Taking the mod out without that step leaves moves the
