@@ -14,10 +14,10 @@ package.loaded["src.core.game3.scripting.flags"] = {
 }
 package.loaded["src.core.game3.scripting.space"] = { getStore = function() return {} end }
 
-local rows, badges
+local rows, badges, drawn
 local function find(id)
   if id ~= "adv_across_the_sea" or not rows then return nil end
-  return { exports = { regions = function() return rows end, badges = badges } }
+  return { exports = { regions = function() return rows end, badges = badges, drawnRegions = drawn } }
 end
 local hasBadge = World.badgeAsker(find)
 check(hasBadge(1) and not hasBadge(2), "without the mod: the game's own badges")
@@ -35,7 +35,23 @@ check(count() == 1 and World.badgeCounter(nil)() == 1, "a version that says noth
 badges = { has = function(n) return n == 5 end, count = function() return 19 end }
 check(count() == 19 and World.badgeCount() == 1, "how many, with Johto's")
 check(hasBadge(5) and not hasBadge(1), "and one of the region the player is in, Johto too")
+
+-- The most in one region.
+local best = World.bestRegionCounter(find)
+local function won(kanto, hoenn, johto)
+  rows = { { badges = function() return kanto end }, { badges = function() return hoenn end } }
+  drawn = johto and function() return { { badges = function() return johto end } } end
+  return best()
+end
+check(won(8, 0, 2) == 8, "8 of Kanto and 2 of Johto are 8")
+check(won(4, 0, 4) == 4, "4 and 4 are 4")
+check(won(1, 2, 6) == 6, "Johto's count, wherever the player is")
+check(won(3, 5) == 5, "a version without Johto")
+check(won(0, 0, 0) == 0, "none anywhere")
+check(World.bestRegionCounter(nil)() == 1, "no mods to ask: the game's count")
+
 rows = nil
+check(best() == 1, "without the mod, the game's count")
 check(count() == 1 and hasBadge(1), "without the mod, the game's again")
 check(World.regionOf(find, "THERE") == nil, "none without the mod")
 

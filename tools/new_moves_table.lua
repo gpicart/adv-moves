@@ -25,8 +25,10 @@ A town's mart sells its TMs, at the end of the clerk's list, once its
 leader is beaten. The TMs of the fifth to seventh towns also need five
 badges, and those of the last one eight, whichever they are. The department
 stores of Lilycove and Celadon sell every TM up to the number of badges.
-With A Tale Across the Sea, a town's leader is their own region's and every
-count is of both regions' badges.
+With A Tale Across the Sea, a town's leader is their own region's. For the
+marts and stores, the number of badges is the most you have in one region:
+eight in one and two in another are eight, four and four are four. The
+tutors count the badges of every region together.
 
 %s
 

@@ -185,7 +185,8 @@ local function installTmShops(mod, load, state)
     Patch = load("shared.Patch"),
     set = state.machines,
     on = function() return state.newMoves.on end,
-    badges = World.badgeCounter(mod.find), hasBadge = World.badgeAsker(mod.find), currentMap = World.currentMap,
+    badges = World.bestRegionCounter(mod.find), hasBadge = World.badgeAsker(mod.find),
+    currentMap = World.currentMap,
     isTm = function(id) return ItemsData.isTm(id) end,
     powerOf = function(id)
       return tonumber(require("src.core.game3.battle.moves").get(Pokemon.moveFromTmItem(id)).power) or 0

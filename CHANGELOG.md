@@ -3,6 +3,7 @@
 ## Unreleased
 
 - With MOVESETS on ADVANCE, the move of an HM can be forgotten like any other. Some Pokemon learn one by level, as Mudkip does Rock Smash at 8, and could not replace it without the Move Deleter.
+- With A Tale Across the Sea, the new TMs the marts and department stores sell go by the region where you have the most badges, not by all of them added up: eight in Kanto and two in Hoenn sell what eight do, four and four what four do. A town still asks for its own leader's badge. Without that mod nothing changes.
 - A new move of our own, Soul Wisp: Ghost, special, power 40, accuracy 100, 30 PP, with its own animation. Gastly, Haunter, Gengar and Misdreavus learn it at level 8 with MOVESETS on ADVANCE; the first special Ghost move was Hex, at 19 for Gastly.
 - The first tutor of the new moves you come across in a save walks up to you as you enter the Pokemon Center, introduces themselves and tells you where their four friends in that region are, and that some wait for five badges and others for eight. It happens once.
 - In Ruby, Sapphire and Emerald the new TMs come right after TM50 in the bag, and the HMs last. They were after the HMs.
