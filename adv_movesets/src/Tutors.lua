@@ -6,6 +6,7 @@
 -- They wear the Black Belt's clothes in another colour.
 local folder = (...):gsub("[^.]+$", "")
 local TutorIntro, TutorVisit = require(folder .. "TutorIntro"), require(folder .. "TutorVisit")
+local OldTutors = require(folder .. "OldTutors")
 
 local Tutors = {}
 
@@ -52,6 +53,7 @@ Tutors.LOOK = {
       { 16, 58, 0 }, { 66, 123, 0 }, { 115, 189, 0 } } },
 }
 local FACE_DOWN, ELEVATION = 8, 3
+local LAST = -900 -- after the mods that add people at an event
 
 -- { number = { id, move, tutor, badges } } from the new moves' records.
 function Tutors.collect(records)
@@ -149,6 +151,12 @@ local function person(env)
   return def and env.Objects.find(def.localId)
 end
 
+-- Our colours, on every map: the games' own tutors wear them too, and are
+-- seen from the next map.
+local function paint(env)
+  env.OwSprites.setObjectPalette(Tutors.GRAPHICS, Tutors.OWNER, env.look.colours, env.look.from)
+end
+
 -- On entering or reloading a map: its tutor is there with enough badges.
 function Tutors.refresh(env, mapId)
   local place, bundle = Tutors.at(mapId), env.bundle()
@@ -162,7 +170,6 @@ function Tutors.refresh(env, mapId)
   installScript(env, bundle)
   writeHello(env, bundle, mapId)
   prepareVisit(env, bundle, mapId)
-  env.OwSprites.setObjectPalette(Tutors.GRAPHICS, Tutors.OWNER, env.look.colours, env.look.from)
   if there then return end
   return env.Objects.addRuntimeObject(mapId, {
     x = place[2], y = place[3], elevation = ELEVATION,
@@ -210,7 +217,13 @@ function Tutors.install(env, set, events)
   TutorVisit.install(setmetatable({
     tutor = function() return person(env) end, meet = function() meet(env) end,
   }, { __index = env }))
-  local function refresh(event) Tutors.refresh(env, event and event.mapId) end
+  local function refresh(event)
+    paint(env)
+    Tutors.refresh(env, event and event.mapId)
+  end
+  events:on("game.ready", function()
+    OldTutors.dress(env.Space.ensureBundle(nil).events, Tutors.GRAPHICS)
+  end, LAST)
   events:on("map.entered", refresh)
   events:on("map.reloaded", refresh)
 end
