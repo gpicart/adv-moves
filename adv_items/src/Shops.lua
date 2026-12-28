@@ -68,7 +68,8 @@ local function clearSpot(env, x, y)
   if object.homeX then object.homeX = object.homeX + 1 end
 end
 
--- On entering or reloading a map: the clerk is there from three badges.
+-- On entering or reloading a map: the clerk is there from three badges, all
+-- of one region.
 function Shops.refresh(env, mapId)
   local bundle = env.bundle()
   local clerk = bundle and bundle.events and clerkOf(mapId, bundle.events)
@@ -92,8 +93,8 @@ function Shops.refresh(env, mapId)
 end
 
 -- env = { Marts, Objects, Multichoice, OwSprites, Space, Patch, CELL,
---         Stock, Script, Look, fairy, toText(text), bundle(), badges(),
---         playerAt(x, y) }
+--         Stock, Script, Look, fairy, toText(text), bundle(),
+--         badges() (the most the player has in one region), playerAt(x, y) }
 function Shops.install(env, events)
   local listOf = {}
   for i in ipairs(env.Stock.LISTS) do listOf[env.Script.listKey(i)] = i end
