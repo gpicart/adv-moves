@@ -8,7 +8,7 @@ local set = load("NewMoves").collect(load)
 local HEAD = [[
 # The new moves
 
-%d moves of the later games, learned by level with MOVESETS on ADVANCE
+%d moves, nearly all of the later games, learned by level with MOVESETS on ADVANCE
 (who and when: [dev/learnsets.md](dev/learnsets.md)). The NEW MOVES option
 turns them off on the next start. Each has an animation of its own, made
 from the game's pieces.

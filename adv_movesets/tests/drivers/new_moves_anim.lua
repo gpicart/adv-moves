@@ -79,7 +79,7 @@ local function run(game)
   U.wait(240)
   local set = game.mods.exports.adv_movesets.NewMoves
   if not check(openBattle(game), "battle open") then return end
-  for number = 355, 429 do
+  for number = 355, 430 do
     local rec = set.byNumber[number]
     if rec and (ONLY == "" or ONLY == rec.id or ONLY:upper() == rec.type) then play(game, rec) end
   end

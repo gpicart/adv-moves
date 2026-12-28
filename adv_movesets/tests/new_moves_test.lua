@@ -17,8 +17,9 @@ local function check(ok, msg)
 end
 
 -- The numbers, which saves keep: the ends and one in the middle pinned.
-check(#Ids.LIST == 75, "75 moves: " .. #Ids.LIST)
-check(Ids.NUMBER.PIXIE_SLAP == 355 and Ids.NUMBER.DRACO_METEOR == 397 and Ids.NUMBER.TRICK_ROOM == 429,
+check(#Ids.LIST == 76, "76 moves: " .. #Ids.LIST)
+check(Ids.NUMBER.PIXIE_SLAP == 355 and Ids.NUMBER.DRACO_METEOR == 397 and Ids.NUMBER.TRICK_ROOM == 429
+  and Ids.NUMBER.SOUL_WISP == 430,
   "fixed numbers: " .. tostring(Ids.NUMBER.DRACO_METEOR))
 
 -- Every record.
@@ -224,6 +225,7 @@ local Blades, Whirl = load("newmoves.Blades"), load("newmoves.Whirl")
 local CROSSING = {
   blades = function(frame, dx, dy) return Blades.thrownAt(frame, dx, dy, Blades.AIR) end,
   whirl = Whirl.pixelsAt,
+  soul = load("newmoves.SoulWisp").pixelsAt,
 }
 for name, shape in pairs(CROSSING) do
   for _, way in ipairs({ 1, -1 }) do

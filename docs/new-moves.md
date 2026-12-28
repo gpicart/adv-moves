@@ -1,6 +1,6 @@
 # The new moves
 
-75 moves of the later games, learned by level with MOVESETS on ADVANCE
+76 moves, nearly all of the later games, learned by level with MOVESETS on ADVANCE
 (who and when: [dev/learnsets.md](dev/learnsets.md)). The NEW MOVES option
 turns them off on the next start. Each has an animation of its own, made
 from the game's pieces.
@@ -168,6 +168,7 @@ Made by `tools/new_moves_table.sh`.
 | Shadow Claw | physical | 70 | 100 | 15 | Claws made of shadow. High critical-hit ratio. | Shadow Punch |
 | Phantom Force | physical | 90 | 100 | 10 | Vanishes, then strikes next turn, even through PROTECT. | Shadow Ball |
 | Hex | special | 65 | 100 | 10 | Twice as strong on a foe with a status problem. | Shadow Ball |
+| Soul Wisp | special | 40 | 100 | 30 | Sends a small, wandering soul flying at the foe. | Shadow Ball |
 
 ## Dragon
 

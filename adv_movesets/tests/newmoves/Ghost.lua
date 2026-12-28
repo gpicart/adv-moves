@@ -4,6 +4,22 @@ local T = {}
 
 local function number(id) return require("src.core.game3.battle.moves").numForName(id) end
 
+function T.SOUL_WISP(t)
+  local function hit()
+    return (require("src.core.game3.battle.damage").calc(t.me, t.them,
+      require("src.core.game3.battle.moves").get(number("SOUL_WISP")),
+      { forceCrit = false, forceRoll = 100, adapter = t.ad, st = t.st, rng = function(low) return low end }))
+  end
+  t.use("SOUL_WISP")
+  t.check(t.damage > 0 and t.status(t.them) == nil, "damage and nothing else")
+  local plain = hit()
+  t.me.stages.spAtk = 2
+  t.check(hit() >= plain * 1.8, "special: Sp. Atk counts")
+  t.types(t.them, t.TYPE.NORMAL)
+  t.use("SOUL_WISP")
+  t.check(t.damage == 0, "nothing to a Normal type")
+end
+
 function T.SHADOW_SNEAK(t)
   t.types(t.them, t.TYPE.NORMAL)
   t.use("SHADOW_SNEAK")

@@ -149,7 +149,7 @@ local function checkMoves(game, set)
   local count = 0
   local st, ad = start(game, function() return SNORLAX end, function() end)
   check(st.double and st.battlers[3] ~= nil, "a double battle")
-  for number = 355, 429 do
+  for number = 355, 430 do
     local rec = set.byNumber[number]
     if rec and (ONLY == "" or ONLY == rec.id) then
       count = count + 1
@@ -178,7 +178,7 @@ end
 -- Whole battles: move sets dealt so that every new move is known by someone.
 local function playBattles(game, set)
   local numbers, used = {}, {}
-  for number = 355, 429 do if set.byNumber[number] then numbers[#numbers + 1] = number end end
+  for number = 355, 430 do if set.byNumber[number] then numbers[#numbers + 1] = number end end
   local Engine, dealt = require("src.core.game3.battle.engine"), 0
   local resolve = Engine.resolveMove
   Engine.resolveMove = function(user, target, move, ...)
