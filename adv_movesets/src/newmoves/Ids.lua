@@ -1,4 +1,4 @@
--- The new moves (post Gen 3) and their numbers, 355 to 429, fixed once and
+-- The new moves (post Gen 3) and their numbers, 355 to 430, fixed once and
 -- for all: a save keeps a move by its number, so this order never changes
 -- and a later move goes at the END.  A move here is in the game only when
 -- its type's file (src/newmoves/<Type>.lua) has its record.
@@ -46,6 +46,8 @@ Ids.LIST = {
   "U_TURN", "VOLT_SWITCH", "ACROBATICS", "VENOSHOCK", "FOUL_PLAY",
   "GYRO_BALL", "TRIPLE_AXEL", "STRUGGLE_BUG", "GIGA_IMPACT", "SHELL_SMASH",
   "HONE_CLAWS", "PSYSTRIKE", "TOXIC_SPIKES", "TRICK_ROOM",
+  -- Added after 1.1.0
+  "SOUL_WISP",
 }
 
 Ids.NUMBER = {}
