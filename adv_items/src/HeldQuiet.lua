@@ -89,13 +89,15 @@ local function wrapStrike(env, charged)
 end
 
 -- Who is using a move.  The two public hooks below are given copies of the
--- battlers, which do not say who holds what now.
+-- battlers, which do not say who holds what now.  In a double battle the
+-- engine names the user by its number.
 local function watchUser(env)
   local acting
-  env.Patch.wrap(env.Engine, "resolveMove", "adv_items.acting", function(original, user, ...)
+  env.Patch.wrap(env.Engine, "resolveMove", "adv_items.acting",
+    function(original, user, target, move, slot, adapter, st, ...)
     local before = acting
-    acting = user
-    return finish(function() acting = before end, pcall(original, user, ...))
+    acting = env.State.occupant(st, user)
+    return finish(function() acting = before end, pcall(original, user, target, move, slot, adapter, st, ...))
   end)
   return function() return acting end
 end

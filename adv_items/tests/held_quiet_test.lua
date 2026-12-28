@@ -21,7 +21,8 @@ local function world()
   end }
   w.Engine = { resolveMove = function(_, act) return act() end }
   w.EffectCtx = { current = function() return w.step end }
-  w.State = { heal = function(_, amount) return amount end }
+  w.State = { heal = function(_, amount) return amount end,
+    occupant = function(st, b) return st and st[b] or b end }
   w.Hit = { run = function(M) M.healed = w.State.heal(M.healing or M.user, 100) end }
   w.Secondary = { changeStat = function(_, b, stat, n) b.stages[stat] = (b.stages[stat] or 0) + n end }
   w.ad = { playAnim = function() end,
@@ -78,6 +79,10 @@ local function testWideLens()
   end
   same(accuracy("WIDE_LENS", 85), 93, "Wide Lens")
   same(accuracy(nil, 85), 85, "without it")
+  local seen = w.Engine.resolveMove(2, function()
+    return w.hooks["battle.accuracy"](function(c) return c.accuracy end, { accuracy = 85 })
+  end, 33, 1, {}, { [2] = { item = "WIDE_LENS" } })
+  same(seen, 93, "in a double battle, where the engine gives the user's number")
 end
 
 local function testPowerHerb()
