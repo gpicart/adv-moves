@@ -18,6 +18,10 @@ in one PR.
 - **No going back:** a town's mart sells its TMs once its leader is beaten
   and the badge count allows them. The department stores of Lilycove and
   Celadon sell every TM whose row and power the count allows.
+- **With A Tale Across the Sea** the count, for what the shops sell, is the
+  most badges the player has in one region (`World.bestRegionCounter`): 8 and
+  2 are 8, 4 and 4 are 4. The tutors and Advance Items' second clerk add up
+  every region's (`World.badgeCounter`).
 - No leader's gift TM changes.
 
 ## TMs
@@ -54,7 +58,8 @@ Ever Grande), who teaches as often as asked, for free.
 
 Johto, the third region of A Tale Across the Sea, is not open yet: the
 README and [the list](../new-moves.md) name it when it is. Same rules, with
-the badges of its own leaders (`exports.badges` of that mod counts them).
+the badges of its own leaders (`exports.badges` of that mod counts them, and
+its row of `exports.drawnRegions()` has how many).
 
 | Badge | Sold at | Tutor | At the Pokemon Center of |
 | --- | --- | --- | --- |

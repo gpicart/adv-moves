@@ -17,6 +17,14 @@ function World.regions(find)
   return type(regions) == "function" and regions() or {}
 end
 
+-- The regions of that mod with no game of their own: Johto.  None without
+-- it, and with a version that does not have them.
+function World.drawnRegions(find)
+  local found = type(find) == "function" and find("adv_across_the_sea")
+  local regions = type(found) == "table" and found.exports and found.exports.drawnRegions
+  return type(regions) == "function" and regions() or {}
+end
+
 -- What that mod says of the badges, Johto's too, which has no row among the
 -- regions: has(n) of the region the player is in, count() of all of them.
 -- nil without it, and with a version that does not say.
@@ -49,6 +57,21 @@ function World.badgeCounter(find)
   return function()
     local sea = seaBadges(find)
     return sea and sea.count() or World.badgeCount()
+  end
+end
+
+-- The most badges the player has in one region: with A Tale Across the Sea,
+-- 8 of Kanto's and 2 of Johto's are 8, and 4 of each are 4.  Without it, the
+-- game's count.  That mod's `drawnRegions` has Johto, with the same badges().
+function World.bestRegionCounter(find)
+  return function()
+    local best = nil
+    local function look(regions)
+      for _, region in ipairs(regions) do best = math.max(best or 0, region.badges()) end
+    end
+    look(World.regions(find))
+    look(World.drawnRegions(find))
+    return best or World.badgeCount()
   end
 end
 

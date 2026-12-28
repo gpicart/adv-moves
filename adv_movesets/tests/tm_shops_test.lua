@@ -54,6 +54,23 @@ local function testStores()
   same(count({ 1, 2, 4 }, celadon, { 293, 319 }), 8, "three badges: the TMs of the first three")
 end
 
+-- Two regions: `own` lists the badges of the one the player is in, `most` is
+-- the most they have in one.
+local function countWith(own, most, map, items)
+  local env = newEnv(own)
+  env.badges = function() return most end
+  return #TmShops.extra(env, map, items or {})
+end
+
+local function testRegions()
+  local celadon = "FR_CELADON_CITY_DEPARTMENT_STORE_2F"
+  same(countWith({}, 8, celadon, { 293, 319 }), 49, "eight badges elsewhere: the store sells every TM")
+  same(countWith({ 1, 2, 3, 4 }, 4, celadon, { 293, 319 }), 10, "four here and four elsewhere: those of the first four")
+  same(countWith({ 5 }, 8, "FR_FUCHSIA_CITY_MART"), 8, "Koga beaten first, with eight elsewhere")
+  same(countWith({ 1, 2, 3, 5 }, 4, "FR_FUCHSIA_CITY_MART"), 0, "as the fourth, with four elsewhere: too strong yet")
+  same(countWith({}, 8, "FR_PEWTER_CITY_MART"), 0, "a town still asks for its own leader")
+end
+
 -- Every TM has a town in each region, in the rule of its badge.
 local function testAllSold()
   local all = newEnv({ 1, 2, 3, 4, 5, 6, 7, 8 })
@@ -87,6 +104,6 @@ local function testInstall()
   same(#env.Marts.itemsFor("a"), 2, "NEW MOVES off: none")
 end
 
-testTowns(); testStores(); testAllSold(); testInstall()
+testTowns(); testStores(); testRegions(); testAllSold(); testInstall()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
