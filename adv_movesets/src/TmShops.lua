@@ -17,8 +17,8 @@ TmShops.STORES = {
   LILYCOVE_CITY_DEPARTMENT_STORE_4F = true, CELADON_CITY_DEPARTMENT_STORE_2F = true, GOLDENROD_STORE_5F = true,
 }
 
--- Badges a player needs for a TM of each badge, whichever they won first:
--- the power rule (60 below five badges, 80 below eight).
+-- Badges of one region a player needs for a TM of each badge, whichever
+-- they won first: the power rule (60 below five badges, 80 below eight).
 local function needs(badge)
   return badge >= 8 and 8 or badge >= 5 and 5 or 0
 end
@@ -52,7 +52,7 @@ local function kinds(env, items)
 end
 
 -- What a mart adds to `items`, its own list.  env: set (the TMs), badges()
--- (how many), hasBadge(n), isTm(item), powerOf(item).
+-- (the most the player has in one region), hasBadge(n), isTm(item), powerOf(item).
 function TmShops.extra(env, mapId, items)
   local place = without(mapId)
   local town = TmShops.TOWNS[place]

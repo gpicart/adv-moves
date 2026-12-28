@@ -113,7 +113,7 @@ local function store()
   badges(E.kanto, function(i) return i <= 1 end)
   go("FR_CELADON_CITY_DEPARTMENT_STORE_2F", 3, 6, "left")
   local sold = count(talk(), 751, 799)
-  check(sold == 8, "Celadon's store with two badges of Hoenn and one of Kanto: " .. sold)
+  check(sold == 6, "Celadon's store with two badges of Hoenn and one of Kanto, those of the first two: " .. sold)
   leave()
   go("FR_PEWTER_CITY_MART", 4, 2, "left")
   shot("clerk")
@@ -134,7 +134,8 @@ local function tutors()
     local def = ours(map, "adv_movesets.tutors")
     if check(def, map .. ": the tutor is there") then
       go(map, def.x, def.y + 1, "up")
-      for _ = 1, 12 do
+      -- The first one introduces themselves, which takes several boxes.
+      for _ = 1, 200 do
         if E.Choice.isOpen() then break end
         U.tap(G, "a")
         U.wait(20)
