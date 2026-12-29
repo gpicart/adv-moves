@@ -69,9 +69,52 @@ function TmShops.extra(env, mapId, items)
   end)
 end
 
--- env also: Marts, Patch, on(), currentMap().
+-- A clerk of nothing but the new TMs, for another mod's own person, such as
+-- the one who works in a house of A Tale Across the Sea (its
+-- docs/dev/house-plan.md).  They sell what the badges allow, as the
+-- department stores do.
+TmShops.KEY = "adv_movesets:tms"
+local HELLO, BYE = TmShops.KEY .. ":hello", TmShops.KEY .. ":bye"
+local WORDS = {
+  [HELLO] = "Moves from far away, each on its\nown TM! Have a look.",
+  [BYE] = "Win more BADGES, and I'll have\nstronger ones for you.",
+}
+
+function TmShops.everything(env)
+  local count = env.badges()
+  return pick(env.set, function(tm) return tm.badge <= count end)
+end
+
+local function writeScript(env, bundle)
+  for key, words in pairs(WORDS) do bundle.text[key] = env.toText(words) end
+  bundle.scripts[TmShops.KEY] = {
+    { op = "lock" }, { op = "faceplayer" }, { op = "message", HELLO }, { op = "waitmessage" },
+    { op = "pokemart", TmShops.KEY, items = TmShops.KEY, ptr = TmShops.KEY },
+    { op = "message", BYE }, { op = "waitmessage" }, { op = "waitbuttonpress" },
+    { op = "release" }, { op = "end" },
+  }
+end
+
+-- isOn(): whether there is one; missing(): how many badges the player lacks
+-- for them to sell something; script(): writes their script in the game's
+-- data and answers with its key.  env also: toText(s), bundle().
+function TmShops.elsewhere(env)
+  return {
+    isOn = env.on,
+    missing = function() return #TmShops.everything(env) > 0 and 0 or 1 end,
+    script = function()
+      local bundle = env.bundle()
+      if not bundle then return nil end
+      writeScript(env, bundle)
+      return TmShops.KEY
+    end,
+  }
+end
+
+-- env also: Marts, Patch, on(), currentMap().  Returns the clerk above.
 function TmShops.install(env)
   env.Patch.wrap(env.Marts, "itemsFor", "adv_movesets.tms", function(original, key)
+    if key == TmShops.KEY then return env.on() and TmShops.everything(env) or {} end
     local items, entry = original(key)
     if not items or not env.on() then return items, entry end
     local more = TmShops.extra(env, env.currentMap(), items)
@@ -81,6 +124,7 @@ function TmShops.install(env)
     for _, id in ipairs(more) do list[#list + 1] = id end
     return list, entry
   end)
+  return TmShops.elsewhere(env)
 end
 
 return TmShops

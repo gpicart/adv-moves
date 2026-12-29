@@ -180,6 +180,9 @@ return function(mod)
   -- Whether an item is a TM the player needs no other of.
   mod.exports.ownsTm = ownsTm
   mod.exports.training = load("training.Training").install(mod)
+  -- The family's three services in one person, for a mod with a place of its
+  -- own for them (src/training/Coach.lua): isOn(), missing(mapId), script().
+  mod.exports.coach = mod.exports.training.coach
   -- The Pokedex's moves page if it is open, else nil.
   mod.exports.movesPage = function() return dexes[1].page or dexes[2].page end
 end

@@ -104,6 +104,30 @@ local function testInstall()
   same(#env.Marts.itemsFor("a"), 2, "NEW MOVES off: none")
 end
 
-testTowns(); testStores(); testRegions(); testAllSold(); testInstall()
+-- The clerk of nothing but the new TMs, for a mod with a place for them.
+local function testElsewhere()
+  local env, bundle, on = newEnv({}), { text = {}, scripts = {} }, true
+  env.Marts, env.Patch = { itemsFor = function() end }, Patch
+  env.on, env.currentMap = function() return on end, function() return "FR_CELADON_HOME" end
+  env.toText, env.bundle = function(s) return s end, function() return bundle end
+  local clerk = TmShops.install(env)
+  same(clerk.missing(), 1, "no badge, nothing to sell")
+  same(#env.Marts.itemsFor(TmShops.KEY), 0, "an empty list")
+  env.badges = function() return 1 end
+  same(clerk.missing(), 0, "with the first badge there is")
+  same(table.concat(env.Marts.itemsFor(TmShops.KEY), " "), "751 752 753", "the first ones")
+  env.badges = function() return 8 end
+  same(#env.Marts.itemsFor(TmShops.KEY), 49, "with eight, every one")
+  local key = clerk.script()
+  for _, row in ipairs(bundle.scripts[key]) do
+    if row.op == "message" then same(type(bundle.text[row[1]]), "string", row[1] .. " is written") end
+    if row.op == "pokemart" then same(row.items, TmShops.KEY, "their list") end
+  end
+  on = false
+  same(clerk.isOn(), false, "NEW MOVES off: nobody")
+  same(#env.Marts.itemsFor(TmShops.KEY), 0, "and nothing")
+end
+
+testElsewhere(); testTowns(); testStores(); testRegions(); testAllSold(); testInstall()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

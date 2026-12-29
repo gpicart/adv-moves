@@ -13,6 +13,8 @@ local Tutors = {}
 Tutors.OWNER = "adv_movesets.tutors"
 Tutors.KEY = "adv_movesets:tutor"      -- script; its texts add :hello and :bye
 Tutors.NATIVE = 0x7AD0001           -- the script's call to the menu
+Tutors.ALL_KEY = "adv_movesets:tutors"  -- the script of one who knows it all
+Tutors.ALL_NATIVE = 0x7AD0302
 Tutors.GRAPHICS = 9044              -- our own picture number
 Tutors.FIRST = 101                  -- the games' tutor moves are 0 to 29
 
@@ -41,6 +43,8 @@ Tutors.PLACES = {
 
 local HELLO = "I teach moves that were thought up\nfar from here. Which will it be?"
 local BYE = "Come back any time.\nI never get tired of teaching."
+local ALL_HELLO = "I've learned from every tutor there\nis. Which move will it be?"
+local PAGE = 4  -- moves in sight, so that the menu ends over the words; past them, MORE
 
 -- The Black Belt's whites and belt in each family, and what they become.
 local PURPLE = { { 206, 156, 255 }, { 156, 90, 222 }, { 115, 57, 173 }, { 66, 24, 107 } }
@@ -83,6 +87,15 @@ function Tutors.lessons(set, tutor)
   return list
 end
 
+-- What the five teach between them with so many badges, in the same order.
+function Tutors.allLessons(set, badges)
+  local list = {}
+  for tutor, row in ipairs(Tutors.ROWS) do
+    for _, lesson in ipairs(badges >= row.badges and Tutors.lessons(set, tutor) or {}) do list[#list + 1] = lesson end
+  end
+  return list
+end
+
 -- Who learns what.  env: MoveLearn, Patch, learners, on().
 function Tutors.installMoves(env, set)
   env.Patch.wrap(env.MoveLearn, "tutorMove", "adv_movesets.tutors", function(original, number)
@@ -119,13 +132,13 @@ local function writeHello(env, bundle, mapId)
   bundle.text[Tutors.KEY .. ":hello"] = env.toText(intro or HELLO)
 end
 
-local function installScript(env, bundle)
-  if rawget(bundle.scripts, Tutors.KEY) then return end
-  local hello, bye = Tutors.KEY .. ":hello", Tutors.KEY .. ":bye"
+local function installScript(env, bundle, key, native)
+  if rawget(bundle.scripts, key) then return end
+  local hello, bye = key .. ":hello", key .. ":bye"
   bundle.text[bye] = env.toText(BYE)
-  bundle.scripts[Tutors.KEY] = {
+  bundle.scripts[key] = {
     { op = "lock" }, { op = "faceplayer" },
-    { op = "message", hello }, { op = "waitmessage" }, { op = "callnative", Tutors.NATIVE },
+    { op = "message", hello }, { op = "waitmessage" }, { op = "callnative", native },
     { op = "message", bye }, { op = "waitmessage" }, { op = "waitbuttonpress" },
     { op = "release" }, { op = "end" },
   }
@@ -167,7 +180,7 @@ function Tutors.refresh(env, mapId)
     if there then env.Objects.removeRuntimeObject(there.id, Tutors.OWNER) end
     return
   end
-  installScript(env, bundle)
+  installScript(env, bundle, Tutors.KEY, Tutors.NATIVE)
   writeHello(env, bundle, mapId)
   prepareVisit(env, bundle, mapId)
   if there then return end
@@ -185,15 +198,29 @@ local function meet(env)
   writeHello(env, env.bundle(), env.currentMap())
 end
 
+-- The moves of a page from `first` on, and the names on its menu; one more
+-- name, MORE, when they do not fit in one.
+local function pageOf(lessons, first)
+  local isLong, page, labels = #lessons > PAGE + 1, {}, {}
+  for i = first, isLong and math.min(first + PAGE - 1, #lessons) or #lessons do
+    page[#page + 1], labels[#labels + 1] = lessons[i], lessons[i].name
+  end
+  if isLong then labels[#labels + 1] = "MORE" end
+  labels[#labels + 1] = "EXIT"
+  return page, labels, isLong
+end
+
 -- The script's menu: which move, then which Pokemon.  The party menu does
 -- the rest as with the games' own tutors.
-function Tutors.menu(env, set, done)
-  local place = Tutors.at(env.currentMap())
-  local lessons, labels = place and Tutors.lessons(set, place[1]) or {}, {}
-  for i, lesson in ipairs(lessons) do labels[i] = lesson.name end
-  labels[#labels + 1] = "EXIT"
+function Tutors.menu(env, lessons, done, first)
+  first = first or 1
+  local page, labels, isLong = pageOf(lessons, first)
   env.Choice.multi(labels, 0, function(picked)
-    local lesson = lessons[(tonumber(picked) or -1) + 1]
+    local lesson = page[(tonumber(picked) or -1) + 1]
+    if isLong and picked == #page then
+      local after = first + PAGE
+      return Tutors.menu(env, lessons, done, after <= #lessons and after or 1)
+    end
     env.closeMessage()
     if not lesson then return done() end
     local session = env.session()
@@ -203,15 +230,43 @@ function Tutors.menu(env, set, done)
   end, { left = 1, top = 1 })
 end
 
+-- One who teaches what the five do, for another mod's own person, such as the
+-- one who works in a house of A Tale Across the Sea (its
+-- docs/dev/house-plan.md): isOn(), whether there is one; missing(), how many
+-- badges the player lacks for a first lesson; graphics, the tutors' picture
+-- number; script(), which writes theirs in the game's data and answers with
+-- its key.
+function Tutors.elsewhere(env)
+  return {
+    isOn = function() return true end,
+    missing = function() return 0 end,
+    graphics = Tutors.GRAPHICS,
+    script = function()
+      local bundle = env.bundle()
+      if not bundle then return nil end
+      installScript(env, bundle, Tutors.ALL_KEY, Tutors.ALL_NATIVE)
+      bundle.text[Tutors.ALL_KEY .. ":hello"] = env.toText(ALL_HELLO)
+      return Tutors.ALL_KEY
+    end,
+  }
+end
+
 -- env = { Objects, OwSprites, Space, Natives, Choice, PartyMenu, look,
 --         toText(s), bundle(), badges(), currentMap(), session(), closeMessage(),
 --         story = { met(), meet() }: whether this save has met a tutor;
 --         atDoor(), and TutorVisit's player, isFree, walk and setResult }
+-- Returns the one above.
 function Tutors.install(env, set, events)
   env.Natives.ALLOW["native:" .. Tutors.NATIVE] = function(ctx, adapters)
     return env.Natives.yieldHost(ctx, adapters, function(done)
       meet(env)
-      Tutors.menu(env, set, done)
+      local place = Tutors.at(env.currentMap())
+      Tutors.menu(env, place and Tutors.lessons(set, place[1]) or {}, done)
+    end)
+  end
+  env.Natives.ALLOW["native:" .. Tutors.ALL_NATIVE] = function(ctx, adapters)
+    return env.Natives.yieldHost(ctx, adapters, function(done)
+      Tutors.menu(env, Tutors.allLessons(set, env.badges()), done)
     end)
   end
   TutorVisit.install(setmetatable({
@@ -226,6 +281,7 @@ function Tutors.install(env, set, events)
   end, LAST)
   events:on("map.entered", refresh)
   events:on("map.reloaded", refresh)
+  return Tutors.elsewhere(env)
 end
 
 return Tutors

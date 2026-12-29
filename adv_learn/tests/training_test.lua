@@ -13,6 +13,7 @@ local Meeting = require("adv_learn.src.training.Meeting")
 local Visits = require("adv_learn.src.training.Visits")
 local Family = require("adv_learn.src.training.Family")
 local Places = require("adv_learn.src.training.Places")
+local Coach = require("adv_learn.src.training.Coach")
 
 local function same(got, want, msg) t.check(got == want, ("%s: %s, expected %s"):format(msg, tostring(got), want)) end
 local function values(hp, atk, def, spa, spd, spe)
@@ -247,6 +248,35 @@ local function testPlaces()
   same(Family.wallAt("JO_GOLDENROD_CENTER"), 14, "Goldenrod's wall")
 end
 
+-- The three in one: every jump goes somewhere and every text is written.
+local function testCoach()
+  local bundle, lists, allow = { scripts = {}, text = {} }, {}, {}
+  local coach = Coach.install({
+    Visits = Visits, visits = newVisits(600).visits, rows = Family.ROWS, needed = Family.BADGES,
+    Natives = { ALLOW = allow }, Multichoice = { LISTS = lists }, toText = function(s) return s end,
+    bundle = function() return bundle end, on = function() return true end,
+    badges = function(mapId) return mapId == "FR_HOME" and 1 or 5 end,
+  })
+  same(coach.missing("FR_HOME"), 2, "two badges to go")
+  same(coach.missing("JO_HOME"), 0, "none in the other region")
+  same(table.concat(lists[Coach.MENU] and {} or { coach.script() }), Coach.KEY, "their script")
+  same(table.concat(lists[Coach.MENU].labels, ","), "EFFORT,TALENT,NATURE,CANCEL", "the menu")
+  for key, rows in pairs(bundle.scripts) do
+    for _, row in ipairs(rows) do
+      if row.op == "goto_if" then t.check(bundle.scripts[row[2]], key .. " goes to " .. row[2]) end
+      if row.op == "goto" then t.check(bundle.scripts[row[1]], key .. " goes to " .. row[1]) end
+      if row.op == "message" then t.check(bundle.text[row[1]], key .. " says " .. row[1]) end
+    end
+  end
+  for i, words in ipairs({ "¥500 for each POKéMON", "¥1000 for each stat", "¥500 for each POKéMON" }) do
+    local ctx = { stringVars = {} }
+    allow["native:" .. Coach.NATIVE + i](ctx)
+    same(ctx.stringVars[1], words, "the price of " .. Family.ROWS[i].id)
+    same(bundle.scripts[Coach.KEY .. ":" .. Family.ROWS[i].id][5].op, "yesnobox", "asks first")
+  end
+end
+
+testCoach()
 testEffort()
 testStats()
 testScreen()
