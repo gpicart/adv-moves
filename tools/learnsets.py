@@ -19,8 +19,9 @@ Rules (docs/dev/moves-plan.md, PR 8):
   2. Levels follow the Gen 3 pace of the species: the new level times the
      median of ROM level / new level over the moves both lists teach
      (between 0.8 and 2). A species with no shared move takes the median
-     pace of all. A move learned "on evolution" (level 0) is learned at
-     the evolution level.
+     pace of all. The pace is lowered when it would put the last move
+     after level 65, so the end of a list never piles up there. A move
+     learned "on evolution" (level 0) is learned at the evolution level.
   3. Nothing is learned after level 65.
   4. At most 20 moves, what the engine's move relearner reads: the weakest
      old moves of the lowest levels give way, never one learned on
@@ -39,6 +40,9 @@ Rules (docs/dev/moves-plan.md, PR 8):
      evolved species has below the level it can exist at and no
      pre-evolution learns (Kadabra's Psybeam, at 5), again at the ROM's
      level or, without a later one, LATE_STEP levels apart from there.
+  9. One move a level after level 1: a row on a taken level goes to the
+     next one, or, with no room before 65, the rows before it come
+     earlier. A move learned on evolving keeps the evolution's level.
 """
 import argparse
 import csv
@@ -200,6 +204,11 @@ def pace(best, rom_level):
     return min(max(k, PACE_MIN), PACE_MAX)
 
 
+def held_pace(k, best):
+    """The pace, lowered so that the list's last move comes by MAX_LEVEL."""
+    return min(k, MAX_LEVEL / max(best.values(), default=1))
+
+
 def kept(row, best, info, mode):
     """The ROM moves the new list dropped that --keep brings back."""
     out = {}
@@ -265,6 +274,27 @@ def trimmed(moves, info, on_evolving):
     return moves
 
 
+def one_a_level(moves, evo, on_evolving):
+    """(level, move) rows with one move a level after level 1, in order.
+    The first move learned on evolving keeps the evolution's level."""
+    rows = [(level, move) for level, _, move in moves]
+    pin = next((r for r in rows if r[0] == evo and r[1] in on_evolving), None)
+    taken = pin[0] if pin else None
+    out = [r for r in rows if r[0] <= 1 or r == pin]
+    rest = [r for r in rows if r[0] > 1 and r != pin]
+    levels, at = [], 1
+    for level, _ in rest:
+        at = max(level, at + 1)
+        at += at == taken
+        levels.append(at)
+    at = MAX_LEVEL + 1
+    for i in range(len(rest) - 1, -1, -1):
+        at = min(levels[i], at - 1)
+        at -= at == taken
+        out.append((at, rest[i][1]))
+    return sorted(out, key=lambda r: r[0])
+
+
 def rom_levels(row):
     levels = {}
     for level, move in row["learnset"]:
@@ -287,7 +317,7 @@ def build(rom, names, info, newest, evo_level, mode, new, new_rows,
     out = {}
     for dex, best in lists.items():
         row, evo = rom[dex], evo_level.get(dex)
-        k = paces[dex] or default
+        k = held_pace(paces[dex] or default, best)
         moves = fitted(best, k, evo, new)
         for move, level in kept(row, best, info, mode).items():
             moves.append((min(level, MAX_LEVEL), level, move))
@@ -296,9 +326,10 @@ def build(rom, names, info, newest, evo_level, mode, new, new_rows,
         moves += fitted(extra, 1, evo, new)
         if dex in STARTERS:
             moves = starter_floor(moves, row["types"], info, new)
-        moves = trimmed(moves, info, evolution.get(dex, []))
+        on_evolving = evolution.get(dex, [])
+        moves = trimmed(moves, info, on_evolving)
         out[dex] = {"name": row["name"], "group": newest[dex][0], "pace": k,
-                    "moves": [(lv, m) for lv, _, m in moves]}
+                    "moves": one_a_level(moves, evo, on_evolving)}
     return out
 
 

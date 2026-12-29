@@ -169,7 +169,7 @@ local function installLineMoves(load, player)
     Evolution = require("src.core.game3.evolution"), LearnMove = require("src.core.game3.battle.learn_move"),
     Pokemon = Pokemon, Patch = load("shared.Patch"),
   }, own)
-  local reader = LineMoves.reader(Pokemon, own.late)
+  local reader = LineMoves.reader(Pokemon, own.late, player ~= nil)
   LineMoves.install({
     Pokemon = Pokemon, MoveLearn = require("src.core.game3.move_learn"), Patch = load("shared.Patch"),
   }, reader)
