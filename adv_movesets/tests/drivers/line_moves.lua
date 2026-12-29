@@ -93,6 +93,19 @@ local function testLists()
   check(species > 0, ("%d species gain %d moves"):format(species, gained))
 end
 
+-- With MOVESETS on ADVANCE, no level a species can reach teaches the player's
+-- Pokemon two moves.
+local function testOneALevel()
+  local P, LineMoves = E.Pokemon, require("mods.adv_movesets.src.LineMoves")
+  local parents, twice = LineMoves.parents(P._evolutions), {}
+  for sp = 1, 411 do
+    for level = math.max(2, LineMoves.floor(P._evolutions, parents, sp)), 100 do
+      if #P.movesLearnedAt(sp, level) > 1 then twice[#twice + 1] = P.name(sp) .. " " .. level end
+    end
+  end
+  check((#twice == 0) == (phase == "1"), ("%d levels teach two moves %s"):format(#twice, twice[1] or ""))
+end
+
 local function testDayCare(move, level)
   local mon = ninetales(level - 1)
   local growth = tonumber(mon.growthRate) or 0
@@ -176,6 +189,7 @@ return function(game)
   local ok, err = pcall(function()
     if not check(E.exports.movesets() == (phase == "1"), "MOVESETS as this run wants it") then return end
     testLists()
+    testOneALevel()
     local move, level = inherited()
     if not check(move ~= nil, "Vulpix has a move Ninetales lacks") then return end
     print(("ADV %s: %s at %d"):format(version, E.Pokemon.moveName(move), level))

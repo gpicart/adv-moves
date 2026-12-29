@@ -112,6 +112,8 @@ FAIRY and MOVE DATA take effect on the next start; the others at once.
      level-up levels, so the fit is to the species' own Gen 3 pace (median
      of ROM level / new level over the moves both lists teach), not a
      region's curve.
+     Since 2026-12-29 (gpicart's pick) the pace is lowered when it would
+     put a list's last move after 65, and no two moves share a level.
    - The role pass is a rule plus the review table: an attack of the
      species' own type that the newer list dropped stays, at its ROM
      level (`--keep stab`, gpicart's choice over `none` and `all`). TM/HM, tutor and egg moves are
