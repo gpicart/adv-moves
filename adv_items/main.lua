@@ -151,12 +151,12 @@ local function installItemData(mod, load)
 end
 
 -- ITEM SHOPS: the second clerk and the old items' prices; read when the
--- game starts.
+-- game starts.  Returns the clerk for other mods.
 local function installShops(mod, load)
-  if mod.options:get("itemshops") == false then return end
+  if mod.options:get("itemshops") == false then return { isOn = function() return false end } end
   local Shops, Stock, World = load("Shops"), load("ShopStock"), load("shared.World")
   report("item shops: not in this game's data", Stock.setPrices(mod.content))
-  Shops.install({
+  return Shops.install({
     Marts = require("src.core.game3.marts"),
     Objects = require("src.core.game3.objects"),
     Multichoice = require("src.core.game3.scripting.multichoice"),
@@ -225,7 +225,7 @@ return function(mod)
 
   installItems(mod, load)
   installItemData(mod, load)
-  installShops(mod, load)
+  local clerk = installShops(mod, load)
   installItemIcons(load)
   installBagSpace(mod, load)
   installHeldPocket(mod, load)
@@ -234,4 +234,7 @@ return function(mod)
   mod.exports.Items = load("Items")
   mod.exports.Shops = load("Shops")
   mod.exports.ShopStock = load("ShopStock")
+  -- The second clerk, for a mod with a place of its own for them
+  -- (Shops.elsewhere): isOn(), missing(), script().
+  mod.exports.clerk = clerk
 end

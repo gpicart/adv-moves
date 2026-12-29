@@ -122,6 +122,19 @@ local function testScript()
   same(Script.write(w.bundle, scripts.parcel, 4, w.env.toText), false, "not a script with conditions")
 end
 
+-- The clerk lent to a mod with a place of its own for them.
+local function testElsewhere()
+  local w = world()
+  local lent = Shops.install(w.env, { on = function() end })
+  same(lent.isOn(), true, "there is one")
+  same(lent.missing(), 0, "three badges are enough")
+  w.badges = 1
+  same(lent.missing(), 2, "with one, two to go")
+  same(lent.script(), Script.KEY, "their script")
+  same(w.bundle.scripts[Script.KEY] ~= nil and w.env.Multichoice.LISTS[Script.MENU] ~= nil, true, "with its menu")
+  same(next(w.Objects.runtimeByMap), nil, "nobody is put anywhere")
+end
+
 local function testLook()
   local w = world()
   Look.install(w.env)
@@ -190,6 +203,7 @@ local function testBag()
   same(ItemsData.CAPACITY.BALLS, BagSpace.PLACES, "open after a game's profile")
 end
 
+testElsewhere()
 testClerk()
 testWhere()
 testCustomer()

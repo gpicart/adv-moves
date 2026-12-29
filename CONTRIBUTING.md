@@ -40,6 +40,6 @@ A driver plays the real game headless with the mod installed. It needs the playe
     VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh adv_split/tests/drivers/categories.lua
     EMERALD_ROM=<path> tools/driver.sh shared/tests/drivers/regions.lua ../adv-across-the-sea/adv_across_the_sea
 
-`DRIVER_MODS="adv_split adv_movesets"` installs only those. `shared/tests/drivers/parts.lua` checks what any set of them does.
+`DRIVER_MODS="adv_split adv_movesets"` installs only those. `shared/tests/drivers/parts.lua` checks what any set of them does, and `shared/tests/drivers/elsewhere.lua` the four people that other mods can have work for them.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).

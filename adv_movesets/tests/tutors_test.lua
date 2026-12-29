@@ -125,6 +125,36 @@ local function testMenu()
   end
 end
 
+-- The one who teaches it all, for a mod with a place for them.
+local function testElsewhere()
+  local w = world(0)
+  local tutor = Tutors.install(w.env, set, { on = function() end })
+  same(tutor.script(), Tutors.ALL_KEY, "their script")
+  same(w.bundle.scripts[Tutors.ALL_KEY][5][1], Tutors.ALL_NATIVE, "calls their menu")
+  same(#Tutors.lessons(set, 1), tutor.missing() + 2, "two moves need no badge")
+  local talk = w.env.Natives.ALLOW["native:" .. Tutors.ALL_NATIVE]
+  local function menu(badges)
+    w.badges, w.party, w.done = badges, nil, nil
+    talk({}, {})
+    return table.concat(w.labels, ",")
+  end
+  same(menu(4), "BUG BITE,VACUUM WAVE,EXIT", "with four badges")
+  same(menu(5), "BUG BITE,VACUUM WAVE,SUCKER PUNCH,PSYCHO CUT,MORE,EXIT", "with five, in pages")
+  w.pick(4)
+  same(table.concat(w.labels, ","), "DUAL CHOP,SEED BOMB,AURA SPHERE,MORE,EXIT", "the second one")
+  menu(8)
+  for _ = 1, 3 do w.pick(4) end
+  same(table.concat(w.labels, ","), records.DRACO_METEOR.name .. ",MORE,EXIT", "with eight, the last of four")
+  w.pick(0)
+  same(w.party.tutor, 113, "teaches its move")
+  menu(8)
+  w.pick(4); w.pick(4); w.pick(4); w.pick(1)
+  same(w.labels[1], "BUG BITE", "and round again")
+  w.pick(5)
+  same(w.party == nil and w.done, true, "EXIT")
+  same(w.met, false, "they are not the tutor one is to meet")
+end
+
 -- The first tutor of the save introduces themselves, once.
 local function testIntro()
   local w, handlers = world(8), {}
@@ -260,7 +290,7 @@ local function testOld()
   same(count, 28, "sixteen in Kanto and twelve in Hoenn")
 end
 
-testOld(); testRows(); testRegions(); testPlaces(); testMenu(); testIntro(); testVisit()
+testOld(); testRows(); testRegions(); testPlaces(); testMenu(); testElsewhere(); testIntro(); testVisit()
 testPath(); testFriends(); testMoves(); testLook()
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

@@ -7,7 +7,8 @@
 local TutorVisit = {}
 
 TutorVisit.KEY = "adv_movesets:tutor:visit"
--- The script's calls; 0x7AD0002 to 0x7AD0200 are adv_learn's.
+-- The script's calls; 0x7AD0002 to 0x7AD0200 are adv_learn's, and
+-- 0x7AD0302 is Tutors.ALL_NATIVE.
 TutorVisit.COME, TutorVisit.LEAVE = 0x7AD0300, 0x7AD0301
 
 local RESULT, EQUAL, STAYED = 0x800D, 1, 0

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The second clerk, a clerk with every new TM, a tutor with every new lesson and a trainer who does what MR. EV's family does can work in the player's house of a coming version of A Tale Across the Sea. Nothing changes without it.
 - With MOVESETS on ADVANCE, no Pokemon learns two moves at the same level any more: there were 290 such levels in 206 species. Many lists ran past level 65 and piled their last moves up there, where Growlithe learned six at once; now they spread up to it, so the strong moves come earlier: Growlithe learns Flamethrower at 46 and Flare Blitz at 65, Typhlosion Flamethrower at 42. A pre-evolution's move that falls on a taken level comes at the next free one. No Pokemon loses a move. Wild Pokemon and trainers without written moves use the new levels too. What is offered on evolving, and MOVESETS on ORIGINAL, stay as they were.
 
 ## 1.2.0 (2026-12-28)

@@ -158,6 +158,16 @@ local function installEndings(parts, story, people)
   end
 end
 
+-- The three in one, for other mods.
+local function newCoach(mod, parts, visits)
+  local Family = load("Family")
+  return load("Coach").install({
+    Visits = load("Visits"), visits = visits, rows = Family.ROWS, needed = Family.BADGES, on = isOn(mod),
+    Natives = parts.Natives, Multichoice = require("src.core.game3.scripting.multichoice"),
+    toText = parts.TextIR.fromAscii, bundle = require(shared .. "World").scriptBundle, badges = badgesOf(mod),
+  })
+end
+
 function Training.install(mod)
   local parts, People = engine(), load("People")
   local story = newStory(mod)
@@ -176,7 +186,8 @@ function Training.install(mod)
   mod.events:on("map.entered", enter)
   mod.events:on("map.reloaded", enter)
   return { Family = load("Family"), People = People, Natures = load("Natures"), Stats = load("Stats"),
-    Talent = load("Talent"), Items = load("Items"), Gift = load("Gift"), forget = story.forget }
+    Talent = load("Talent"), Items = load("Items"), Gift = load("Gift"), forget = story.forget,
+    coach = newCoach(mod, parts, visits) }
 end
 
 return Training
