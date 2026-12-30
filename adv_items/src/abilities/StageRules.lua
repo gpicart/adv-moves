@@ -52,15 +52,15 @@ local function change(env, original, lowersIt, ad, battler, stat, delta, flags)
 end
 
 local function wrapChanges(env)
-  local mover
+  local moving  -- a move sent back changes its user half way
   env.Patch.wrap(env.Engine, "forEachTarget", TAG, function(original, M, body)
-    local before = mover
-    mover = M.user
+    local before = moving
+    moving = M
     local ok, err = pcall(original, M, body)
-    mover = before
+    moving = before
     if not ok then error(err, 0) end
   end)
-  local function lowersIt(battler) return not mover or mover.side ~= battler.side end
+  local function lowersIt(battler) return not moving or moving.user.side ~= battler.side end
   env.Patch.wrap(env.Secondary, "changeStat", TAG, function(original, ...)
     return change(env, original, lowersIt, ...)
   end)

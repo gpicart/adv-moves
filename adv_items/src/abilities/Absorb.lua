@@ -61,6 +61,16 @@ local function wrapStatusMoves(env)
   end)
 end
 
+-- In a double battle the engine leaves the first target's drink on the move:
+-- `absorbed` hides the method of that name, so the game stops at the second
+-- target, with the games' own Water Absorb and Flash Fire too.
+local function wrapNextTarget(env)
+  env.Patch.wrap(env.Engine, "resetTargetValues", TAG, function(original, M)
+    M.absorbed, M.absorbChecked = nil, nil
+    return original(M)
+  end)
+end
+
 -- env = { Abilities, Engine, Patch, ability(battler, adapter), raise,
 --         show(adapter, battler, ability) }
 function Absorb.install(env)
@@ -70,6 +80,7 @@ function Absorb.install(env)
     return drink(env, M, rule, ability)
   end)
   wrapStatusMoves(env)
+  wrapNextTarget(env)
 end
 
 return Absorb

@@ -101,7 +101,7 @@ and Big Pecks. An AI that counts damage sees 0 in what the first three drink.
 | Quick Feet | Speed x1.5 with a status; paralysis does not slow it |
 | Sand Rush | Speed x2 in a sandstorm, which does not hurt it |
 | Unburden | Speed x2 once its item is gone |
-| Prankster | status moves go one priority up; Dark types ignore them |
+| Prankster | status moves go one priority up; foes of the Dark type ignore them |
 | Tangled Feet | half as easy to hit while confused |
 | Wonder Skin | status moves hit it 50% at most |
 | Snow Cloak | harder to hit in hail, which does not hurt it |
@@ -113,7 +113,7 @@ and Big Pecks. An AI that counts damage sees 0 in what the first three drink.
 | Moody | each turn, one stat +2 and another -1, not accuracy or evasion |
 | Harvest | a used Berry comes back, half the time; always in sun |
 | Healer | 30% a turn to heal its partner's status |
-| Overcoat | weather and powder moves do nothing to it |
+| Overcoat | weather, powder moves and Effect Spore do nothing to it |
 
 ### Hits, contact and stat stages (15)
 
@@ -150,7 +150,7 @@ its Thief may.
 | Anticipation | coming in, shudders at a super effective or one-hit KO move |
 | Unnerve | foes do not eat Berries |
 | Imposter | coming in, turns into the foe |
-| Protean | becomes the type of its move, once each time it comes in |
+| Protean | becomes the type of its move, once each time it comes in; for Metronome and the like, the move they use |
 | Unaware | ignores the foe's stat stages |
 | Infiltrator | goes through Reflect, Light Screen, Safeguard, Mist and Substitute |
 | Magic Guard | only attacks hurt it |
@@ -232,5 +232,8 @@ between 2 and 6 with the Patch on sale.
   ability and reads the HP, stages and text; 1 and 6 in the five games.
 - With and without Advance Split, Fairy and Movesets, and in A Tale Across
   the Sea.
+- `ability_mix.lua`: the abilities with each other and with Skill Swap,
+  Trace and Transform.  `ability_fuzz.lua`: whole battles at random, single
+  and double, for errors and hangs; run it with other seeds after a change.
 - The difficulty mod's battle simulator before and after: with nobody using
   a hidden ability, the results must be the same.

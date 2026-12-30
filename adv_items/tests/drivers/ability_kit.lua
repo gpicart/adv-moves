@@ -76,7 +76,8 @@ function K.reset(more)
     for _, key in ipairs({ "expDisabledMove", "expDisableTurns", "disabled", "expLockedMove", "expRampageTurns",
       "expKnockedOff", "_faintAnnounced", "fainted", "advProtean", "transformed",
       "expTransform", "expCursed", "expNightmare", "expTrapTurns", "substituteHP", "expMagicCoat", "focusEnergy",
-      "expFocusEnergy", "expSeeded", "leechSeed" }) do battler[key] = nil end
+      "expFocusEnergy", "expTracedAbility", "expTraced", "expTracePending",
+      "expSeeded", "leechSeed" }) do battler[key] = nil end
   end
 end
 

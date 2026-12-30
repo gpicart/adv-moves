@@ -96,6 +96,19 @@ local function checkPartners()
   K.near(hit(A.FRIEND_GUARD), hit() * 3 / 4, "FRIEND_GUARD")
 end
 
+-- Whoever stands first drinks it, the games' own too, and the move goes on.
+local function checkDrinks()
+  local other = E.st.battlers[3]
+  for _, ability in ipairs({ "WATER_ABSORB", "DRY_SKIN", "STORM_DRAIN" }) do
+    place({ [1] = A[ability] })
+    E.Engine.resolveMove(E.me, E.them, SURF, 1, E.ad, E.st, {})
+    check(E.them.mon.hp >= 998 and E.ad:hp(other) < E.ad:maxHp(other), ability .. ": Surf still hits the other one")
+    place({ [1] = A[ability], [3] = A[ability] })
+    E.Engine.resolveMove(E.me, E.them, SURF, 1, E.ad, E.st, {})
+    check(E.ad:hp(other) == E.ad:maxHp(other), "and neither, if both drink")
+  end
+end
+
 local function checkBounce()
   local other, partner = E.st.battlers[3], E.st.battlers[2]
   place({ [1] = A.MAGIC_BOUNCE })
@@ -104,4 +117,4 @@ local function checkBounce()
   check(other.stages.attack == -1 and partner.stages.attack == 0, "and the other foe hears it all the same")
 end
 
-return K.driver({ checkHealer, checkOrder, checkGrowl, checkDrain, checkPartners, checkBounce }, true)
+return K.driver({ checkHealer, checkOrder, checkGrowl, checkDrain, checkPartners, checkDrinks, checkBounce }, true)

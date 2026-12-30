@@ -54,7 +54,8 @@ local function world()
   w.Moves = { get = function(n) return ROWS[n] end, priority = function(n) return n == 98 and 1 or 0 end }
   w.State = { battler = function(st, id) return st.battlers[id] end, PARTNER = function(id) return (id + 2) % 4 end,
     idOf = function(b) return b.id end }
-  w.Engine = { speedOf = function(b) return b.mon.speed end, forEachTarget = function(M, body) return body(M) end,
+  w.Engine = { resetTargetValues = function() end,
+    speedOf = function(b) return b.mon.speed end, forEachTarget = function(M, body) return body(M) end,
     planTurnActions = function(st) return st.battlers[0].mon.speed end, planTurnFromActions = function() end }
   w.Abilities = { id = function(key) return key end, applyStatus = function() return true end,
     absorb = function() return false end, endTurn = function() return "engine" end }
@@ -148,8 +149,9 @@ local function testBlocks()
   end
   same(select(2, works(SPORE, { ability = "OVERCOAT" })), "STRINGID_PKMNSXBLOCKSY", "Overcoat, a powder")
   same(works(TOXIC, { ability = "OVERCOAT" }), true, "Overcoat, no powder")
-  same(works(GROWL, { type1 = 17 }, { ability = "PRANKSTER" }), false, "Prankster, a Dark type")
-  same(works(TACKLE, { type1 = 17 }, { ability = "PRANKSTER" }), true, "Prankster, an attack")
+  same(works(GROWL, { type1 = 17, side = "foe" }, { ability = "PRANKSTER" }), false, "Prankster, a Dark type")
+  same(works(GROWL, { type1 = 17 }, { ability = "PRANKSTER" }), true, "Prankster, a partner of the Dark type")
+  same(works(TACKLE, { type1 = 17, side = "foe" }, { ability = "PRANKSTER" }), true, "Prankster, an attack")
   same(works(TOXIC, { ability = "LEAF_GUARD" }), true, "Leaf Guard, no sun")
   w.st.weather = "SUN"
   same(works(TOXIC, { ability = "LEAF_GUARD" }), false, "Leaf Guard, in sun")
@@ -158,6 +160,10 @@ local function testBlocks()
   same(w.ad:canApplyStatus({ ability = "LEAF_GUARD" }), false, "nor take a status by the way")
   same(w.ad:canApplyStatus({}), true, "anybody else does")
   same(w.Abilities.applyStatus(w.ad, {}, { ability = "LEAF_GUARD" }, "PAR"), false, "nor from an ability")
+  local spores = { ability = "EFFECT_SPORE" }
+  same(w.Abilities.applyStatus(w.ad, spores, { ability = "OVERCOAT" }, "PAR"), false, "Overcoat, Effect Spore")
+  same(w.Abilities.applyStatus(w.ad, {}, { ability = "OVERCOAT" }, "PAR"), true, "Overcoat, another ability")
+  same(w.Abilities.applyStatus(w.ad, spores, {}, "PAR"), true, "Effect Spore on anybody else")
 end
 
 local function testAbsorb()
@@ -172,6 +178,9 @@ local function testAbsorb()
   same((drink(100, 11)), true, "at full HP it still stops the move")
   same((drink(50, 10)), false, "not Fire")
   same((drink(50, 11, 0)), false, "nor a status move")
+  local M = { absorbed = true, absorbChecked = true }
+  w.Engine.resetTargetValues(M)
+  t.check(M.absorbed == nil and M.absorbChecked == nil, "the next target starts as new")
 end
 
 local function testTurnEnd()
