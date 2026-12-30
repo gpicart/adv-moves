@@ -89,11 +89,12 @@ Moves.AQUA_JET = {
     installPieces(nil, load)
   end,
   -- Water coils round the user, which flies wrapped in a jet of it and
-  -- bursts on the target.
+  -- bursts on the target.  Its rush is Dive's dull one: Hydro Pump's opens
+  -- with a chirp, which rings when the blow cuts the rest.
   anim = function(kit)
     return kit.script({
       kit.sound("SE_M_WHIRLPOOL", "user"), jet.coil(), kit.delay(jet.CHARGE - 3),
-      kit.sound("SE_M_HYDRO_PUMP", "user"), jet.jet(), dash(kit, { 72, -28, jet.FLIGHT }),
+      kit.sound("SE_M_DIVE", "user"), jet.jet(), dash(kit, { 72, -28, jet.FLIGHT }),
       { op = "invisible", battler = "attacker" }, spray(kit, "user", 3), { op = "visible", battler = "attacker" },
       jet.burst(), slam(kit, "SE_M_VITAL_THROW2", 1.2, 5), kit.delay(4), back(kit, 7),
     }, { colors = { WATER_IMPACT = foamBlue(kit) } })
@@ -124,8 +125,8 @@ Moves.LIQUIDATION = {
     return kit.script({
       kit.sound("SE_M_WHIRLPOOL", "user"), liquid.ball(), kit.task("BlendBattleAnimPal", { 2, 3, 0, 9, blue }, 10),
       charge, kit.shake("user", 1, 6), kit.delay(liquid.CHARGE - 34),
-      kit.sound("SE_M_HYDRO_PUMP", "user"), hidden, dash(kit, { 72, -28, liquid.FLIGHT - 2 }),
-      spray(kit, "user", 4),
+      hidden, dash(kit, { 72, -28, liquid.FLIGHT - 2 }),
+      spray(kit, "user", 1), kit.sound("SE_M_DIVE", "user"), spray(kit, "user", 3),
       kit.sound("SE_M_MEGA_KICK2"), shown, impact(1.8, 7), liquid.burst(), kit.shake("target", 8, 18),
       kit.task("HorizontalShake", { 5, 1, 3 }), kit.delay(13),
       kit.sound("SE_M_WATERFALL"), spray(kit, "target", 5), kit.delay(8), back(kit, 8),

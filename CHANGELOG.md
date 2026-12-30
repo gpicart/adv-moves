@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Liquidation, Aqua Jet, Aqua Tail and Wave Crash land as a blow: a thud and a burst of foam, then the splash that climbs over the target, as in Waterfall. Three of them sounded like a drip, and Aqua Jet's thud was cut short; Aqua Jet also loses a whistle it had.
+- Liquidation, Aqua Jet, Aqua Tail and Wave Crash land as a blow: a thud and a burst of foam, then the splash that climbs over the target, as in Waterfall. Three of them sounded like a drip, and Aqua Jet's thud was cut short; the ringing in Aqua Jet's rush is gone.
 - Liquidation has a new animation, worth its power: water climbs over the user until it is a ball with the user inside, which leaps, comes down on the target and bursts in a crown of water.
 - B on MR. EV's, MR. IV's and MRS. NATURE's screens goes back to choosing a Pokemon instead of ending the talk, and the same with their three key items; B there leaves. With a move tutor too, B among the moves to forget chooses another Pokemon.
 - Four balls of the later games, sold by the second clerk. Quick Ball: x5 on the first turn of the battle, from five badges. Dusk Ball: x3 at night and in caves, from three; FireRed and LeafGreen have a night only with Advance Day. Heal Ball: it catches as a Poke Ball and heals the Pokemon caught, from three. Dream Ball: x4 on a sleeping Pokemon, from six. Each has its own picture in the bag, thrown and in the summary, and Advance Battle's SELECT and CATCH CHANCE know them.
