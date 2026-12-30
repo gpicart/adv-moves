@@ -28,6 +28,7 @@ end
 
 local shapes  -- newmoves/WaterShapes.lua, once installed
 local jet     -- newmoves/AquaJet.lua, the same
+local liquid  -- newmoves/Liquidation.lua, the same
 
 -- Foam flung every way at the middle of the target: `size` times as large,
 -- still for `hold` frames.
@@ -88,13 +89,11 @@ Moves.AQUA_JET = {
     installPieces(nil, load)
   end,
   -- Water coils round the user, which flies wrapped in a jet of it and
-  -- bursts on the target.  The game plays one sound at a time on each of
-  -- its two players: Gust's is on the second, so it goes over the water.
+  -- bursts on the target.
   anim = function(kit)
     return kit.script({
       kit.sound("SE_M_WHIRLPOOL", "user"), jet.coil(), kit.delay(jet.CHARGE - 3),
-      kit.sound("SE_M_HYDRO_PUMP", "user"), kit.sound("SE_M_GUST2", "both"),
-      jet.jet(), dash(kit, { 72, -28, jet.FLIGHT }),
+      kit.sound("SE_M_HYDRO_PUMP", "user"), jet.jet(), dash(kit, { 72, -28, jet.FLIGHT }),
       { op = "invisible", battler = "attacker" }, spray(kit, "user", 3), { op = "visible", battler = "attacker" },
       jet.burst(), slam(kit, "SE_M_VITAL_THROW2", 1.2, 5), kit.delay(4), back(kit, 7),
     }, { colors = { WATER_IMPACT = foamBlue(kit) } })
@@ -107,25 +106,31 @@ Moves.LIQUIDATION = {
   effect = "DEFENSE_DOWN_HIT", chance = 20,
   description = "A slam of heavy water. May lower DEFENSE.",
   standIn = "CRABHAMMER",
-  install = installPieces,
-  -- Water gathers in the user from all round, then it slams into the target
-  -- with all of it.
+  install = function(_, load)
+    liquid = load("newmoves.Liquidation")
+    liquid.install()
+    installPieces(nil, load)
+  end,
+  -- Water gathers from all round and climbs over the user, which leaps
+  -- inside a ball of it and comes down on the target with all its weight.
   anim = function(kit)
     local drop, charge, blue = water(kit, "PowerAbsorptionOrb"), {}, kit.rgb(4, 12, 31)
     local from = { { 40, -20 }, { -40, 8 }, { 14, -44 }, { -30, -32 }, { 44, 10 }, { -8, -46 }, { -44, -14 },
       { 30, -36 } }
-    for round = 1, 2 do
-      for i, at in ipairs(from) do
-        charge[#charge + 1] = { drop({ at[1], at[2], 14 }, (i + round) % 2 == 0 and "big" or "small"), kit.delay(2) }
-      end
+    for i, at in ipairs(from) do
+      charge[i] = { drop({ at[1], at[2], 14 }, i % 2 == 0 and "big" or "small"), kit.delay(2) }
     end
+    local hidden, shown = { op = "invisible", battler = "attacker" }, { op = "visible", battler = "attacker" }
     return kit.script({
-      kit.sound("SE_M_WHIRLPOOL", "user"), kit.task("BlendBattleAnimPal", { 2, 3, 0, 9, blue }, 10), charge,
-      kit.shake("user", 1, 6), kit.delay(14),
-      kit.sound("SE_M_DIVE", "user"), dash(kit, { 72, -28, 6 }), spray(kit, "user", 3),
-      slam(kit, "SE_M_MEGA_KICK2", 1.5, 7), spray(kit, "target", 1), back(kit, 8),
+      kit.sound("SE_M_WHIRLPOOL", "user"), liquid.ball(), kit.task("BlendBattleAnimPal", { 2, 3, 0, 9, blue }, 10),
+      charge, kit.shake("user", 1, 6), kit.delay(liquid.CHARGE - 34),
+      kit.sound("SE_M_HYDRO_PUMP", "user"), hidden, dash(kit, { 72, -28, liquid.FLIGHT - 2 }),
+      spray(kit, "user", 4),
+      kit.sound("SE_M_MEGA_KICK2"), shown, impact(1.8, 7), liquid.burst(), kit.shake("target", 8, 18),
+      kit.task("HorizontalShake", { 5, 1, 3 }), kit.delay(13),
+      kit.sound("SE_M_WATERFALL"), spray(kit, "target", 5), kit.delay(8), back(kit, 8),
       kit.task("BlendBattleAnimPal", { 2, 1, 9, 0, blue }, 10),
-    }, { colors = { WATER_IMPACT = foamBlue(kit), RED_ORB = kit.rgb(4, 14, 31) } })
+    }, { colors = { RED_ORB = kit.rgb(4, 14, 31) } })
   end,
 }
 

@@ -61,36 +61,38 @@ function AquaJet.jetAt(frame, x, y, dx, dy)
   return WaterShapes.pixels(at, tail, front, half, frame * 11)
 end
 
--- Adds a stream to the pixels of `out`, in thin water's colours.
-local function pour(out, ...)
-  for _, pixel in ipairs(WaterShapes.pixels(...)) do
-    pixel[3] = BRIGHT[pixel[3]] or pixel[3]
-    out[#out + 1] = pixel
-  end
-end
-
--- Spout i of the burst: it arches, breaks off the target and falls.
-local function spout(out, i, frame)
-  local speed, angle = 3.3 + (i * 7 % 5) * 0.3, math.rad(SPOUTS[i])
+-- Adds to `out` a spout of water at `frame`, thrown from the middle of the
+-- target: it arches, breaks off after `holds` frames and falls.  spec:
+-- angle (in degrees), speed, wide (at its thickest), fall (its weight),
+-- last (its frames), holds, y (0, where it comes out), bright (thin water's
+-- colours).
+function AquaJet.spout(out, frame, spec)
+  local angle, speed = math.rad(spec.angle), spec.speed
   local vx, vy = math.cos(angle) * speed * 0.9, math.sin(angle) * speed
-  local tail = math.max(0, frame - 9) * (0.6 + 0.4 * frame / SPENT)
-  local left = 1 - (frame / SPENT) ^ 3
+  local tail = math.max(0, frame - spec.holds) * (0.6 + 0.4 * frame / spec.last)
+  local left = 1 - (frame / spec.last) ^ 3
   local function at(d)
     local t = d / speed
-    return vx * t, vy * t + FALL * t * t / 2
+    return vx * t, (spec.y or 0) + vy * t + spec.fall * t * t / 2
   end
   local function half(d)
     local part = (d / speed - tail) / math.max(0.1, frame - tail)
-    return (0.6 + 3.6 * math.sqrt(math.max(0, part * (1 - part)))) * left
+    return (0.6 + 2 * spec.wide * math.sqrt(math.max(0, part * (1 - part)))) * left
   end
-  pour(out, at, tail * speed, frame * speed, half, frame * 3)
+  for _, pixel in ipairs(WaterShapes.pixels(at, tail * speed, frame * speed, half, frame * 3)) do
+    if spec.bright then pixel[3] = BRIGHT[pixel[3]] or pixel[3] end
+    out[#out + 1] = pixel
+  end
 end
 
 -- The burst at `frame`: spouts of water thrown up off the target.
 function AquaJet.burstAt(frame)
   if frame > SPENT then return nil end
   local out = {}
-  for i = 1, #SPOUTS do spout(out, i, frame) end
+  for i, angle in ipairs(SPOUTS) do
+    AquaJet.spout(out, frame, { angle = angle, speed = 3.3 + (i * 7 % 5) * 0.3, wide = 1.8, fall = FALL,
+      last = SPENT, holds = 9, bright = true })
+  end
   return out
 end
 
