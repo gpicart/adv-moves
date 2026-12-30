@@ -228,6 +228,43 @@ local function testRecords()
   t.same(effects[items[745].effect].use(), "ABILITY_CAP", "its effect")
 end
 
+-- A trainer's row: the ability by name, and its mark on the battle's Pokemon.
+local function testTrainerRows()
+  local slot = newSlot()
+  t.same(slot:laterOf(NIDOKING).SHEER_FORCE, "advHidden", "a hidden one")
+  t.same(slot:laterOf(NIDOKING).RIVALRY, "advSecond", "a second one")
+  t.same(next(slot:laterOf(94)), nil, "Gengar has none")
+  local row = { advSecond = true }
+  t.same(slot:give(row, NIDOKING, "MULTISCALE"), false, "not its own")
+  t.same(row.advSecond, true, "and stays as it was")
+  t.same(slot:give(row, NIDOKING, "SHEER_FORCE"), true, "its own")
+  t.ok(row.advHidden == true and row.advSecond == nil, "one mark only")
+
+  local seen
+  local State = { new = function(opts) seen = opts return "st" end }
+  local Battle = {}
+  function Battle.start(opts)
+    if opts.busy then return nil, "busy" end
+    local party = opts.foeParty or {}
+    for i in ipairs(opts.foe.party or {}) do party[i] = party[i] or {} end
+    State.new({ foeMon = {}, foeParty = party })
+    return true
+  end
+  require("adv_items.src.abilities.TrainerRows").install({ Battle = Battle, State = State, Patch = Patch })
+  local team = { party = { row, {}, { advSecond = true } } }
+  t.same(Battle.start({ foe = team }), true, "the battle's own answer")
+  t.ok(seen.foeMon.advHidden and seen.foeParty[1].advHidden, "the lead, in both places")
+  t.ok(not seen.foeParty[2].advHidden and seen.foeParty[3].advSecond, "each its own")
+  for name, more in pairs({ wild = { wild = true }, link = { link = true }, built = { foeParty = { {} } } }) do
+    more.foe = team
+    Battle.start(more)
+    t.ok(not seen.foeMon.advHidden and not seen.foeParty[1].advHidden, name .. ": none")
+  end
+  t.same(select(2, Battle.start({ foe = team, busy = true })), "busy", "why it did not start")
+  State.new({ foeMon = {}, foeParty = { {} } })
+  t.ok(not seen.foeMon.advHidden, "nothing left for the next")
+end
+
 local function testPictures()
   local art = require("adv_items.src.abilities.ItemArt")
   for _, row in ipairs(Items.ROWS) do
@@ -272,6 +309,7 @@ testShowing()
 testUse()
 testNotSpent()
 testRecords()
+testTrainerRows()
 testPictures()
 testPicker()
 t.finish()

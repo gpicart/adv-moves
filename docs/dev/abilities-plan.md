@@ -206,6 +206,9 @@ function.
   with a new ability on both sides.
 - A Tale Across the Sea draws its own summary: it has to ask
   `exports.abilities.of(mon)` for the number.
+- A mod that writes trainers' teams gives them one with
+  `exports.abilities.give(row, species, name)`; `later(species)` says which
+  ones a species can have (`src/abilities/TrainerRows.lua`).
 
 ## Pull requests
 

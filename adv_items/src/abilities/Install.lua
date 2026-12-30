@@ -54,11 +54,19 @@ function Install.install(content, hooks)
   })
   installShowing(slot, Patch)
   load("Battle").install(Patch, hooks)
+  load("TrainerRows").install({
+    Battle = require("src.core.game3.battle"), State = require("src.core.game3.battle.state"), Patch = Patch,
+  })
   return {
     slot = slot,
     -- The ability a Pokemon has out, by the number Pokemon.abilityName and
     -- SummaryData.abilityDescription take; nil if the game has none for it.
     of = function(mon) return slot:of(mon) end,
+    -- For the teams of trainers: the later abilities a species can have, by
+    -- name ("SHEER_FORCE"), and giving one to a row of a team, before the
+    -- battle.  `species` is the number inside the games.
+    later = function(species) return slot:laterOf(species) end,
+    give = function(row, species, name) return slot:give(row, species, name) end,
   }, installItems(content, slot, Patch)
 end
 
