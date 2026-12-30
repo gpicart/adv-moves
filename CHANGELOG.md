@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- MR. EV and the EV TRAINER move effort values one by one, to any number, and all 510 can be used; they went by four and stopped at 508. Holding the button speeds up after a moment.
 - Liquidation, Aqua Jet, Aqua Tail and Wave Crash land as a blow: a thud and a burst of foam, then the splash that climbs over the target, as in Waterfall. Three of them sounded like a drip, and Aqua Jet's thud was cut short; the ringing in Aqua Jet's rush is gone.
 - Liquidation has a new animation, worth its power: water climbs over the user until it is a ball with the user inside, which leaps, comes down on the target and bursts in a crown of water.
 - B on MR. EV's, MR. IV's and MRS. NATURE's screens goes back to choosing a Pokemon instead of ending the talk, and the same with their three key items; B there leaves. With a move tutor too, B among the moves to forget chooses another Pokemon.
