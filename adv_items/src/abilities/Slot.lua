@@ -60,7 +60,7 @@ function Slot:patchGives(mon)
   return mon.advHidden and tonumber(mon.ability or mon.abilityId) or hidden
 end
 
-function Slot:usePatch(mon)
+function Slot.usePatch(_, mon)
   mon.advHidden = not mon.advHidden or nil
 end
 

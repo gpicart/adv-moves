@@ -73,7 +73,7 @@ end
 
 local function testNames()
   local byId, Pokemon = numbers(), { abilityName = function(id) return "ROM " .. id end }
-  local SummaryData = { abilityDescription = function(id, name) return "ROM " .. name end }
+  local SummaryData = { abilityDescription = function(_, name) return "ROM " .. name end }
   Names.install({ Adapter = { ABILITY_BY_ID = byId }, Pokemon = Pokemon, SummaryData = SummaryData, Patch = Patch })
   t.same(byId[SHEER_FORCE], "SHEER_FORCE", "the engine finds it by number")
   t.same(Pokemon.abilityName(SHEER_FORCE), "SHEER FORCE", "its name")
