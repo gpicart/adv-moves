@@ -169,11 +169,11 @@ local function testBadges()
     end
     return n, seen
   end
-  for badges, want in pairs({ [3] = 36, [4] = 43, [5] = 62, [6] = 71, [7] = 78, [8] = 78, [24] = 78 }) do
+  for badges, want in pairs({ [3] = 36, [4] = 43, [5] = 62, [6] = 72, [7] = 79, [8] = 79, [24] = 79 }) do
     same(total(badges, true), want, badges .. " badges")
   end
   local n, seen = total(8, false)
-  same(n, 76, "without FAIRY, two less")
+  same(n, 77, "without FAIRY, two less")
   same(seen[710] or seen[740], nil, "Fairy Feather and Roseli Berry")
   local _, all = total(8, true)
   for _, row in ipairs(require("adv_items.src.Items").ROWS) do same(all[row[2]], true, row[1] .. " is on sale") end

@@ -243,6 +243,15 @@ local function installHeldPocket(mod, load)
   })
 end
 
+-- Hidden abilities, and the two items that change a Pokemon's
+-- (docs/dev/abilities-plan.md): always, a save may hold one or the other.
+-- Returns what other mods may ask.
+local function installAbilities(mod, load)
+  local abilities, refused = load("abilities.Install").install(mod.content)
+  report("ability items: refused", refused)
+  return abilities
+end
+
 -- The pictures of some new items: `art`, by id; `byNumber`, those ids.
 local function installIcons(load, tag, art, byNumber)
   local Icons, ItemsData = load("shared.Icons"), require("src.core.game3.items_data")
@@ -267,6 +276,8 @@ return function(mod)
   local clerk = installShops(mod, load)
   installIcons(load, "adv_items.icons", load("IconArt"), load("Items").BY_NUMBER)
   installIcons(load, "adv_items.ball_icons", load("BallArt").bag, load("Balls").BY_NUMBER)
+  local abilities = installAbilities(mod, load)
+  installIcons(load, "adv_items.ability_icons", load("abilities.ItemArt"), load("abilities.Items").BY_NUMBER)
   installBagSpace(mod, load)
   installHeldPocket(mod, load)
 
@@ -278,4 +289,7 @@ return function(mod)
   -- The second clerk, for a mod with a place of its own for them
   -- (Shops.elsewhere): isOn(), missing(), script().
   mod.exports.clerk = clerk
+  -- Hidden abilities, for a mod with a summary of its own:
+  -- of(mon) is the number of the ability a Pokemon has out.
+  mod.exports.abilities = abilities
 end

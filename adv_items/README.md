@@ -29,6 +29,7 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
   | Dream Ball | x4 on a sleeping Pokemon, x1 on the rest | 1,000 |
 
   A Poke Ball is x1 and an Ultra Ball x2. The night is Advance Day's with that mod; without it, from 20:00 to 4:00 by the clock of Ruby, Sapphire and Emerald, and FireRed and LeafGreen, which have no clock, only count caves. Without this mod a save that holds one still loads, and what was caught in one shows a Poke Ball.
+- Ability Capsule (ABILITY CAP in the games): used from the bag on a Pokemon of the party that can have two abilities, it changes it to the other one. It says which one and asks first, the party menu marks who it does nothing to, and it is spent only if the ability changes. The new ability stays when the Pokemon evolves, and without the mod. The second clerk sells it.
 - With three badges, a second clerk stands above the first one in every town mart, with dark hair and a purple apron. They ask what you want and open that list: BATTLE ITEMS, TYPE ITEMS, BERRIES or POKé BALLS. The lists grow with the badges (with [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), those of the region where you have the most):
 
   | Badges | New on the lists |
@@ -36,10 +37,10 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
   | 3 | Muscle Band, Wise Glasses, Leftovers, Shell Bell, Eviolite, Big Root, Wide Lens, White Herb, Lum Berry; the items that raise one type's moves; Net, Dive, Nest, Repeat, Timer, Luxury, Premier, Dusk and Heal Ball |
   | 4 | Scope Lens, the four rocks, Light Clay, Power Herb |
   | 5 | The eighteen Berries that weaken a type, Quick Ball |
-  | 6 | Choice Band, Choice Specs, Choice Scarf, Life Orb, Focus Sash, Expert Belt, Assault Vest, Rocky Helmet, Dream Ball |
+  | 6 | Choice Band, Choice Specs, Choice Scarf, Life Orb, Focus Sash, Expert Belt, Assault Vest, Rocky Helmet, Ability Capsule, Dream Ball |
   | 7 | Air Balloon, Weakness Policy, Flame Orb, Toxic Orb, Salac, Liechi and Petaya Berry |
 
-  Battle items cost 4,000 (Eviolite 2,000, White Herb 1,000), type items and the eighteen Berries 1,000, the other four Berries 200, the games' own balls the game's price, and the new ones what their table says. The clerk who was there sells what they always did. The ITEM SHOPS option turns it off, prices included.
+  Battle items cost 4,000 (Eviolite 2,000, White Herb 1,000, Ability Capsule 6,000), type items and the eighteen Berries 1,000, the other four Berries 200, the games' own balls the game's price, and the new ones what their table says. The clerk who was there sells what they always did. The ITEM SHOPS option turns it off, prices included.
 - The bag's pockets hold any number of different items. How many of one item fit in a place, the PC's storage and the Battle Pyramid's bag stay as in the game. The BAG SPACE option (UNLIMITED / ORIGINAL) turns it off; a bag that is already over the limit keeps what it holds.
 - The bag has a HELD ITEMS pocket, after ITEMS, with every item that only works while a Pokemon holds it, the games' own and the new ones. GIVE from the party opens the bag on it. Berry Juice, Dragon Scale and Up-Grade stay in ITEMS, and the Berries in theirs. In the PC, DEPOSIT ITEM still shows both kinds together, except in Ruby and Sapphire, whose PC goes from one pocket to another. The save does not change: with the HELD POCKET option off, or without the mod, the items are back in ITEMS.
 
@@ -51,7 +52,7 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 
 ## For other mods
 
-`mod.find("adv_items").exports.Items` lists the items: `ROWS` in order, `BY_NUMBER` from an item's number to its id. `exports.Balls` does the same for the balls. `exports.Shops` is the second clerk, and `exports.ShopStock` what they sell: `items(list, badges, fairy)`.
+`mod.find("adv_items").exports.Items` lists the items: `ROWS` in order, `BY_NUMBER` from an item's number to its id. `exports.Balls` does the same for the balls. `exports.Shops` is the second clerk, and `exports.ShopStock` what they sell: `items(list, badges, fairy)`. `exports.abilities.of(mon)` is the number of the ability a Pokemon has out, for a mod that shows it in a screen of its own.
 
 ## Credits
 
