@@ -13,10 +13,17 @@ local function leafy(env, ad, battler)
   return env.ability(battler, ad) == "LEAF_GUARD" and env.weather(ad) == "SUN"
 end
 
+-- Telepathy: its partner's attacks do not reach it.
+local function safeFromFriend(env, ad, user, target)
+  if target == user or target.side ~= user.side or env.ability(target, ad) ~= "TELEPATHY" then return nil end
+  return env.name(ad, target) .. "'s TELEPATHY\nkeeps it out of the way!"
+end
+
 -- The line for a move that is stopped, or nil: the text and what fills it.
 local function stops(env, M)
   local ad, user, target, move = M.adapter, M.user, M.target, M.move
-  if not target or not Traits.isStatus(move) then return nil end
+  if not target then return nil end
+  if not Traits.isStatus(move) then return safeFromFriend(env, ad, user, target) end
   if target == user or not Traits.aimed(move) then
     if Traits.rests(move) and leafy(env, ad, user) then return "fail" end
     return nil
@@ -34,7 +41,9 @@ end
 local function stopped(M, text, fill)
   M:attackString()
   M:ppReduce()
-  if text == "fail" then M.adapter:sayFail() else M.adapter:sayText(text, fill) end
+  if text == "fail" then M.adapter:sayFail()
+  elseif fill then M.adapter:sayText(text, fill)
+  else M.adapter:say(text) end
   M.anim.statusOnly, M.anim.missed, M.noEffect = true, true, true
 end
 
@@ -56,7 +65,7 @@ local function wrapStatuses(env)
 end
 
 -- env = { Engine, Adapter, Abilities, Patch, weather(adapter),
---         ability(battler, adapter) }
+--         ability(battler, adapter), name(adapter, battler) }
 function Blocks.install(env)
   env.Patch.wrap(env.Engine, "forEachTarget", TAG, function(original, M, body)
     return original(M, function(m)

@@ -30,7 +30,7 @@ local function world()
     partyMon = function(b) return b.mon end }
   w.Abilities = { onDamage = function() return false end }
   w.ad = { hp = function(_, b) return b.hp end, maxHp = function() return 60 end,
-    ownSide = function() return w.side end,
+    ownSide = function() return w.side end, abilityOf = function(_, b) return b.ability end,
     applyHpLoss = function(_, b, n) b.hp = b.hp - n end,
     say = function(_, text) w.said[#w.said + 1] = text end }
   w.side = {}
@@ -119,6 +119,7 @@ local function testHelmet()
   same(touch({ targetDamaged = false }), 60, "a Substitute took it")
   same(touch({ target = { item = 0, hp = 5 } }), 60, "no helmet")
   same(touch({ move = {} }), 60, "a move without flags")
+  same(touch({ user = { hp = 60, ability = "MAGIC_GUARD" } }), 60, "Magic Guard")
 end
 
 testLock()

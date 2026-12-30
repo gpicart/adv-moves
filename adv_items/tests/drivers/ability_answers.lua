@@ -36,8 +36,8 @@ local function checkAngerPoint()
   E.Rules.crit.roll = function() return true end
   use(TACKLE, { guard = A.ANGER_POINT })
   check(stage(E.them, "attack") == 6 and heard("ANGER POINT"), "ANGER_POINT: a critical hit")
-  E.them.substituteHP = 500
   reset({ guard = A.ANGER_POINT })
+  E.them.substituteHP = 500
   E.Engine.resolveMove(E.me, E.them, TACKLE, 1, E.ad, E.st, {})
   check(stage(E.them, "attack") == 0, "ANGER_POINT: not on its Substitute")
   E.them.substituteHP = nil

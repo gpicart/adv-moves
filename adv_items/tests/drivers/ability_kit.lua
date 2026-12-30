@@ -72,19 +72,23 @@ function K.reset(more)
   E.me.expMovedThisTurn, E.them.expMovedThisTurn = nil, nil
   E.me.confusionTurns, E.them.confusionTurns = nil, nil
   for _, battler in ipairs({ E.me, E.them }) do
+    if battler.mon.pp then battler.mon.pp[1] = 30 end
     for _, key in ipairs({ "expDisabledMove", "expDisableTurns", "disabled", "expLockedMove", "expRampageTurns",
-      "expKnockedOff", "_faintAnnounced", "fainted", "expSeeded", "leechSeed" }) do battler[key] = nil end
+      "expKnockedOff", "_faintAnnounced", "fainted", "advProtean", "transformed",
+      "expTransform", "expCursed", "expNightmare", "expTrapTurns", "substituteHP", "expMagicCoat", "focusEnergy",
+      "expFocusEnergy", "expSeeded", "leechSeed" }) do battler[key] = nil end
   end
 end
 
 -- A whole move of mine, or theirs with `more.by`.  It does not miss, unless
--- `more.aim` is false.  `dice` answers the engine's rolls; nil leaves them
+-- `more.aim` is false; with `more.both`, nor does what comes back.  `dice` answers the engine's rolls; nil leaves them
 -- alone.  Returns the HP the other side lost.
 function K.use(move, more, dice)
   K.reset(more)
   local user, target = E.me, E.them
   if more and more.by then user, target = target, user end
   if not (more and more.aim == false) then user.stages.accuracy = 6 end
+  if more and more.both then target.stages.accuracy = 6 end
   local roll, before = E.ad.roll, target.mon.hp
   if dice then E.ad.roll = function(_, low, high) return dice(low, high) end end
   E.Engine.resolveMove(user, target, move, 1, E.ad, E.st, {})

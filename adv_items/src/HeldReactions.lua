@@ -108,7 +108,8 @@ local function wrapContact(env)
   env.Patch.wrap(env.Abilities, "onDamage", "adv_items.items", function(original, M)
     local did = original(M)
     local ad, user = M.adapter, M.user
-    if not M.target or not touched(M) or env.held(M.target) ~= "ROCKY_HELMET" or ad:hp(user) <= 0 then
+    if not M.target or not touched(M) or env.held(M.target) ~= "ROCKY_HELMET" or ad:hp(user) <= 0
+        or ad:abilityOf(user) == "MAGIC_GUARD" then
       return did
     end
     ad:applyHpLoss(user, math.max(1, math.floor(ad:maxHp(user) / 6)))
