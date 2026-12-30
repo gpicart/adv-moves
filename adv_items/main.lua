@@ -36,6 +36,7 @@ local function installHeldEffects(load, held)
     Patch = load("shared.Patch"),
     held = held,
     isPhysical = function(t) return require("src.core.game3.battle.types").isPhysical(t) end,
+    sheers = load("abilities.HitRules").sheers,
     canEvolve = function(species) return #Pokemon.evolutions(species) > 0 end,
     battlers = function(st)
       local list = {}

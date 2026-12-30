@@ -114,10 +114,11 @@ local function wrapSpeed(env)
 end
 
 -- Life Orb costs its holder a tenth of its max HP, once per move used,
--- after the last target, when an attack landed (on a Substitute too).
+-- after the last target, when an attack landed (on a Substitute too).  Not
+-- for a move Sheer Force traded the effect of.
 local function lifeOrbCost(env, M)
   local ad, user = M.adapter, M.user
-  if env.held(user) ~= "LIFE_ORB" or ad:hp(user) <= 0 then return end
+  if env.held(user) ~= "LIFE_ORB" or ad:hp(user) <= 0 or env.sheers(M) then return end
   ad:applyHpLoss(user, math.max(1, math.floor(ad:maxHp(user) / 10)))
   ad:sayText("STRINGID_PKMNHITWITHRECOIL", { atk = user })
   M.checkUserFaint = true
@@ -136,7 +137,7 @@ local function wrapTargets(env)
 end
 
 -- env = { Damage, Engine, Patch, held(battler), isPhysical(type),
---         canEvolve(species), battlers(state) }
+--         canEvolve(species), battlers(state), sheers(M) }
 function HeldEffects.install(env)
   wrapBase(env)
   wrapCalc(env)

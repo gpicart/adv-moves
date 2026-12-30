@@ -61,6 +61,7 @@ local function world()
   HeldEffects.install({ Damage = w.Damage, Engine = w.Engine, Patch = Patch,
     held = function(b) return b.item end,
     isPhysical = function(t) return t < 9 end,
+    sheers = function(M) return M.sheers end,
     canEvolve = function(species) return species == 1 end,
     battlers = function(st) return st end })
   return w
