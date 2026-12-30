@@ -44,7 +44,9 @@ Moves.FLAME_CHARGE = {
   category = "physical", contact = true,
   description = "Charges in a cloak of fire. It raises SPEED.",
   standIn = "FLAME_WHEEL",
+  -- Sheer Force (Advance Items) trades the effect for power.
   after = function(M, fx)
+    if M.adapter:abilityOf(M.user) == "SHEER_FORCE" then return end
     if (M.user.stages.speed or 0) < 6 then fx.stage(M, M.user, "speed", 1) end
   end,
   -- A flame winds round the user, which then runs in with it.

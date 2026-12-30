@@ -3,7 +3,7 @@
 Two items that change a Pokemon's ability, and the 62 later abilities the
 second one needs, for the five games.
 
-Status: pull request 1 is done. Pull requests 2 to 6 follow.
+Status: pull requests 1 and 2 are done. Pull requests 3 to 6 follow.
 
 ## What gpicart picked (2026-12-30)
 
@@ -171,7 +171,10 @@ function.
 - `Items.lua` and `Picker.lua`: the two items and the party menu they open.
 - `Adapter.ABILITY_BY_ID` gets the 62, from number 1001 on: the engine's own
   messages look a name up there.
-- Damage: a wrap of `Damage.calc`, by field, so the trainer AI's estimates
+- `Battle.lua` installs what they do in battle, a file for each family.
+  `MoveTraits.lua` says which moves are punches, add an effect or recoil.
+- Damage: `PowerRules.lua`, a wrap of `Damage.base`, which knows the power
+  worked out, the critical hit and the weather; the trainer AI's estimates
   see it. Speed: `Engine.speedOf`. Hits: `Abilities.onDamage`, `absorb`.
   Entering and leaving: `Abilities.switchIn`, `switchOut`. End of turn:
   `Abilities.endTurn`. Stages: `effects/secondary.lua`, `effects/stats.lua`.

@@ -53,6 +53,7 @@ function Install.install(content)
     abilities = Pokemon.abilities, speciesOf = Pokemon.speciesOf,
   })
   installShowing(slot, Patch)
+  load("Battle").install(Patch)
   return {
     slot = slot,
     -- The ability a Pokemon has out, by the number Pokemon.abilityName and

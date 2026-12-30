@@ -13,6 +13,11 @@ function T.FLAME_CHARGE(t)
   t.check(t.fainted(t.them) and t.stage(t.me, "speed") == 1, "also on a knock-out")
   t.use("FLAME_CHARGE", { accuracy = 0 })
   t.check(t.stage(t.me, "speed") == 0, "not on a miss")
+  local before = t.me.ability
+  t.me.ability = "SHEER_FORCE"
+  t.use("FLAME_CHARGE")
+  t.check(t.stage(t.me, "speed") == 0, "nor with Sheer Force")
+  t.me.ability = before
 end
 
 function T.FIRE_FANG(t)
