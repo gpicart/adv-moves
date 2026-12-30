@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Held items of the later games, a clerk who sells them, a bag without a limit and a pocket in it for what Pokemon hold. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
+Held items and four balls of the later games, a clerk who sells them, a bag without a limit and a pocket in it for what Pokemon hold. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
 
 It works alone, and it is one of the parts of [Advance Moves](https://github.com/gpicart/adv-moves). Its options are in the game's OPTION screen, under ADVANCE MOVES, and in MODS, Advance Items. Everything is on by default.
 
@@ -19,28 +19,39 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 - Twelve more: Heat Rock, Damp Rock, Smooth Rock and Icy Rock (the holder's Sunny Day, Rain Dance, Sandstorm or Hail lasts 8 turns), Light Clay (its Reflect and Light Screen last 8 turns), Big Root (30% more HP from draining moves, Leech Seed and Ingrain), Wide Lens (accuracy x1.1) and Power Herb (a move that charges strikes at once, once a battle; it is back after it). Air Balloon: Ground moves, Spikes, Toxic Spikes and Arena Trap do not reach the holder until an attack pops it. Weakness Policy (WEAK POLICY in the games): +2 Attack and Sp. Atk on the first super effective hit the holder survives. Both are back after the battle. Flame Orb and Toxic Orb burn and badly poison the holder at the end of its first turn.
 - The eighteen Berries that weaken a type, from Occa (Fire) to Roseli (Fairy): each halves one super effective hit of its type, Chilan any Normal one, once a battle; the trainer AI does not see the player's coming. They are things to hold, so they go with the items and not in the Berry pocket.
 - A held Sitrus Berry heals a quarter of the holder's HP instead of 30, and the items that raise one type's moves (Charcoal, Mystic Water, Sea Incense, ...) give 20% instead of 10% or 5%. The ITEM DATA option (MODERN / ORIGINAL) turns it off.
+- Four balls of the later games, with their pictures in the bag, thrown and in the summary. The second clerk sells them.
+
+  | Ball | What it does | Price |
+  | --- | --- | --- |
+  | Quick Ball | x5 on the first turn of the battle, x1 after it | 1,000 |
+  | Dusk Ball | x3 outdoors at night and in caves, x1 elsewhere | 1,000 |
+  | Heal Ball | x1; the Pokemon caught gets its HP, PP and status back, in the party or in the box | 300 |
+  | Dream Ball | x4 on a sleeping Pokemon, x1 on the rest | 1,000 |
+
+  A Poke Ball is x1 and an Ultra Ball x2. The night is Advance Day's with that mod; without it, from 20:00 to 4:00 by the clock of Ruby, Sapphire and Emerald, and FireRed and LeafGreen, which have no clock, only count caves. Without this mod a save that holds one still loads, and what was caught in one shows a Poke Ball.
 - With three badges, a second clerk stands above the first one in every town mart, with dark hair and a purple apron. They ask what you want and open that list: BATTLE ITEMS, TYPE ITEMS, BERRIES or POKé BALLS. The lists grow with the badges (with [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), those of the region where you have the most):
 
   | Badges | New on the lists |
   | --- | --- |
-  | 3 | Muscle Band, Wise Glasses, Leftovers, Shell Bell, Eviolite, Big Root, Wide Lens, White Herb, Lum Berry; the items that raise one type's moves; Net, Dive, Nest, Repeat, Timer, Luxury and Premier Ball |
+  | 3 | Muscle Band, Wise Glasses, Leftovers, Shell Bell, Eviolite, Big Root, Wide Lens, White Herb, Lum Berry; the items that raise one type's moves; Net, Dive, Nest, Repeat, Timer, Luxury, Premier, Dusk and Heal Ball |
   | 4 | Scope Lens, the four rocks, Light Clay, Power Herb |
-  | 5 | The eighteen Berries that weaken a type |
-  | 6 | Choice Band, Choice Specs, Choice Scarf, Life Orb, Focus Sash, Expert Belt, Assault Vest, Rocky Helmet |
+  | 5 | The eighteen Berries that weaken a type, Quick Ball |
+  | 6 | Choice Band, Choice Specs, Choice Scarf, Life Orb, Focus Sash, Expert Belt, Assault Vest, Rocky Helmet, Dream Ball |
   | 7 | Air Balloon, Weakness Policy, Flame Orb, Toxic Orb, Salac, Liechi and Petaya Berry |
 
-  Battle items cost 4,000 (Eviolite 2,000, White Herb 1,000), type items and the eighteen Berries 1,000, the other four Berries 200, and the balls the game's price. The clerk who was there sells what they always did. The ITEM SHOPS option turns it off, prices included.
+  Battle items cost 4,000 (Eviolite 2,000, White Herb 1,000), type items and the eighteen Berries 1,000, the other four Berries 200, the games' own balls the game's price, and the new ones what their table says. The clerk who was there sells what they always did. The ITEM SHOPS option turns it off, prices included.
 - The bag's pockets hold any number of different items. How many of one item fit in a place, the PC's storage and the Battle Pyramid's bag stay as in the game. The BAG SPACE option (UNLIMITED / ORIGINAL) turns it off; a bag that is already over the limit keeps what it holds.
 - The bag has a HELD ITEMS pocket, after ITEMS, with every item that only works while a Pokemon holds it, the games' own and the new ones. GIVE from the party opens the bag on it. Berry Juice, Dragon Scale and Up-Grade stay in ITEMS, and the Berries in theirs. In the PC, DEPOSIT ITEM still shows both kinds together, except in Ruby and Sapphire, whose PC goes from one pocket to another. The save does not change: with the HELD POCKET option off, or without the mod, the items are back in ITEMS.
 
 ## With the other parts
 
 - **Advance Fairy**: without it nobody sells the Fairy Feather nor the Roseli Berry, as no move is Fairy.
+- **[Advance Day](https://github.com/gpicart/adv-day)**: with it, the Dusk Ball goes by its hours, in the five games.
 - **Advance Split**: with it, Muscle Band, Wise Glasses, Choice Specs and Assault Vest go by each move's own category; without it, by the move's type.
 
 ## For other mods
 
-`mod.find("adv_items").exports.Items` lists the items: `ROWS` in order, `BY_NUMBER` from an item's number to its id. `exports.Shops` is the second clerk, and `exports.ShopStock` what they sell: `items(list, badges, fairy)`.
+`mod.find("adv_items").exports.Items` lists the items: `ROWS` in order, `BY_NUMBER` from an item's number to its id. `exports.Balls` does the same for the balls. `exports.Shops` is the second clerk, and `exports.ShopStock` what they sell: `items(list, badges, fairy)`.
 
 ## Credits
 

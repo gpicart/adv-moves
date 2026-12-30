@@ -1,6 +1,6 @@
 -- Advance Items: held items of the later games, a second clerk who sells
--- them, a bag without a limit and a pocket for them, for the Gen 3 games
--- (docs/dev/items-plan.md).  One of the mods of the Advance Moves pack
+-- them, four of their balls, a bag without a limit and a pocket for what
+-- Pokemon hold, for the Gen 3 games (docs/dev/items-plan.md).  One of the mods of the Advance Moves pack
 -- (docs/dev/pack-plan.md); it needs none of the others.
 --
 -- It loads after Advance Fairy, whose type decides whether the Fairy Feather
@@ -145,6 +145,44 @@ local function installItems(mod, load)
   installHeldBerries(load, held, use)
 end
 
+-- What the balls ask about where and when the battle is.  Advance Day's
+-- night; without that mod, by the clock of the games that have one.
+local function ballWorld(mod, isNightAt)
+  local Rtc = require("src.core.game3.rtc")
+  local world = {}
+  function world.mapType()
+    local map = require("src.core.game3.map").currentDef()
+    return map and tonumber(map.mapType)
+  end
+  function world.isNight(session)
+    local day = mod.find("adv_day")
+    local ask = day and day.exports and day.exports.isNight
+    if ask then return ask() == true end
+    return Rtc.enabled(session) and isNightAt(Rtc.calcLocalTime(session).hours)
+  end
+  return world
+end
+
+-- The Quick, Dusk, Heal and Dream Ball: their records, always (a save may
+-- hold one), what they do and how they look.
+local function installBalls(mod, load)
+  local Balls, Rules, Patch = load("Balls"), load("BallRules"), load("shared.Patch")
+  local ItemsData = require("src.core.game3.items_data")
+  local world = ballWorld(mod, Rules.isNight)
+  report("balls: refused", Balls.register(mod.content))
+  Rules.install({
+    Catching = require("src.core.game3.battle.catching"), Patch = Patch, PLAIN = Balls.PLAIN,
+    ballOf = function(item) return Balls.BY_NUMBER[ItemsData.toNumericId(item) or tonumber(item)] end,
+    mapType = world.mapType, isNight = world.isNight,
+    heal = function(mon) require("src.core.game3.party").healAll({ mon }) end,  -- as a nurse does
+  })
+  load("BallPictures").install({
+    BattleUi = require("src.core.game3.battle.ui"), BallOpen = require("src.core.game3.battle.ball_open"),
+    Patch = Patch, rows = Balls.ROWS, art = load("BallArt").thrown,
+    love = function() return love end,
+  })
+end
+
 -- ITEM DATA: today's numbers for Sitrus Berry and the type items.
 local function installItemData(mod, load)
   load("ItemData").install(mod.hooks, function() return mod.options:get("itemdata") ~= "original" end)
@@ -205,11 +243,11 @@ local function installHeldPocket(mod, load)
   })
 end
 
--- The new items' pictures.
-local function installItemIcons(load)
+-- The pictures of some new items: `art`, by id; `byNumber`, those ids.
+local function installIcons(load, tag, art, byNumber)
   local Icons, ItemsData = load("shared.Icons"), require("src.core.game3.items_data")
   local env = {
-    Patch = load("shared.Patch"), tag = "adv_items.icons", art = load("IconArt"), byNumber = load("Items").BY_NUMBER,
+    Patch = load("shared.Patch"), tag = tag, art = art, byNumber = byNumber,
     love = function() return love end,
     toNumber = function(id) return ItemsData.toNumericId(id) or tonumber(id) end,
   }
@@ -224,14 +262,17 @@ return function(mod)
   load("shared.OptionsPage").add(mod, OPTIONS)
 
   installItems(mod, load)
+  installBalls(mod, load)
   installItemData(mod, load)
   local clerk = installShops(mod, load)
-  installItemIcons(load)
+  installIcons(load, "adv_items.icons", load("IconArt"), load("Items").BY_NUMBER)
+  installIcons(load, "adv_items.ball_icons", load("BallArt").bag, load("Balls").BY_NUMBER)
   installBagSpace(mod, load)
   installHeldPocket(mod, load)
 
   mod.exports = mod.exports or {}
   mod.exports.Items = load("Items")
+  mod.exports.Balls = load("Balls")
   mod.exports.Shops = load("Shops")
   mod.exports.ShopStock = load("ShopStock")
   -- The second clerk, for a mod with a place of its own for them

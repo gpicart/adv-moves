@@ -14,5 +14,5 @@
   "optional_dependencies": ["adv_fairy", "adv_movesets"],
   "conflicts": ["adv_moves@<0.2.0"],
   "permissions": ["engine_internals"],
-  "description": "Eleven held items of the later games, a second clerk in every town mart who sells them, a bag without a limit and a pocket in it for held items, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Held items and four balls of the later games, a second clerk in every town mart who sells them, a bag without a limit and a pocket in it for held items, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }
