@@ -186,11 +186,17 @@ local function newVisits(money, cheap, isHalf)
     isEgg = function(mon) return mon.egg end, session = function() return w.session end,
     setVar = function(_, _, value) w.result = value end, cheap = function() return cheap end,
     discounted = function(price) return isHalf and price / 2 or price end,
-    greet = function() return false end,
+    greet = function() return false end, point = function(mon) w.pointed = mon end,
     open = function(_, _, offer, done) w.opened = true; done(w.count and offer.bill(w.count), w.stuck) end,
   }, Family)
+  -- Chooses `slot`; asked again, `w.second`, or nobody.
   function w.go(slot, who)
-    w.visits:start(Family.ROWS[who or 1], {}, { chooseParty = function(_, done) done(slot) end }, function() end)
+    w.asked = 0
+    w.visits:start(Family.ROWS[who or 1], {}, { chooseParty = function(_, done)
+      w.asked = w.asked + 1
+      if w.asked == 1 then return done(slot) end
+      done(w.asked == 2 and w.second or nil)
+    end }, function() end)
     return w.result
   end
   return w
@@ -211,8 +217,13 @@ local function testVisits()
   t.check(not w.opened, "without the screen")
   w.count = nil
   same(w.go(0), R.CANCELLED, "nothing changed")
+  same(w.asked, 2, "chooses again, and B there ends it")
+  t.check(w.pointed == w.session.party[1], "the cursor on who was chosen")
+  w.second = 1
+  same(w.go(0), R.EGG, "another one after going back")
   w.stuck = true
   same(w.go(0), R.STUCK, "nothing could be changed")
+  same(w.asked, 1, "and it ends there")
   same(w.session.money, 600, "all of it for free")
   w = newVisits(9000)
   w.count = 3

@@ -16,11 +16,11 @@ It works alone, and it is one of the parts of [Advance Moves](https://github.com
 
 ## What it changes
 
-- TMs are not used up (REUSABLE TMS), and tutors that teach once, Emerald's and FireRed/LeafGreen's (both regions' with [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)), teach again (REUSABLE TUTORS), also in a save where they already did. Both work at once and can be turned off.
+- TMs are not used up (REUSABLE TMS), and tutors that teach once, Emerald's and FireRed/LeafGreen's (both regions' with [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)), teach again (REUSABLE TUTORS), also in a save where they already did. Both work at once and can be turned off. B among the moves to forget goes back to choosing a Pokemon.
 - While TMs are reusable, one of each is all that can be bought: a shop sells it without asking how many, and with one in the bag or in the PC the clerk says you already have it. The same with the TMs the Game Corners give for coins.
 - RELEARN in the party menu: opens the game's own move relearner on that Pokemon, free, outside battle. B goes straight back to the party. The RELEARN option hides it.
 - A moves page in the Pokedex, for caught species: every move it learns by level, with category, type, power and accuracy. In FireRed and LeafGreen it is a third page (A on page 2, whose bottom line says MOVES); in Emerald, Ruby and Sapphire, a MOVES tab after SIZE (START opens it too). The DEX MOVES option hides it.
-- With three badges, a family waits in the Pokemon Center of Mauville City (Ruby, Sapphire, Emerald) or Celadon City (FireRed, LeafGreen). The first time you come in the old man says who they are; from then on they stand by the right wall. Each has a screen that shows the stats as they will be, and you pay only when you confirm a change (TRAINERS).
+- With three badges, a family waits in the Pokemon Center of Mauville City (Ruby, Sapphire, Emerald) or Celadon City (FireRed, LeafGreen). The first time you come in the old man says who they are; from then on they stand by the right wall. Each has a screen that shows the stats as they will be, and you pay only when you confirm a change; B goes back to choosing a Pokemon (TRAINERS).
   - **Mr. EV** (red) moves effort values, 500 a visit: by four, up to 252 a stat and 510 in all. SELECT empties a stat, or fills it with what is left.
   - **Mr. IV** (blue) sets individual values from 0 to 31, 1,000 for each stat changed, and shows the Hidden Power they give. SELECT is 31.
   - **Mrs. Nature** (green) gives another nature, 500 a visit. Gender, ability, shininess, Unown's letter and what Wurmple becomes stay as they were; Spinda's spots change, and she says so first.
