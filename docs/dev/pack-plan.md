@@ -78,6 +78,20 @@ What one mod knows and another asks goes through exports:
 - `adv_items`: `Items`, `Shops`.
 - `adv_learn`: `movesPage()`.
 
+Four people can work in another mod's place, such as the player's house in A
+Tale Across the Sea: `adv_items`' `clerk`, `adv_movesets`' `tmClerk` and
+`tutor`, and `adv_learn`'s `coach`, who does what MR. EV's family does. Each
+one is a table:
+
+- `isOn()`: whether there is one with today's options. The other two are only
+  there when it says yes.
+- `missing(mapId)`: how many badges the player lacks before they have
+  something to offer; 0 when they do. The rules are those of the marts, the
+  tutors and the family.
+- `script()`: writes their script in the game's data and answers with its key,
+  for the other mod to give to its own person. To be called on entering the
+  map, as a game's data can be read again.
+
 ## The pack
 
 `adv_moves/` keeps a manifest, a README and a `main.lua` that does nothing.

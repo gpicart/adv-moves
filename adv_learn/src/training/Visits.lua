@@ -12,6 +12,7 @@ local EQUAL = 1
 
 -- env = { Natives, isEgg(mon), session(), setVar(ctx, var, value),
 --         cheap(), discounted(price), open(row, mon, offer, done),
+--         point(mon), puts the party menu's cursor on them;
 --         greet(), true when they have just been found across the sea }
 function Visits.new(env, Family)
   return setmetatable({ env = env, family = Family }, Visits)
@@ -45,15 +46,27 @@ function Visits:serve(row, mon, finish)
   end)
 end
 
+-- Chooses and serves; who leaves the screen without paying chooses again, and
+-- B in the party menu ends the visit.  choose(done): done(mon or nil).
+function Visits:visit(row, choose, finish)
+  choose(function(mon)
+    self:serve(row, mon, function(result)
+      if not mon or result ~= CANCELLED then return finish(result) end
+      self:visit(row, choose, finish)
+      self.env.point(mon)
+    end)
+  end)
+end
+
 function Visits:start(row, ctx, adapters, done)
   local function finish(result)
     self.env.setVar(ctx, RESULT, result)
     done()
   end
   if self:offer(row).money() < self:price(row) then return finish(POOR) end
-  adapters.chooseParty({}, function(slot)
-    self:serve(row, slot and self.env.session().party[slot + 1], finish)
-  end)
+  self:visit(row, function(chosen)
+    adapters.chooseParty({}, function(slot) chosen(slot and self.env.session().party[slot + 1]) end)
+  end, finish)
 end
 
 function Visits:installNatives(first, row)
@@ -68,14 +81,12 @@ function Visits:installNatives(first, row)
   end
 end
 
-local function hello(key, first)
+-- From the question on: what follows the answer of a visit is under `key`.
+function Visits.ask(key, question, call)
   return {
-    { op = "lock" }, { op = "faceplayer" }, { op = "showmoneybox", 0, 0 },
-    { op = "callnative", first },
-    { op = "compare_var_to_value", RESULT, BOAT }, { op = "call_if", EQUAL, key .. ":boat" },
-    { op = "message", key .. ":hello" }, { op = "waitmessage" }, { op = "yesnobox", 20, 8 },
+    { op = "message", question }, { op = "waitmessage" }, { op = "yesnobox", 20, 8 },
     { op = "compare_var_to_value", RESULT, 0 }, { op = "goto_if", EQUAL, key .. ":bye" },
-    { op = "hidemoneybox" }, { op = "callnative", first + 1 }, { op = "showmoneybox", 0, 0 },
+    { op = "hidemoneybox" }, { op = "callnative", call }, { op = "showmoneybox", 0, 0 },
     { op = "compare_var_to_value", RESULT, DONE }, { op = "goto_if", EQUAL, key .. ":done" },
     { op = "compare_var_to_value", RESULT, EGG }, { op = "goto_if", EQUAL, key .. ":egg" },
     { op = "compare_var_to_value", RESULT, POOR }, { op = "goto_if", EQUAL, key .. ":poor" },
@@ -84,27 +95,44 @@ local function hello(key, first)
   }
 end
 
+local function hello(key, first)
+  local rows = {
+    { op = "lock" }, { op = "faceplayer" }, { op = "showmoneybox", 0, 0 },
+    { op = "callnative", first },
+    { op = "compare_var_to_value", RESULT, BOAT }, { op = "call_if", EQUAL, key .. ":boat" },
+  }
+  for _, row in ipairs(Visits.ask(key, key .. ":hello", first + 1)) do rows[#rows + 1] = row end
+  return rows
+end
+
 local function goodbye(text)
   return { { op = "message", text }, { op = "waitmessage" }, { op = "waitbuttonpress" },
     { op = "release" }, { op = "end" } }
+end
+
+-- How a visit may end: `words`, by name.
+function Visits.writeEndings(bundle, toText, key, words)
+  for name, text in pairs(words) do
+    bundle.text[key .. ":" .. name] = toText(text)
+    bundle.scripts[key .. ":" .. name] = goodbye(key .. ":" .. name)
+  end
 end
 
 -- The scripts and texts of everybody, in the game's data.
 function Visits:write(bundle, toText, keyOf)
   for i, row in ipairs(self.family.ROWS) do
     local key, first = keyOf(row.id), Visits.NATIVE + 2 * i
-    local words = { hello = row.hello, done = row.done, egg = row.egg,
-      bye = self.family.BYE, poor = self.family.POOR, stuck = self.family.STUCK }
-    for name, text in pairs(words) do
-      bundle.text[key .. ":" .. name] = toText(text)
-      bundle.scripts[key .. ":" .. name] = goodbye(key .. ":" .. name)
-    end
+    Visits.writeEndings(bundle, toText, key, { hello = row.hello, done = row.done, egg = row.egg,
+      bye = self.family.BYE, poor = self.family.POOR, stuck = self.family.STUCK })
     bundle.text[key .. ":boat"] = toText(self.family.BOAT)
     bundle.scripts[key .. ":boat"] = { { op = "message", key .. ":boat" }, { op = "waitmessage" },
       { op = "waitbuttonpress" }, { op = "return" } }
     bundle.scripts[key] = hello(key, first)
   end
 end
+
+-- The call that opens the visit of the family's `index`.
+function Visits.callOf(index) return Visits.NATIVE + 2 * index + 1 end
 
 function Visits:install()
   for i, row in ipairs(self.family.ROWS) do self:installNatives(Visits.NATIVE + 2 * i, row) end

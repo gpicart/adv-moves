@@ -13,6 +13,7 @@ local Meeting = require("adv_learn.src.training.Meeting")
 local Visits = require("adv_learn.src.training.Visits")
 local Family = require("adv_learn.src.training.Family")
 local Places = require("adv_learn.src.training.Places")
+local Coach = require("adv_learn.src.training.Coach")
 
 local function same(got, want, msg) t.check(got == want, ("%s: %s, expected %s"):format(msg, tostring(got), want)) end
 local function values(hp, atk, def, spa, spd, spe)
@@ -185,11 +186,17 @@ local function newVisits(money, cheap, isHalf)
     isEgg = function(mon) return mon.egg end, session = function() return w.session end,
     setVar = function(_, _, value) w.result = value end, cheap = function() return cheap end,
     discounted = function(price) return isHalf and price / 2 or price end,
-    greet = function() return false end,
+    greet = function() return false end, point = function(mon) w.pointed = mon end,
     open = function(_, _, offer, done) w.opened = true; done(w.count and offer.bill(w.count), w.stuck) end,
   }, Family)
+  -- Chooses `slot`; asked again, `w.second`, or nobody.
   function w.go(slot, who)
-    w.visits:start(Family.ROWS[who or 1], {}, { chooseParty = function(_, done) done(slot) end }, function() end)
+    w.asked = 0
+    w.visits:start(Family.ROWS[who or 1], {}, { chooseParty = function(_, done)
+      w.asked = w.asked + 1
+      if w.asked == 1 then return done(slot) end
+      done(w.asked == 2 and w.second or nil)
+    end }, function() end)
     return w.result
   end
   return w
@@ -210,8 +217,13 @@ local function testVisits()
   t.check(not w.opened, "without the screen")
   w.count = nil
   same(w.go(0), R.CANCELLED, "nothing changed")
+  same(w.asked, 2, "chooses again, and B there ends it")
+  t.check(w.pointed == w.session.party[1], "the cursor on who was chosen")
+  w.second = 1
+  same(w.go(0), R.EGG, "another one after going back")
   w.stuck = true
   same(w.go(0), R.STUCK, "nothing could be changed")
+  same(w.asked, 1, "and it ends there")
   same(w.session.money, 600, "all of it for free")
   w = newVisits(9000)
   w.count = 3
@@ -247,6 +259,35 @@ local function testPlaces()
   same(Family.wallAt("JO_GOLDENROD_CENTER"), 14, "Goldenrod's wall")
 end
 
+-- The three in one: every jump goes somewhere and every text is written.
+local function testCoach()
+  local bundle, lists, allow = { scripts = {}, text = {} }, {}, {}
+  local coach = Coach.install({
+    Visits = Visits, visits = newVisits(600).visits, rows = Family.ROWS, needed = Family.BADGES,
+    Natives = { ALLOW = allow }, Multichoice = { LISTS = lists }, toText = function(s) return s end,
+    bundle = function() return bundle end, on = function() return true end,
+    badges = function(mapId) return mapId == "FR_HOME" and 1 or 5 end,
+  })
+  same(coach.missing("FR_HOME"), 2, "two badges to go")
+  same(coach.missing("JO_HOME"), 0, "none in the other region")
+  same(table.concat(lists[Coach.MENU] and {} or { coach.script() }), Coach.KEY, "their script")
+  same(table.concat(lists[Coach.MENU].labels, ","), "EFFORT,TALENT,NATURE,CANCEL", "the menu")
+  for key, rows in pairs(bundle.scripts) do
+    for _, row in ipairs(rows) do
+      if row.op == "goto_if" then t.check(bundle.scripts[row[2]], key .. " goes to " .. row[2]) end
+      if row.op == "goto" then t.check(bundle.scripts[row[1]], key .. " goes to " .. row[1]) end
+      if row.op == "message" then t.check(bundle.text[row[1]], key .. " says " .. row[1]) end
+    end
+  end
+  for i, words in ipairs({ "¥500 for each POKéMON", "¥1000 for each stat", "¥500 for each POKéMON" }) do
+    local ctx = { stringVars = {} }
+    allow["native:" .. Coach.NATIVE + i](ctx)
+    same(ctx.stringVars[1], words, "the price of " .. Family.ROWS[i].id)
+    same(bundle.scripts[Coach.KEY .. ":" .. Family.ROWS[i].id][5].op, "yesnobox", "asks first")
+  end
+end
+
+testCoach()
 testEffort()
 testStats()
 testScreen()

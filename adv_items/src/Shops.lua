@@ -92,9 +92,29 @@ function Shops.refresh(env, mapId)
   }, Shops.OWNER)
 end
 
+-- The clerk for another mod's own person, such as the one who works in a
+-- house of A Tale Across the Sea (its docs/dev/house-plan.md):
+--   isOn()     whether there is one
+--   missing()  how many badges the player lacks for them to sell something
+--   script()   writes their script in the game's data and answers with its
+--              key; nil when it cannot.  Asked on entering the map.
+function Shops.elsewhere(env)
+  return {
+    isOn = function() return true end,
+    missing = function() return math.max(0, Shops.BADGES - env.badges()) end,
+    script = function()
+      local bundle = env.bundle()
+      if not bundle or not installScript(env, bundle) then return nil end
+      installMenu(env)
+      return env.Script.KEY
+    end,
+  }
+end
+
 -- env = { Marts, Objects, Multichoice, OwSprites, Space, Patch, CELL,
 --         Stock, Script, Look, fairy, toText(text), bundle(),
 --         badges() (the most the player has in one region), playerAt(x, y) }
+-- Returns the clerk for a mod that has them work elsewhere: Shops.elsewhere.
 function Shops.install(env, events)
   local listOf = {}
   for i in ipairs(env.Stock.LISTS) do listOf[env.Script.listKey(i)] = i end
@@ -106,6 +126,7 @@ function Shops.install(env, events)
   local function refresh(event) Shops.refresh(env, event and event.mapId) end
   events:on("map.entered", refresh)
   events:on("map.reloaded", refresh)
+  return Shops.elsewhere(env)
 end
 
 return Shops

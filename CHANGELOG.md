@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- B on MR. EV's, MR. IV's and MRS. NATURE's screens goes back to choosing a Pokemon instead of ending the talk, and the same with their three key items; B there leaves. With a move tutor too, B among the moves to forget chooses another Pokemon.
+- Four balls of the later games, sold by the second clerk. Quick Ball: x5 on the first turn of the battle, from five badges. Dusk Ball: x3 at night and in caves, from three; FireRed and LeafGreen have a night only with Advance Day. Heal Ball: it catches as a Poke Ball and heals the Pokemon caught, from three. Dream Ball: x4 on a sleeping Pokemon, from six. Each has its own picture in the bag, thrown and in the summary, and Advance Battle's SELECT and CATCH CHANCE know them.
+- The second clerk, a clerk with every new TM, a tutor with every new lesson and a trainer who does what MR. EV's family does can work in the player's house of a coming version of A Tale Across the Sea. Nothing changes without it.
+- With MOVESETS on ADVANCE, no Pokemon learns two moves at the same level any more: there were 290 such levels in 206 species. Many lists ran past level 65 and piled their last moves up there, where Growlithe learned six at once; now they spread up to it, so the strong moves come earlier: Growlithe learns Flamethrower at 46 and Flare Blitz at 65, Typhlosion Flamethrower at 42. A pre-evolution's move that falls on a taken level comes at the next free one. No Pokemon loses a move. Wild Pokemon and trainers without written moves use the new levels too. What is offered on evolving, and MOVESETS on ORIGINAL, stay as they were.
+
 ## 1.2.0 (2026-12-28)
 
 - With MOVESETS on ADVANCE, RELEARN and the move relearners keep the strong moves of a Pokemon that evolves with a stone for later. The latest games put them at the start of its list, so an Arcanine of level 25 could remember Flamethrower, which Growlithe learns at 65. Now a move with 80 of power or more waits for level 35, and with 90 or more for level 40, or for the level its pre-evolution learns it, if that is sooner. It counts for the moves its list has below the level it can evolve at; what it knows, learns by level or is offered on evolving does not change.

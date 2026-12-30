@@ -12,6 +12,10 @@
 -- does); a move no pre-evolution learns comes from MovesetData's `late`
 -- rows (Kadabra's Psybeam).
 --
+-- With MOVESETS on ADVANCE a species' own list has one move a level
+-- (tools/learnsets.py), and a row from the line never lands on a taken
+-- one: LineMoves.apart.  ORIGINAL keeps the levels as they come.
+--
 -- The full list is never the engine's own: Pokemon.learnset is what wild
 -- Pokemon and trainers without written moves are built from, their last
 -- four rows, and the line's rows would push their own moves out.  Only
@@ -48,6 +52,33 @@ function LineMoves.taken(own, lists, floor)
         out[#out + 1] = { level, move }
       end
     end
+  end
+  return out
+end
+
+-- Nothing is learned after this level (tools/learnsets.py).
+local LAST_LEVEL = 65
+
+-- The free level nearest to `level`: after it, else before it but above
+-- `floor`, else itself.
+local function freeLevel(used, level, floor)
+  for at = level, LAST_LEVEL do if not used[at] then return at end end
+  for at = level - 1, floor + 1, -1 do if not used[at] then return at end end
+  return level
+end
+
+-- `taken` with each row on a level of its own, neither the species' nor
+-- another row's.  Rows at level 1 or below `floor`, which no level teaches,
+-- stay.
+function LineMoves.apart(own, taken, floor)
+  floor = floor or 1
+  local used, out = {}, {}
+  for _, row in ipairs(own) do used[levelOf(row)] = true end
+  for i, row in ipairs(LineMoves.merge({}, taken)) do
+    local level = row[1]
+    if level > 1 and level >= floor then level = freeLevel(used, level, floor) end
+    used[level] = true
+    out[i] = { level, row[2] }
   end
   return out
 end
@@ -140,11 +171,28 @@ local function numberOf(Pokemon, species)
   return tonumber(species)
 end
 
+-- LineMoves.taken, on levels of their own with `apart`.
+local function takenBy(own, lists, floor, apart)
+  local taken = LineMoves.taken(own, lists, floor)
+  return apart and LineMoves.apart(own, taken, floor) or taken
+end
+
+-- What a species takes moves from: its late rows, then the list and the late
+-- rows of each of `ancestors`.
+local function lineLists(Pokemon, late, species, ancestors)
+  local out = { late(species) }
+  for _, id in ipairs(ancestors) do
+    out[#out + 1] = Pokemon.learnset(id)
+    out[#out + 1] = late(id)
+  end
+  return out
+end
+
 -- A reader of the engine's lists as they are now (`Pokemon`:
 -- src.core.game3.pokemon): taken(species), rows(species), ancestors(species)
 -- and floor(species).  late(species): the rows only the player's Pokemon read
--- (src/PlayerMoves.lua), if any.
-function LineMoves.reader(Pokemon, late)
+-- (src/PlayerMoves.lua), if any.  apart: one move a level.
+function LineMoves.reader(Pokemon, late, apart)
   late = late or function() return {} end
   local reader = {}
   -- The engine's table of evolutions -> parents: a new table when the
@@ -168,12 +216,8 @@ function LineMoves.reader(Pokemon, late)
   function reader.taken(species)
     species = numberOf(Pokemon, species)
     if not species then return {} end
-    local lists = { late(species) }
-    for _, id in ipairs(reader.ancestors(species)) do
-      lists[#lists + 1] = Pokemon.learnset(id)
-      lists[#lists + 1] = late(id)
-    end
-    return LineMoves.taken(Pokemon.learnset(species), lists, reader.floor(species))
+    return takenBy(Pokemon.learnset(species), lineLists(Pokemon, late, species, reader.ancestors(species)),
+      reader.floor(species), apart)
   end
 
   -- The full list, by level.

@@ -169,7 +169,7 @@ local function installLineMoves(load, player)
     Evolution = require("src.core.game3.evolution"), LearnMove = require("src.core.game3.battle.learn_move"),
     Pokemon = Pokemon, Patch = load("shared.Patch"),
   }, own)
-  local reader = LineMoves.reader(Pokemon, own.late)
+  local reader = LineMoves.reader(Pokemon, own.late, player ~= nil)
   LineMoves.install({
     Pokemon = Pokemon, MoveLearn = require("src.core.game3.move_learn"), Patch = load("shared.Patch"),
   }, reader)
@@ -186,11 +186,12 @@ local function installStoneMoves(load, line)
   }, line)
 end
 
--- The new TMs in the marts.
+-- The new TMs in the marts.  Returns the clerk for other mods.
 local function installTmShops(mod, load, state)
   local World = load("shared.World")
   local ItemsData, Pokemon = require("src.core.game3.items_data"), require("src.core.game3.pokemon")
-  load("TmShops").install({
+  return load("TmShops").install({
+    toText = require("src.core.game3.scripting.text_ir").fromAscii, bundle = World.scriptBundle,
     Marts = require("src.core.game3.marts"),
     Patch = load("shared.Patch"),
     set = state.machines,
@@ -223,7 +224,8 @@ local function addWalking(env)
   function env.setResult(ctx, value) Flags.setVar(env.Space.getStore(), ctx, 0x800D, value) end
 end
 
--- The tutors of the new moves.  With NEW MOVES off nobody is there.
+-- The tutors of the new moves.  With NEW MOVES off nobody is there.  Returns
+-- the moves, and the tutor for other mods.
 local function installNewTutors(mod, load, newMoves)
   local Tutors, Patch, World = load("Tutors"), load("shared.Patch"), load("shared.World")
   local set = Tutors.collect(newMoves.records)
@@ -232,7 +234,7 @@ local function installNewTutors(mod, load, newMoves)
     MoveLearn = require("src.core.game3.move_learn"), Patch = Patch,
     learners = learnersOf(mod, load), on = function() return newMoves.on end,
   }, set)
-  if not newMoves.on then return set end
+  if not newMoves.on then return set, { isOn = function() return false end } end
   local env = {
     Objects = require("src.core.game3.objects"),
     OwSprites = require("src.core.game3.ow_sprites"),
@@ -252,8 +254,7 @@ local function installNewTutors(mod, load, newMoves)
   }
   addWalking(env)
   Tutors.installLook(env, look)
-  Tutors.install(env, set, mod.events)
-  return set
+  return set, Tutors.install(env, set, mod.events)
 end
 
 -- What other mods read.  With MOVESETS on, the new lists are the engine's
@@ -283,6 +284,9 @@ local function publish(mod, load, state)
   -- learns one: MoveLearn.canLearnTutorMove(species, number).
   exports.tutorMoves = state.tutorMoves
   exports.Tutors = load("Tutors")
+  -- For a mod with a place of its own for them (TmShops.elsewhere,
+  -- Tutors.elsewhere): isOn(), missing(), script().
+  exports.tmClerk, exports.tutor = state.tmClerk, state.tutor
 end
 
 return function(mod)
@@ -300,7 +304,7 @@ return function(mod)
   state.line, state.evolving = installLineMoves(load, player)
   if state.movesets then installStoneMoves(load, state.line) end
   state.machines = installMachines(mod, load, state.newMoves, category)
-  installTmShops(mod, load, state)
-  state.tutorMoves = installNewTutors(mod, load, state.newMoves)
+  state.tmClerk = installTmShops(mod, load, state)
+  state.tutorMoves, state.tutor = installNewTutors(mod, load, state.newMoves)
   publish(mod, load, state)
 end

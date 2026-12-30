@@ -88,6 +88,14 @@ local late = LineMoves.reader(Pokemon, function(species) return species == 2 and
 check(text(late.taken(2)) == "21:106 8:101 22:102", "a late row: " .. text(late.taken(2)))
 check(text(late.taken(3)):find("21:106", 1, true) ~= nil, "and for what it evolves into")
 
+-- One move a level (MOVESETS on ADVANCE).
+local function apart(...) return text(LineMoves.apart(...)) end
+check(apart({ { 22, 1 }, { 23, 2 } }, { { 22, 3 }, { 22, 4 }, { 8, 5 } }) == "8:5 24:3 25:4", "to the next free level")
+check(apart({ { 64, 1 }, { 65, 2 } }, { { 65, 3 }, { 64, 4 } }) == "63:4 62:3", "before it, with no room up to 65")
+check(apart({ { 1, 1 }, { 9, 2 } }, { { 1, 3 }, { 9, 4 } }, 16) == "1:3 9:4", "rows no level teaches stay")
+local spaced = LineMoves.reader(Pokemon, nil, true)
+check(text(spaced.rows(3)) == "1:104 1:100 8:101 22:105 23:103 24:102", "the full list: " .. text(spaced.rows(3)))
+
 -- The game's data read again: a new table of evolutions.
 Pokemon._evolutions = {}
 check(text(reader.rows(3)) == "1:104 22:105", "the line is read from the table in use")

@@ -122,6 +122,19 @@ local function testScript()
   same(Script.write(w.bundle, scripts.parcel, 4, w.env.toText), false, "not a script with conditions")
 end
 
+-- The clerk lent to a mod with a place of its own for them.
+local function testElsewhere()
+  local w = world()
+  local lent = Shops.install(w.env, { on = function() end })
+  same(lent.isOn(), true, "there is one")
+  same(lent.missing(), 0, "three badges are enough")
+  w.badges = 1
+  same(lent.missing(), 2, "with one, two to go")
+  same(lent.script(), Script.KEY, "their script")
+  same(w.bundle.scripts[Script.KEY] ~= nil and w.env.Multichoice.LISTS[Script.MENU] ~= nil, true, "with its menu")
+  same(next(w.Objects.runtimeByMap), nil, "nobody is put anywhere")
+end
+
 local function testLook()
   local w = world()
   Look.install(w.env)
@@ -156,14 +169,21 @@ local function testBadges()
     end
     return n, seen
   end
-  for badges, want in pairs({ [3] = 34, [4] = 41, [5] = 59, [6] = 67, [7] = 74, [8] = 74, [24] = 74 }) do
+  for badges, want in pairs({ [3] = 36, [4] = 43, [5] = 62, [6] = 71, [7] = 78, [8] = 78, [24] = 78 }) do
     same(total(badges, true), want, badges .. " badges")
   end
   local n, seen = total(8, false)
-  same(n, 72, "without FAIRY, two less")
+  same(n, 76, "without FAIRY, two less")
   same(seen[710] or seen[740], nil, "Fairy Feather and Roseli Berry")
   local _, all = total(8, true)
   for _, row in ipairs(require("adv_items.src.Items").ROWS) do same(all[row[2]], true, row[1] .. " is on sale") end
+  for _, ball in ipairs(require("adv_items.src.Balls").ROWS) do
+    same(all[ball.number], true, ball.id .. " is on sale")
+  end
+  local function balls(badges) return table.concat(Stock.items(4, badges, true), " "):match("12 ?(.*)") end
+  same(balls(3), "742 743", "Dusk and Heal Ball with three")
+  same(balls(5), "741 742 743", "Quick Ball with five")
+  same(balls(6), "741 742 743 744", "Dream Ball with six")
 end
 
 local function testPrices()
@@ -190,6 +210,7 @@ local function testBag()
   same(ItemsData.CAPACITY.BALLS, BagSpace.PLACES, "open after a game's profile")
 end
 
+testElsewhere()
 testClerk()
 testWhere()
 testCustomer()

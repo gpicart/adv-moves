@@ -132,13 +132,21 @@ local function discounted(mod, price)
   return ask and ask(price) or price
 end
 
+-- The party menu's cursor on a Pokemon, as it was when they were chosen.
+local function point(session, mon)
+  local PartyMenu = require("src.ui.game3.party_menu")
+  for slot, other in ipairs(session.party) do
+    if other == mon and PartyMenu.open then PartyMenu.cursor = slot end
+  end
+end
+
 local function newVisits(mod, parts, story)
   return load("Visits").new({
     Natives = parts.Natives, isEgg = parts.Pokemon.isEgg, session = parts.Runtime.getSession,
     setVar = function(ctx, var, value) parts.Flags.setVar(parts.Space.getStore(), ctx, var, value) end,
     cheap = function() return mod.options:get("trainers") == "cheap" end,
     discounted = function(price) return discounted(mod, price) end,
-    open = opener(parts), greet = story.greet,
+    open = opener(parts), point = function(mon) point(parts.Runtime.getSession(), mon) end, greet = story.greet,
   }, load("Family"))
 end
 
@@ -156,6 +164,16 @@ local function installEndings(parts, story, people)
     people:leave(here())
     return false
   end
+end
+
+-- The three in one, for other mods.
+local function newCoach(mod, parts, visits)
+  local Family = load("Family")
+  return load("Coach").install({
+    Visits = load("Visits"), visits = visits, rows = Family.ROWS, needed = Family.BADGES, on = isOn(mod),
+    Natives = parts.Natives, Multichoice = require("src.core.game3.scripting.multichoice"),
+    toText = parts.TextIR.fromAscii, bundle = require(shared .. "World").scriptBundle, badges = badgesOf(mod),
+  })
 end
 
 function Training.install(mod)
@@ -176,7 +194,8 @@ function Training.install(mod)
   mod.events:on("map.entered", enter)
   mod.events:on("map.reloaded", enter)
   return { Family = load("Family"), People = People, Natures = load("Natures"), Stats = load("Stats"),
-    Talent = load("Talent"), Items = load("Items"), Gift = load("Gift"), forget = story.forget }
+    Talent = load("Talent"), Items = load("Items"), Gift = load("Gift"), forget = story.forget,
+    coach = newCoach(mod, parts, visits) }
 end
 
 return Training

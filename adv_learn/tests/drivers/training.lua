@@ -54,7 +54,8 @@ end
 -- The center, its city and the door between them.
 local function findPlaces(game)
   for map in pairs(E.Space.bundle.events) do
-    if E.Family.wallAt(map) and not map:find("^JO_") then E.center, E.wall = map, E.Family.wallAt(map) end
+    local abroad = map:find("^JO_") or version == "emerald" and map:find("^FR_")
+    if E.Family.wallAt(map) and not abroad then E.center, E.wall = map, E.Family.wallAt(map) end
   end
   E.city = E.center:gsub("_POKEMON_CENTER_1F", "")
   for _, warp in ipairs(game.data.maps[E.city].warps) do
@@ -202,6 +203,20 @@ local function press(game, ...)
   for _, button in ipairs({ ... }) do U.tap(game, button) U.wait(6) end
 end
 
+-- Out of a screen with B: the party again, on the same Pokemon; and B there.
+local function goBack(game, slot)
+  press(game, "b")
+  for _ = 1, 120 do if party() then break end U.wait(1) end
+  U.wait(30)
+  check(not onScreen() and party() and E.PartyMenu.cursor == slot, "B goes back to choosing a Pokemon")
+end
+
+local function leaveParty(game)
+  press(game, "b")
+  for _ = 1, 120 do if not party() then break end U.wait(1) end
+  check(not party(), "and B there leaves")
+end
+
 local function checkPaying(game, mon, price)
   local session = E.Runtime.getSession()
   train(mon)
@@ -228,7 +243,14 @@ local function checkFree(game, mon)
   local session = E.Runtime.getSession()
   local money = session.money
   ask(game, 1)
-  press(game, "select", "a", "down", "a", "b")
+  press(game, "select", "a", "down", "a")
+  goBack(game, 1)
+  shot(game, "back")
+  press(game, "a")
+  for _ = 1, 200 do if onScreen() then break end U.wait(1) end
+  check(onScreen(), "the screen opens again")
+  goBack(game, 1)
+  leaveParty(game)
   check(not onScreen() and session.money == money and mon.evs.hp == 0, "NO and then B: nothing, for free")
   finish(game)
   ask(game, 2)
@@ -336,7 +358,9 @@ local function checkWarnings(game, mon)
   ask(game, 1)
   press(game, "right", "a")
   shot(game, "spinda")
-  press(game, "b", "b")
+  press(game, "b")
+  goBack(game, 1)
+  leaveParty(game)
   check(session.money == 1500, "nothing paid for Spinda")
   finish(game)
   walkTo(game, E.Family.TOP + 1)
@@ -344,7 +368,9 @@ local function checkWarnings(game, mon)
   ask(game, 1)
   press(game, "select", "down", "select", "a")
   shot(game, "short")
-  press(game, "a", "b")
+  press(game, "a")
+  goBack(game, 1)
+  leaveParty(game)
   check(not onScreen() and session.money == 1500 and spinda.ivs.hp == 1, "two stats are 2,000: not enough")
   finish(game)
   session.party[1] = mon

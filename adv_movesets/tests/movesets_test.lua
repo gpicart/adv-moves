@@ -23,8 +23,9 @@ for name, list in pairs(data.levels) do
     check(type(row[1]) == "number" and row[1] >= 1 and row[1] <= 65,
       name .. ": level 1..65 for " .. tostring(row[2]))
     check(row[1] >= last, name .. ": levels in order at " .. tostring(row[2]))
-    last = row[1]
+    check(row[1] == 1 or row[1] > last, name .. ": one move at level " .. row[1])
     check(not seen[row[2]], name .. ": " .. tostring(row[2]) .. " once")
+    last = row[1]
     seen[row[2]] = true
   end
 end
