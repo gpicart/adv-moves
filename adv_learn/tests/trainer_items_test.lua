@@ -22,7 +22,9 @@ local function newWorld()
       RESULTS = Visits.RESULTS,
       offer = function() return { money = function() return w.money end } end,
       price = function() return 500 end,
-      serve = function(_, person, mon, done) w.served = { person, mon } done(w.result) end,
+      visit = function(_, person, choose, done)
+        choose(function(mon) w.served = { person, mon } done(w.result) end)
+      end,
     },
     person = function(id) return id end, on = function() return w.on end, map = function() return w.map end,
     party = function() return w.party end, choose = function(done) w.asked = true done(w.party[1]) end,

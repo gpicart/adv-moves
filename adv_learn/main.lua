@@ -87,6 +87,15 @@ local function installTutors(mod, load)
   })
 end
 
+-- B in a tutor's lesson goes back to choosing a Pokemon.
+local function installTutorBack(load)
+  load("TutorBack").install({
+    Patch = load("shared.Patch"),
+    PartyMenu = require("src.ui.game3.party_menu"),
+    LearnMove = require("src.core.game3.battle.learn_move"),
+  })
+end
+
 -- RELEARN: the game's own move relearner from the party menu.
 local function installRelearn(mod, load)
   local Teaching = load("Teaching")
@@ -173,6 +182,7 @@ return function(mod)
   installTms(mod, load)
   local ownsTm = installOneTm(mod, load)
   installTutors(mod, load)
+  installTutorBack(load)
   installRelearn(mod, load)
   local dexes = { installDexFrlg(mod, load, category), installDexRse(mod, load, category) }
 

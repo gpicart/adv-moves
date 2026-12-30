@@ -60,10 +60,8 @@ function Items.use(env, row)
   if reason then return "failed", { reason } end
   local R = env.visits.RESULTS
   local says = { [R.DONE] = row.done, [R.EGG] = Items.TEXT.egg, [R.STUCK] = Items.TEXT.stuck }
-  env.choose(function(mon)
-    env.visits:serve(person, mon, function(result)
-      if says[result] then env.say(says[result]) end
-    end)
+  env.visits:visit(person, env.choose, function(result)
+    if says[result] then env.say(says[result]) end
   end)
   return "kept"
 end

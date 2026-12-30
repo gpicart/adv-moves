@@ -22,6 +22,7 @@ end
 local function shot(name) if dir then U.still(G, ("%s/family_johto_%s.png"):format(dir, name)) end end
 
 local function load()
+  E.PartyMenu = require("src.ui.game3.party_menu")
   E.Runtime, E.Objects = require("src.core.game3.runtime"), require("src.core.game3.objects")
   E.Warp, E.Space = require("src.core.game3.warp"), require("src.core.game3.scripting.space")
   E.Flags, E.Choice = require("src.core.game3.scripting.flags"), require("src.ui.game3.choice")
@@ -118,6 +119,10 @@ local function visit(i)
   check(onScreen(), E.training.Family.ROWS[i].id .. ": their screen opens")
   shot(E.training.Family.ROWS[i].id)
   U.tap(G, "b")
+  U.wait(60)
+  check(not onScreen() and E.PartyMenu.open, "B goes back to choosing a Pokemon")
+  U.tap(G, "b")
+  U.wait(30)
   listen()
   check(not busy() and not onScreen(), "and the talk ends")
 end

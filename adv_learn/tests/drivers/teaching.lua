@@ -5,7 +5,7 @@
 -- code stays in the bag, and tossing one still takes it; every tutor flag
 -- of the game reads unset while its value stays in the save; the party
 -- menu's RELEARN row opens the game's relearner, teaches, and is left with no
--- question.  Prints PASS/FAIL lines.
+-- question; B in a tutor's lesson chooses a Pokemon again.  Prints PASS/FAIL lines.
 local U = require("tests.drivers.util")
 
 local TM_ROAR, HM_CUT = 293, 339
@@ -168,6 +168,41 @@ local function testPerson(game, session)
   check(not Stack.has("move_relearner"), "and YES leaves it")
 end
 
+-- Presses A until the summary asks which move to forget.
+local function toForgetList(game)
+  local Stack = require("src.ui.game3.stack")
+  for _ = 1, 20 do
+    if Stack.has("summary") then break end
+    U.tap(game, "a"); U.wait(40)
+  end
+  U.wait(30)
+  return Stack.has("summary")
+end
+
+-- A new tutor's lesson to who has four moves: B, and then the lesson.
+local function testTutorBack(game, session)
+  local PartyMenu, tutors = require("src.ui.game3.party_menu"), game.mods.exports.adv_movesets
+  if not (tutors and tutors.tutorMoves) then return end
+  local mon, move = session.party[2], tutors.tutorMoves[101].move
+  mon.species = 12  -- Butterfree learns Bug Bite
+  setMoves(mon, { 10, 33, 45, 39 })
+  PartyMenu.show(session.party, nil, { mode = "move_tutor", tutor = 101, session = session })
+  U.wait(60)
+  U.tap(game, "down"); U.wait(20)
+  check(toForgetList(game), "tutor: which move to forget")
+  shot(game, "tutor_forget")
+  U.tap(game, "b"); U.wait(60)
+  shot(game, "tutor_back")
+  check(PartyMenu.open and PartyMenu.mode == "move_tutor" and PartyMenu.cursor == 2 and not knows(mon, move),
+    "tutor: B goes back to choosing a Pokemon")
+  toForgetList(game)
+  for _ = 1, 12 do
+    if not PartyMenu.open then break end
+    U.tap(game, "a"); U.wait(40)
+  end
+  check(knows(mon, move) and not PartyMenu.open and PartyMenu._tutorResult, "tutor: and then the lesson is taught")
+end
+
 -- Four field moves: RELEARN is the ninth row, the last that fits.
 local function testFullMenu(game, session)
   local PartyMenu = require("src.ui.game3.party_menu")
@@ -202,6 +237,7 @@ return function(game)
     testLeave(game, session, "CANCEL")
     testPerson(game, session)
     testFullMenu(game, session)
+    testTutorBack(game, session)
   end)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   print(("ADV %s: %d/%d checks passed"):format(version, checks - fails, checks))

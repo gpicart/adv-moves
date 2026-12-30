@@ -12,6 +12,7 @@ local EQUAL = 1
 
 -- env = { Natives, isEgg(mon), session(), setVar(ctx, var, value),
 --         cheap(), discounted(price), open(row, mon, offer, done),
+--         point(mon), puts the party menu's cursor on them;
 --         greet(), true when they have just been found across the sea }
 function Visits.new(env, Family)
   return setmetatable({ env = env, family = Family }, Visits)
@@ -45,15 +46,27 @@ function Visits:serve(row, mon, finish)
   end)
 end
 
+-- Chooses and serves; who leaves the screen without paying chooses again, and
+-- B in the party menu ends the visit.  choose(done): done(mon or nil).
+function Visits:visit(row, choose, finish)
+  choose(function(mon)
+    self:serve(row, mon, function(result)
+      if not mon or result ~= CANCELLED then return finish(result) end
+      self:visit(row, choose, finish)
+      self.env.point(mon)
+    end)
+  end)
+end
+
 function Visits:start(row, ctx, adapters, done)
   local function finish(result)
     self.env.setVar(ctx, RESULT, result)
     done()
   end
   if self:offer(row).money() < self:price(row) then return finish(POOR) end
-  adapters.chooseParty({}, function(slot)
-    self:serve(row, slot and self.env.session().party[slot + 1], finish)
-  end)
+  self:visit(row, function(chosen)
+    adapters.chooseParty({}, function(slot) chosen(slot and self.env.session().party[slot + 1]) end)
+  end, finish)
 end
 
 function Visits:installNatives(first, row)
