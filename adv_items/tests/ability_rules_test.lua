@@ -158,6 +158,10 @@ local function testProteanAndBounce()
   same(me.type1, 0, "Protean")
   same(foe.expMagicCoat, nil, "Magic Bounce does not stay")
   same(M.move, ROWS[GROWL], "and the move is the move")
+  me.advProtean, me.type1 = nil, 3
+  M.move = { numId = 118, effect = 83, type = 0 }
+  w.Engine.forEachTarget(M, function() end)
+  same(me.type1, 3, "Protean waits for the move Metronome uses")
   t.check(Traits.seenByCoat({ numId = 191 }) and not Traits.seenByCoat({ numId = 144 }), "Spikes, not Transform")
 end
 

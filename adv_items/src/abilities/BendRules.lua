@@ -67,7 +67,9 @@ end
 -- Once each time it comes in, on the first move that is of another type.
 local function protean(env, M)
   local user, ad, kind = M.user, M.adapter, tonumber(M.move.type)
-  if user.advProtean or env.ability(user, ad) ~= "PROTEAN" or Traits.typeless(M.move) then return end
+  if user.advProtean or env.ability(user, ad) ~= "PROTEAN" or Traits.typeless(M.move) or Traits.calls(M.move) then
+    return
+  end
   if tonumber(M.move.effect) == env.Effect.HIDDEN_POWER then kind = select(2, env.Damage.hiddenPower(user.mon)) end
   if kind == MYSTERY or (user.type1 == kind and (user.type2 or kind) == kind) then return end
   user.advProtean, user.type1, user.type2 = true, kind, nil
