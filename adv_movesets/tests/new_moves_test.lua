@@ -275,5 +275,23 @@ StandIn.eachMon({ party = { { moves = {} } }, storage = { boxes = { { mons = { [
   { a = { moves = {} } }, function() seen = seen + 1 end)
 check(seen == 3, "party, boxes and Day-Care: " .. seen)
 
+-- A move of the games drawn anew (Redrawn.lua): only with NEW MOVES on, and
+-- its own animation if the new one fails to build.
+local function scriptOf(number, on, anim)
+  local env = { Anim = { _pack = { moves = {}, labels = {} }, scriptForMove = function() return "own" end },
+    AnimKit = { install = function() end, build = function(how) return how() end },
+    Patch = { wrap = function(at, name, _, by)
+      local original = at[name]
+      at[name] = function(...) return by(original, ...) end
+    end } }
+  NewMoves.installAnimations(env, { on = on, byNumber = {}, redrawn = { [89] = { id = "X", anim = anim } } })
+  return env.Anim.scriptForMove(number)
+end
+local function anew() return "anew" end
+check(set.redrawn[89].id == "EARTHQUAKE" and set.redrawn[89].install, "Earthquake is drawn anew")
+check(scriptOf(89, true, anew) == "anew" and scriptOf(88, true, anew) == "own", "that move and no other")
+check(scriptOf(89, false, anew) == "own", "NEW MOVES off: the game's own")
+check(scriptOf(89, true, function() error("broken") end) == "own", "one that fails: the game's own")
+
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

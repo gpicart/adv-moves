@@ -1,6 +1,7 @@
 -- Driver: the new moves' animations, drawn (tools/driver.sh).
 --   ADV_ONLY=PLAY_ROUGH VERSION=emerald DRIVER_SPEED=1 tools/driver.sh adv_movesets/tests/drivers/new_moves_anim.lua
 -- A wild battle; each new move (or only ADV_ONLY's, or a type's: Fairy)
+-- and each of the games' own drawn anew (Redrawn.lua)
 -- plays its animation once from the player's Pokemon, a picture every
 -- ADV_STEP frames (2): SHOT_DIR/<version>_anim_<MOVE>_<n>.png.
 -- ADV_FOE=1 plays them from the foe's side.  ADV_DOUBLE=1 plays them in a
@@ -79,6 +80,9 @@ local function run(game)
   U.wait(240)
   local set = game.mods.exports.adv_movesets.NewMoves
   if not check(openBattle(game), "battle open") then return end
+  for number, rec in pairs(set.redrawn) do
+    if ONLY == "" or ONLY == rec.id then play(game, { id = rec.id, number = number, power = 100 }) end
+  end
   for number = 355, 430 do
     local rec = set.byNumber[number]
     if rec and (ONLY == "" or ONLY == rec.id or ONLY:upper() == rec.type) then play(game, rec) end
