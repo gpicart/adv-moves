@@ -12,6 +12,7 @@ All 76 are in; [docs/new-moves.md](../new-moves.md) lists them, made by
 | --- | --- |
 | `src/newmoves/Ids.lua` | every number, fixed; a later move goes at the end |
 | `src/newmoves/<Type>.lua`, `tests/newmoves/<Type>.lua` | a type's records and their checks |
+| `src/newmoves/Redrawn.lua` | the games' own moves with a new animation (Earthquake, in `Quake.lua`), by number; only with NEW MOVES on |
 | `src/newmoves/<Move>.lua`, `<Type>Anims.lua` | a long rule, or a type's animations |
 | `src/NewMoves.lua`, `src/newmoves/Rules.lua`, `Fx.lua`, `AnimKit.lua`, `StandIn.lua` | the base, shared by all |
 | `src/MovesetData.lua`, `docs/dev/learnsets.md`, `tools/learnsets/newmoves.tsv` | who learns them |

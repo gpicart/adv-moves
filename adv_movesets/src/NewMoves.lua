@@ -5,6 +5,7 @@
 --   src/newmoves/<Type>.lua   the records of a type's moves
 --   src/newmoves/Rules.lua    what a record does in battle
 --   src/newmoves/AnimKit.lua  its animation, from the game's own pieces
+--   src/newmoves/Redrawn.lua  the games' moves with a new animation
 --   src/newmoves/StandIn.lua  back to Gen 3 moves with NEW MOVES off
 --
 -- This file reads the records, puts them in the `moves` registry (name,
@@ -37,7 +38,8 @@ function NewMoves.collect(load)
       records[id], byNumber[rec.number] = rec, rec
     end
   end
-  return { records = records, byNumber = byNumber, numbers = Ids.NUMBER }
+  return { records = records, byNumber = byNumber, numbers = Ids.NUMBER,
+    redrawn = load("newmoves.Redrawn") }
 end
 
 -- The engine's flags of a record.  An attack can be protected from,
@@ -200,10 +202,12 @@ function NewMoves.installOwn(env, set, load)
     local rec = set.records[id]
     if rec.install then rec.install(env, load) end
   end
+  for _, rec in pairs(set.redrawn) do rec.install(env, load) end
 end
 
 -- The animation: built once per game from the ROM's pack.  One that fails
--- to build plays the engine's plain hit, and says so in the log.
+-- to build plays the engine's plain hit (a move of the game, its own), and
+-- says so in the log.
 function NewMoves.installAnimations(env, set)
   local built, builtFrom = {}, nil
   env.AnimKit.install(env.AnimTasks, env.AnimPal)
@@ -217,7 +221,8 @@ function NewMoves.installAnimations(env, set)
   end
   env.Patch.wrap(env.Anim, "scriptForMove", "adv_movesets.newmoves", function(original, id, ...)
     local plain = original(id, ...)
-    local rec, pack = set.byNumber[tonumber(id)], env.Anim._pack
+    local number, pack = tonumber(id), env.Anim._pack
+    local rec = set.byNumber[number] or set.on and set.redrawn[number]
     if not rec or not pack then return plain end
     if builtFrom ~= pack then built, builtFrom = {}, pack end
     if built[id] == nil then built[id] = build(rec, pack) end
