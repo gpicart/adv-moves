@@ -86,6 +86,25 @@ function Slot:patchGives(mon)
   return mon.advHidden and ordinary(self, mon) or hidden
 end
 
+-- The abilities of the later games a species can have, by name and with the
+-- mark of each.
+function Slot:laterOf(species)
+  local out, names = {}, self.env.abilityById
+  if self.hiddenOf[species] then out[names[self.hiddenOf[species]]] = "advHidden" end
+  if self.secondOf[species] then out[names[self.secondOf[species]]] = "advSecond" end
+  return out
+end
+
+-- Gives a Pokemon, or a trainer's row, one of those by name.  False, and it
+-- stays as it was, when its species does not have it.
+function Slot:give(mon, species, name)
+  local mark = self:laterOf(species)[name]
+  if not mark then return false end
+  mon.advHidden, mon.advSecond = nil, nil
+  mon[mark] = true
+  return true
+end
+
 function Slot.usePatch(_, mon)
   mon.advHidden = not mon.advHidden or nil
 end
