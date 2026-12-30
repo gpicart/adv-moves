@@ -248,7 +248,7 @@ end
 -- (docs/dev/abilities-plan.md): always, a save may hold one or the other.
 -- Returns what other mods may ask.
 local function installAbilities(mod, load)
-  local abilities, refused = load("abilities.Install").install(mod.content)
+  local abilities, refused = load("abilities.Install").install(mod.content, mod.hooks)
   report("ability items: refused", refused)
   return abilities
 end

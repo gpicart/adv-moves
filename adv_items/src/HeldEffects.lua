@@ -3,6 +3,8 @@
 -- the trainer AI's damage estimates and speed comparisons see it too.
 --
 -- `env.held(battler)` names the new item a battler holds, or nil.
+local SpeedScope = require((...):gsub("[^.]+$", "") .. "SpeedScope")
+
 local HeldEffects = {}
 
 local FAIRY = 18
@@ -63,53 +65,9 @@ local function wrapCalc(env)
   end)
 end
 
--- Raises the Speed of a Choice Scarf's holder; returns how to put it back.
-local function scarfOn(env, battler)
-  if env.held(battler) ~= "CHOICE_SCARF" then return nil end
-  local row, key = battler.mon, "speed"
-  if battler.expTransform and battler.expTransform.speed then
-    row = battler.expTransform
-  elseif row and not row.speed then
-    key = "spe"
-  end
-  local speed = row and tonumber(row[key])
-  if not speed then return nil end
-  local raised = math.floor(speed * 3 / 2)
-  local before = row[key]
-  row[key] = raised
-  return function() if row[key] == raised then row[key] = before end end
-end
-
--- Runs fn(...) with the given battlers' Scarves counted, and always puts
--- the Speed back.  The engine's turn order reads the stat through a local
--- function, so the stat itself is raised, and only for as long as this.
-local function newScarfScope(env)
-  local running = false
-  local function finish(undo, ok, ...)
-    for _, f in ipairs(undo) do f() end
-    running = false
-    if not ok then error((...), 0) end
-    return ...
-  end
-  return function(battlers, fn, ...)
-    if running then return fn(...) end
-    local undo = {}
-    for _, b in ipairs(battlers) do undo[#undo + 1] = scarfOn(env, b) end
-    if #undo == 0 then return fn(...) end
-    running = true
-    return finish(undo, pcall(fn, ...))
-  end
-end
-
 local function wrapSpeed(env)
-  local scoped = newScarfScope(env)
-  for _, name in ipairs({ "planTurnActions", "planTurnFromActions" }) do
-    env.Patch.wrap(env.Engine, name, "adv_items.scarf", function(original, st, ...)
-      return scoped(env.battlers(st), original, st, ...)
-    end)
-  end
-  env.Patch.wrap(env.Engine, "speedOf", "adv_items.scarf", function(original, battler, ...)
-    return scoped({ battler }, original, battler, ...)
+  SpeedScope.install(env, "adv_items.scarf", function(battler)
+    if env.held(battler) == "CHOICE_SCARF" then return 3, 2 end
   end)
 end
 

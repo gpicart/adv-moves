@@ -36,6 +36,13 @@ local ADDED_MOVES = set({ 340, 401 })   -- Bounce, Flame Charge
 local RECOIL = set({ 45, 48, 198 })     -- a crash, Take Down, Double-Edge
 local RECOIL_MOVES = set({ 403 })       -- Flare Blitz
 
+-- PoisonPowder, Stun Spore, Sleep Powder, Spore, Cotton Spore.
+local POWDERS = set({ 77, 78, 79, 147, 178 })
+-- The effects whose whole point is a status: sleep, bad poison, poison,
+-- paralysis, a burn and Yawn.
+local STATUS = set({ 1, 33, 66, 67, 167, 187 })
+MoveTraits.REST = 37
+
 local function number(move) return tonumber(move.numId) or -1 end
 local function effect(move) return tonumber(move.effect) or -1 end
 
@@ -48,6 +55,17 @@ end
 function MoveTraits.recoil(move)
   if number(move) == MoveTraits.STRUGGLE then return false end
   return RECOIL[effect(move)] == true or RECOIL_MOVES[number(move)] == true
+end
+
+function MoveTraits.powder(move) return POWDERS[number(move)] == true end
+function MoveTraits.givesStatus(move) return STATUS[effect(move)] == true end
+function MoveTraits.rests(move) return effect(move) == MoveTraits.REST end
+function MoveTraits.isStatus(move) return (tonumber(move.power) or 0) == 0 end
+
+-- Aimed at another Pokemon, not at the field nor at its user's side.
+function MoveTraits.aimed(move)
+  local target = tonumber(move.target) or 0
+  return target == 0 or target == 4 or target == 8 or target == 32
 end
 
 -- Two to five hits, by chance.
