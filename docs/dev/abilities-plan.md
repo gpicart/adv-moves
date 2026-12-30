@@ -3,12 +3,14 @@
 Two items that change a Pokemon's ability, and the 62 later abilities the
 second one needs, for the five games.
 
-Status: plan. Nothing coded yet.
+Status: pull request 1 is done. Pull requests 2 to 6 follow.
 
 ## What gpicart picked (2026-12-30)
 
 - Both items, and every official hidden ability from the start: the Patch
   does not go on sale until the 62 abilities Gen 3 lacks work.
+- The Capsule also gives the second ability the later games added, to the 75
+  species that have it among those 62 or in Gen 3.
 
 ## What was checked
 
@@ -40,12 +42,12 @@ Emerald's own table against the later games', 386 species:
 - Wild Pokemon and trainers do not come with hidden abilities. The bosses of
   Advance Difficulty could use them later: another plan.
 
-### Open: the Capsule and the later second abilities
+### The Capsule and the later second abilities
 
 75 more species have a second ability in the later games that is either in
-Gen 3 or among the 62. Once those work, the Capsule could give it too: 200
+Gen 3 or among the 62. The Capsule gives it too, from pull request 6 on: 200
 species in place of 125. The other 21 would need twelve more abilities and
-stay out. gpicart decides before pull request 6.
+stay out.
 
 ## Rules for the 62
 
@@ -159,13 +161,14 @@ stay out. gpicart decides before pull request 6.
 In adv_items/src/abilities/, a file for each family, nothing over 40 lines a
 function.
 
-- `Species.lua`: the hidden ability of each species, a fact of the games.
+- `Hidden.lua`: the hidden ability of each species, a fact of the games.
   `Names.lua`: the 62 names and a line for the summary, about 28 letters.
-- `Slot.lua`: the mark, and what a Pokemon's ability is. Wraps of
-  `State.makeBattler` (`battler.ability` may be a name),
-  `Pokemon.abilityName`, `SummaryData.abilityDescription`, the three
-  summaries and `Evolution`. The field's own checks (Magma Armor's eggs,
-  Illuminate's wild Pokemon) read `mon.ability`: they get a hidden one too.
+- `Slot.lua`: the mark, and what a Pokemon's ability is. `Showing.lua`: the
+  engine reads `mon.ability`, so the three summaries and what an ability does
+  on the map (Magma Armor's eggs, Illuminate's wild Pokemon) run with the
+  hidden one in that field, which is put back at once. In battle only the
+  battler has it (`State.makeBattler`).
+- `Items.lua` and `Picker.lua`: the two items and the party menu they open.
 - `Adapter.ABILITY_BY_ID` gets the 62, from number 1001 on: the engine's own
   messages look a name up there.
 - Damage: a wrap of `Damage.calc`, by field, so the trainer AI's estimates
@@ -174,12 +177,15 @@ function.
   `Abilities.endTurn`. Stages: `effects/secondary.lua`, `effects/stats.lua`.
 - To watch: after a battle `battle_bridge.lua` copies the ability back to
   the party. The hidden one must never land in the game's own field.
-- To confirm first, in pull request 1: the mark survives the battle's copy
-  of the party, the boxes, the Day Care, saving and loading.
+- Checked in the five games: the mark survives the battle's copy of the
+  party, the boxes, the Day Care, saving and loading, and a save with it
+  opens without the mod.
+- Hyper Cutter's wider cut of the grass goes by the Pokemon's personality in
+  the engine, not by its ability: the Capsule does not change it.
 - Transform, Skill Swap, Role Play and Trace work with names: each is tested
   with a new ability on both sides.
-- A Tale Across the Sea's summary asks the game for the ability by number:
-  it needs our name for it (`exports.abilities`).
+- A Tale Across the Sea draws its own summary: it has to ask
+  `exports.abilities.of(mon)` for the number.
 
 ## Pull requests
 
@@ -189,8 +195,9 @@ function.
 3. Speed, accuracy, weather and end of turn (16).
 4. Hits, contact and stat stages (15).
 5. Coming in, leaving, and the ones that bend the rules (14).
-6. The Patch goes on sale. The trainer AI does not choose moves the ability
-   stops, once it has seen it. README, changelog, the whole table tested.
+6. The Patch goes on sale, and the Capsule works on the 75 species more. The
+   trainer AI does not choose moves the ability stops, once it has seen it.
+   README, changelog, the whole table tested.
 
 2 to 5 need only 1 and can be coded at the same time. No Release goes out
 between 2 and 6 with the Patch on sale.

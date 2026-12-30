@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ability Capsule, ABILITY CAP in the games: use it from the bag on a Pokemon of the party that can have two abilities and it changes to the other one. It says which one and asks first; a Pokemon it does nothing to is marked in the party menu, and the item is not spent. 125 species have two. The second clerk sells it from six badges, at 6,000, among the BATTLE ITEMS. The ability stays when the Pokemon evolves, in the boxes and without the mod.
 - MR. EV and the EV TRAINER move effort values one by one, to any number, and all 510 can be used; they went by four and stopped at 508. Holding the button speeds up after a moment.
 - Liquidation, Aqua Jet, Aqua Tail and Wave Crash land as a blow: a thud and a burst of foam, then the splash that climbs over the target, as in Waterfall. Three of them sounded like a drip, and Aqua Jet's thud was cut short; the ringing in Aqua Jet's rush is gone.
 - Liquidation has a new animation, worth its power: water climbs over the user until it is a ball with the user inside, which leaps, comes down on the target and bursts in a crown of water.
