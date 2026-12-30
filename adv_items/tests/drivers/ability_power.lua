@@ -4,63 +4,12 @@
 -- Each one through the engine's own formula, moves, texts and end of turn,
 -- against the same hit without it.  Prints PASS/FAIL lines.  Rounding: the
 -- engine drops fractions at several steps, so a hit may land 3 off.
-local U = require("tests.drivers.util")
+local K = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_items/tests/drivers/ability_kit.lua")
+local E, A, check, near, reset, use, heard, lowest = K.E, K.A, K.check, K.near, K.reset, K.use, K.heard, K.lowest
 
-local version = os.getenv("ADV_DRIVER_VERSION") or "?"
-local fails, checks = 0, 0
-local function check(cond, msg)
-  checks = checks + 1
-  if not cond then fails = fails + 1 end
-  print((cond and "PASS " or "FAIL ") .. version .. ": " .. msg)
-end
-local function near(got, want, msg)
-  check(math.abs(got - want) <= 3, ("%s: %s, expected %s"):format(msg, got, want))
-end
-
-local NORMAL, POISON, ROCK, GHOST, WATER, PSYCHIC = 0, 3, 5, 7, 11, 14
+local NORMAL, POISON, ROCK, GHOST, PSYCHIC = 0, 3, 5, 7, 14
 local COMET_PUNCH, ICE_PUNCH, STOMP, TAKE_DOWN, WATER_GUN, SURF, LOW_KICK = 4, 8, 23, 36, 55, 57, 67
 local ROCK_THROW, SLUDGE_BOMB, METAL_CLAW, BODY_SLAM, STRUGGLE, SLASH = 88, 188, 232, 34, 165, 163
-local PLAIN = 51  -- KEEN_EYE, which does nothing to a hit
-local E, A = {}, {}
-
-local function startBattle(game)
-  require("src.core.game3.party").giveMon(assert(require("src.core.game3.runtime").getSession()), 150, 70)
-  local Trainers, foe = require("src.core.game3.scripting.trainers"), nil
-  for id = 1, 50 do
-    foe = Trainers.foeFromId(id)
-    if foe and foe.party and #foe.party > 0 then break end
-  end
-  E.Bridge = require("src.core.game3.battle_bridge")
-  assert(E.Bridge.start(nil, game, foe, { headless = true, autoFight = false, fade = false }))
-  local Battle = require("src.core.game3.battle")
-  E.Damage, E.Engine = require("src.core.game3.battle.damage"), require("src.core.game3.battle.engine")
-  E.Moves, E.Rules = require("src.core.game3.battle.moves"), require("src.core.game3.battle.rules")
-  E.Abilities = require("src.core.game3.battle.abilities")
-  E.st, E.ad = Battle.getState(), Battle._adapter
-  E.me, E.them = E.st.player, E.st.enemy
-  for number, key in pairs(require("src.core.game3.battle.adapter").ABILITY_BY_ID) do A[key] = number end
-  local say = E.ad.sayText
-  E.ad.sayText = function(self, id, ...) E.said[#E.said + 1] = id return say(self, id, ...) end
-  E.said = {}
-end
-
--- Both sides as new: mine Normal, theirs Water, nobody with an ability that
--- counts.  `more` changes what a check needs.
-local function reset(more)
-  more = more or {}
-  local a, d = E.me.mon, E.them.mon
-  a.attack, a.spAtk, a.maxHp, a.hp = 300, 300, 300, 300
-  d.defense, d.spDef, d.maxHp, d.hp = 200, 200, 999, more.full and 999 or 998
-  E.me.type1, E.me.type2 = more.mine or NORMAL, more.mine or NORMAL
-  E.them.type1, E.them.type2 = more.theirs or WATER, more.theirs or WATER
-  E.me.ability, E.them.ability = more.ability or PLAIN, more.guard or PLAIN
-  E.me.item, E.them.item, E.me.stages, E.them.stages = more.item or 0, 0, {}, {}
-  E.ad:clearStatus(E.me)
-  E.ad:clearStatus(E.them)
-  E.me.status, E.me.mon.status = more.status, more.status
-  E.them.flinched, E.said, E.st.weather = nil, {}, more.weather
-  E.me.expMovedThisTurn, E.them.expMovedThisTurn = nil, nil
-end
 
 local function hit(move, more)
   reset(more)
@@ -68,6 +17,8 @@ local function hit(move, more)
   return E.Damage.calc(E.me, E.them, E.Moves.get(move), { forceCrit = more.crit or false, noRandom = true,
     rng = function() return 100 end, adapter = not more.ai and E.ad or nil, st = E.st, weather = more.weather })
 end
+
+local function split() return E.exports.adv_split ~= nil end
 
 -- The same hit with the ability, against `times` the one without it.
 local function times(ability, move, factor, msg, more)
@@ -90,10 +41,10 @@ local function checkPower()
   times("IRON_FIST", BODY_SLAM, 1, "Body Slam")
   times("SAND_FORCE", ROCK_THROW, 1.3, "Rock Throw in a sandstorm", { weather = "SAND" })
   times("SAND_FORCE", ROCK_THROW, 1, "Rock Throw in no storm")
-  local special = E.split and SLUDGE_BOMB or SURF
+  local special = split() and SLUDGE_BOMB or SURF
   times("TOXIC_BOOST", BODY_SLAM, 1.5, "Body Slam, badly poisoned", { status = "TOX" })
   times("TOXIC_BOOST", BODY_SLAM, 1, "Body Slam, healthy")
-  if not E.split then times("TOXIC_BOOST", special, 1, "Surf, poisoned", { status = "PSN" }) end
+  if not split() then times("TOXIC_BOOST", special, 1, "Surf, poisoned", { status = "PSN" }) end
 end
 
 local function checkRivalry()
@@ -145,23 +96,6 @@ local function checkNumbers()
   E.them.species = species
 end
 
--- A whole move, which does not miss.  `dice` answers the engine's rolls; nil leaves them alone.
-local function use(move, more, dice)
-  reset(more)
-  E.me.stages.accuracy = 6
-  local roll, before = E.ad.roll, E.them.mon.hp
-  if dice then E.ad.roll = function(_, low) return dice(low) end end
-  E.Engine.resolveMove(E.me, E.them, move, 1, E.ad, E.st, {})
-  E.ad.roll = roll
-  if os.getenv("ADV_DEBUG") then print("DEBUG", move, table.concat(E.said, " ")) end
-  return before - E.them.mon.hp
-end
-local function lowest(low) return low end
-local function heard(id)
-  for _, said in ipairs(E.said) do if said == id then return true end end
-  return false
-end
-
 local function checkSheerForce()
   use(SLUDGE_BOMB, { theirs = NORMAL }, lowest)
   check(E.ad:status(E.them) == "PSN", "Sludge Bomb poisons at the lowest roll")
@@ -201,7 +135,7 @@ local function checkIntimidate()
 end
 
 local function checkStorm()
-  local tick = require("src.core.game3.battle.residual_handlers").tickWeather
+  local tick = E.Residuals.tickWeather
   local function left(ability)
     reset({ ability = ability, weather = "SAND", theirs = ROCK, mine = PSYCHIC })
     E.st.weatherTurns = 0
@@ -215,7 +149,7 @@ end
 
 -- How many times the foe was hit, by the engine's own line.
 local function countHits()
-  local deal = require("src.core.game3.battle.effects.hit")
+  local deal = E.Hit
   local run, count = deal.dealDamage, 0
   deal.dealDamage = function(...) count = count + 1 return run(...) end
   E.hits = function() return count end
@@ -223,24 +157,5 @@ local function countHits()
   E.Engine.resolveMove = function(...) count = 0 return resolve(...) end
 end
 
-return function(game)
-  for _ = 1, 900 do
-    if game.phase == "boot" and game.boot then break end
-    U.wait(1)
-  end
-  game:_handleBootAction({ action = "new_game", name = "ADV" })
-  U.wait(240)
-  local ok, err = pcall(function()
-    local exports = assert(game.mods.exports.adv_items, "adv_items did not load")
-    E.split, E.items = game.mods.exports.adv_split ~= nil, {}
-    for _, row in ipairs(exports.Items.ROWS) do E.items[row[1]] = row[2] end
-    startBattle(game)
-    countHits()
-    for _, step in ipairs({ checkPower, checkRivalry, checkDamage, checkAnalytic, checkNumbers, checkSheerForce,
-      checkHits, checkIntimidate, checkStorm }) do step() end
-    E.Bridge.finishPending("win")
-  end)
-  if not ok then check(false, "error: " .. tostring(err)) end
-  print(("ADV %s: %d/%d checks passed"):format(version, checks - fails, checks))
-  love.event.quit(fails == 0 and 0 or 1)
-end
+return K.driver({ countHits, checkPower, checkRivalry, checkDamage, checkAnalytic, checkNumbers, checkSheerForce,
+  checkHits, checkIntimidate, checkStorm })

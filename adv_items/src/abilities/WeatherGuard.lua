@@ -7,8 +7,8 @@ local WeatherGuard = {}
 
 local ICE = 15
 
-WeatherGuard.SAND = { SAND_FORCE = true }
-WeatherGuard.HAIL = {}
+WeatherGuard.SAND = { SAND_FORCE = true, SAND_RUSH = true, OVERCOAT = true }
+WeatherGuard.HAIL = { SNOW_CLOAK = true, ICE_BODY = true, OVERCOAT = true }
 
 -- env = { Residuals (residual_handlers.lua), Rules, Patch }
 function WeatherGuard.install(env)

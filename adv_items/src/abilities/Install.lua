@@ -44,7 +44,7 @@ local function installItems(content, slot, Patch)
 end
 
 -- Returns what other mods may ask, and the items the game refused.
-function Install.install(content)
+function Install.install(content, hooks)
   local Adapter, Pokemon = require("src.core.game3.battle.adapter"), require("src.core.game3.pokemon")
   local SummaryData, Patch = require("src.core.game3.summary_data"), require(shared .. "Patch")
   load("Names").install({ Adapter = Adapter, Pokemon = Pokemon, SummaryData = SummaryData, Patch = Patch })
@@ -53,7 +53,7 @@ function Install.install(content)
     abilities = Pokemon.abilities, speciesOf = Pokemon.speciesOf,
   })
   installShowing(slot, Patch)
-  load("Battle").install(Patch)
+  load("Battle").install(Patch, hooks)
   return {
     slot = slot,
     -- The ability a Pokemon has out, by the number Pokemon.abilityName and

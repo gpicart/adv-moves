@@ -11,7 +11,7 @@ local Traits = require(folder .. "MoveTraits")
 local PowerRules = {}
 
 local TAG = "adv_items.power"
-local ROCK, GROUND, STEEL = 5, 4, 8
+local ROCK, GROUND, STEEL, FIRE = 5, 4, 8, 10
 
 local function statusOf(battler)
   local status = battler.status or (battler.mon and battler.mon.status)
@@ -49,6 +49,9 @@ PowerRules.POWER = {
     return 3, 4
   end,
   ANALYTIC = function(x) if movesLast(x) then return 13, 10 end end,
+  SOLAR_POWER = function(x, env)
+    if x.weather == "SUN" and not env.Types.isPhysical(x.moveType) then return 3, 2 end
+  end,
   TOXIC_BOOST = function(x, env)
     local status = statusOf(x.attacker)
     if (status == "PSN" or status == "TOX") and env.Types.isPhysical(x.moveType) then return 3, 2 end
@@ -80,6 +83,7 @@ PowerRules.GUARD = {
     local full = (tonumber(mon.hp) or 0) >= (tonumber(mon.maxHp) or 1)
     if full and tonumber(x.move.effect) ~= Traits.FUTURE_SIGHT then return 1, 2 end
   end,
+  DRY_SKIN = function(x) if x.moveType == FIRE then return 5, 4 end end,
 }
 
 local function scaled(value, num, den)
