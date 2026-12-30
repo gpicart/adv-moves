@@ -61,6 +61,7 @@ local function world()
   w.Secondary = { changeStat = function(_, b, stat, n) b.stages[stat] = (b.stages[stat] or 0) + n end,
     persistItem = function(b, item) b.kept = item end }
   w.name = function(_, b) return b.name or "X" end
+  w.show = function() end
   w.isBerry, w.itemName = function(n) return n == 142 end, function() return "SITRUS BERRY" end
   w.plainText = function(id) return id end
   w.adapter = function() return w.ad end

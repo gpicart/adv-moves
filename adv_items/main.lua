@@ -209,6 +209,7 @@ local function installShops(mod, load)
     toText = require("src.core.game3.scripting.text_ir").fromAscii,
     bundle = World.scriptBundle,
     badges = World.bestRegionCounter(mod.find),
+    isChampion = World.championAsker(mod.find),
     playerAt = function(x, y)
       local Player = require("src.core.game3.player")
       return Player.cellX == x and Player.cellY == y

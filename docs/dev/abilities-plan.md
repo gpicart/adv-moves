@@ -3,7 +3,7 @@
 Two items that change a Pokemon's ability, and the 62 later abilities the
 second one needs, for the five games.
 
-Status: pull requests 1 to 5 are done. Pull request 6 follows.
+Status: done, in six pull requests. No Release has it yet.
 
 ## What gpicart picked (2026-12-30)
 
@@ -45,9 +45,20 @@ Emerald's own table against the later games', 386 species:
 ### The Capsule and the later second abilities
 
 75 more species have a second ability in the later games that is either in
-Gen 3 or among the 62. The Capsule gives it too, from pull request 6 on: 200
-species in place of 125. The other 21 would need twelve more abilities and
-stay out.
+Gen 3 or among the 62. The Capsule gives it too: 200 species in place of 125
+(src/abilities/Second.lua). 23 more would need abilities that are in neither
+and stay out, and so does Gengar, whose Cursed Body took Levitate's place.
+
+As with a hidden one, the game's own field keeps the Gen 3 ability and a mark
+(`mon.advSecond`) says the later one is out.
+
+### What the trainer AI knows
+
+Nothing until the ability shows itself. Once it has stopped a move, or turned
+it to its holder's good, a trainer whose AI throws out useless moves does not
+choose that kind again on that Pokemon (src/abilities/AiEyes.lua): Sap Sipper,
+Storm Drain, Dry Skin, Overcoat, Leaf Guard, Magic Bounce, Contrary, Defiant
+and Big Pecks. An AI that counts damage sees 0 in what the first three drink.
 
 ## Rules for the 62
 

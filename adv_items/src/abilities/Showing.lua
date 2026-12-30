@@ -1,4 +1,4 @@
--- The hidden ability where the engine reads a Pokemon's own field: battle,
+-- An ability of the later games where the engine reads a Pokemon's own field: battle,
 -- the summaries, and what an ability does on the map.
 local Showing = {}
 
@@ -11,16 +11,16 @@ local function finish(saved, ok, ...)
   return ...
 end
 
--- Runs fn(...) with the hidden ability of these Pokemon in the game's own
+-- Runs fn(...) with the later ability of these Pokemon in the game's own
 -- field, and the ordinary one back in it afterwards, whatever happens.
 function Showing.during(slot, mons, fn, ...)
   local saved
   for _, mon in pairs(mons) do
-    local hidden = type(mon) == "table" and slot:hidden(mon)
-    if hidden then
+    local later = type(mon) == "table" and slot:later(mon)
+    if later then
       saved = saved or {}
       saved[mon] = { mon.ability, mon.abilityId, mon.abilityNum }
-      mon.ability, mon.abilityId, mon.abilityNum = hidden, hidden, nil
+      mon.ability, mon.abilityId, mon.abilityNum = later, later, nil
     end
   end
   if not saved then return fn(...) end
@@ -32,8 +32,8 @@ end
 local function installBattle(env)
   env.Patch.wrap(env.State, "makeBattler", TAG, function(original, mon, ...)
     local battler = original(mon, ...)
-    local hidden = battler and battler.mon and env.slot:hidden(battler.mon)
-    if hidden then battler.ability = hidden end
+    local later = battler and battler.mon and env.slot:later(battler.mon)
+    if later then battler.ability = later end
     return battler
   end)
 end

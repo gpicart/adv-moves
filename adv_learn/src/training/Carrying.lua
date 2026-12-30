@@ -12,13 +12,9 @@ local TAG = "adv_learn.items"
 -- room for all of them.
 function Carrying.giftAsker(mod, parts)
   local World, Items, Bag = require(shared .. "World"), load("Items"), require("src.core.game3.bag")
-  local Profile = require("src.core.game3.profile")
-  local function gameClear()
-    local flag = parts.Flags.forVersion(Profile.active().id).IDS.FLAG_SYS_GAME_CLEAR
-    return parts.Flags.getFlag(parts.Space.getStore(), nil, flag) == true
-  end
+  local isChampion = World.championAsker(mod.find)
   return function()
-    if mod.save:get("familygift") or not load("Places").isChampion(World, mod.find, gameClear) then return false end
+    if mod.save:get("familygift") or not isChampion() then return false end
     local bag, missing = parts.Runtime.getSession().bag, 0
     for _, row in ipairs(Items.ROWS) do
       if not Bag.has(bag, row.number) then missing = missing + 1 end

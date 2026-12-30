@@ -3,6 +3,7 @@
 -- the driver's job (tests/drivers/abilities.lua).
 package.path = "./?.lua;" .. package.path
 local Hidden = require("adv_items.src.abilities.Hidden")
+local Second = require("adv_items.src.abilities.Second")
 local Names = require("adv_items.src.abilities.Names")
 local Slot = require("adv_items.src.abilities.Slot")
 local Showing = require("adv_items.src.abilities.Showing")
@@ -27,7 +28,8 @@ local GEN3 = { "STENCH", "DRIZZLE", "SPEED_BOOST", "BATTLE_ARMOR", "STURDY", "DA
   "SHELL_ARMOR", "CACOPHONY", "AIR_LOCK" }
 
 local NIDOKING, NINCADA, SHEDINJA, ODDISH = 34, 301, 303, 43
-local PAIRS = { [NIDOKING] = { 38, 0 }, [NINCADA] = { 14, 0 }, [SHEDINJA] = { 25, 0 }, [ODDISH] = { 34, 0 },
+local PAIRS = { [52] = { 53, 0 },
+  [NIDOKING] = { 38, 0 }, [NINCADA] = { 14, 0 }, [SHEDINJA] = { 25, 0 }, [ODDISH] = { 34, 0 },
   [19] = { 50, 62 }, [80] = { 12, 20 }, [94] = { 26, 26 } }
 local SHEER_FORCE = 1001
 
@@ -42,7 +44,7 @@ local function newSlot()
   Names.install({ Adapter = { ABILITY_BY_ID = byId }, Patch = Patch,
     Pokemon = { abilityName = function(id) return byId[id] end },
     SummaryData = { abilityDescription = function() return "theirs" end } })
-  return Slot.new({ hidden = Hidden, abilityById = byId,
+  return Slot.new({ hidden = Hidden, second = Second, abilityById = byId,
     abilities = function(species) return PAIRS[species] end, speciesOf = function(mon) return mon.species end })
 end
 
@@ -88,7 +90,7 @@ local function testCapsule()
   t.same(mon.ability .. "," .. mon.abilityId .. "," .. mon.abilityNum, "62,62,1", "in the game's own fields")
   slot:useCapsule(mon)
   t.same(mon.ability .. "," .. mon.abilityNum, "50,0", "and back")
-  t.same(select(2, slot:capsuleGives(newMon(NIDOKING, 38))), "one", "one ability: nothing")
+  t.same(select(2, slot:capsuleGives(newMon(ODDISH, 34))), "one", "one ability: nothing")
   t.same(select(2, slot:capsuleGives(newMon(94, 26))), "one", "the same one twice: nothing")
   slot:usePatch(mon)
   t.same(select(2, slot:capsuleGives(mon)), "hidden", "with the hidden one out: nothing")
@@ -108,6 +110,30 @@ local function testPatch()
   local evolved = newMon(SHEDINJA, 25)
   evolved.advHidden = true
   t.same(slot:of(evolved), 25, "a mark from Nincada does nothing to it")
+end
+
+-- Machop's line has none; Meowth has PICKUP, and TECHNICIAN later on.
+local function testSecond()
+  local slot, mon, count, taken = newSlot(), newMon(52, 53), 0, {}
+  for key, list in pairs(Second) do
+    for _, id in ipairs(list) do
+      count = count + 1
+      t.ok(not taken[id], key .. ": " .. id .. " once")
+      taken[id] = true
+    end
+  end
+  t.same(count, 75, "species with a second one only later")
+  t.same(slot:capsuleGives(mon), 1002, "TECHNICIAN")
+  slot:useCapsule(mon)
+  t.same(slot:of(mon) .. "," .. mon.ability, "1002,53", "out, and the game's field as it was")
+  t.same(slot:capsuleGives(mon), 53, "used again, PICKUP")
+  local hidden = slot:patchGives(mon)
+  slot:usePatch(mon)
+  t.same(slot:of(mon), hidden, "the hidden one goes first")
+  t.same(slot:patchGives(mon), 1002, "and the Patch takes it back to the one it had")
+  slot:usePatch(mon)
+  slot:useCapsule(mon)
+  t.same(tostring(mon.advSecond) .. slot:of(mon), "nil53", "no mark is left")
 end
 
 local function testDuring()
@@ -179,7 +205,7 @@ local function testNotSpent()
   local env, mon = newBag(false, 1), newMon(NIDOKING, 38)
   Items.chosen(env, PATCH, mon)
   t.same(tostring(mon.advHidden) .. env.left .. env.menu.mode, "nil1use", "NO: nothing changes")
-  Items.chosen(env, CAPSULE, mon)
+  Items.chosen(env, CAPSULE, newMon(ODDISH, 34))
   t.same(env.menu.said[2] .. env.left, Items.TEXT.one .. "1", "refused, and why")
   Items.chosen(env, CAPSULE, nil)
   t.ok(env.menu.closed, "CANCEL closes")
@@ -240,6 +266,7 @@ testTable()
 testNames()
 testCapsule()
 testPatch()
+testSecond()
 testDuring()
 testShowing()
 testUse()

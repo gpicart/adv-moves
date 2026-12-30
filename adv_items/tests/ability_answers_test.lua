@@ -35,6 +35,7 @@ local function world()
   local w = { Patch = Patch, all = {}, left = { true }, side = {} }
   w.ability = function(b) return b.ability end
   w.name = function(_, b) return b.name end
+  w.show = function() end
   w.sheers = function() return false end
   w.Abilities = { id = function(key) return key end, onDamage = function() return "engine" end,
     applyStatus = function(_, _, victim, status) victim.status = status end, synchronize = function() end }

@@ -10,7 +10,7 @@ ShopStock.LISTS = {
     700, 701, 702, 703, 186, 704, 705, 706, 707, 708, 709,         -- Muscle Band to Rocky Helmet
     200, 219, 198, 180,                                            -- Leftovers, Shell Bell, Scope Lens, White Herb
     711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, -- Air Balloon to Wide Lens
-    745 } },                                                       -- Ability Capsule
+    745, 746 } },                                                  -- Ability Capsule and Patch
   { label = "TYPE ITEMS", items = {
     217, 215, 209, 208, 205, 212, 207, 211, 203, 210, 214, 188, 204, 213, 216, 206, 199, 710 } },
   { label = "BERRIES", items = {
@@ -36,11 +36,17 @@ end
 -- Fairy Feather and Roseli Berry: only in a game with that type.
 local FAIRY_ONLY = { [710] = true, [740] = true }
 
--- What list `index` has with so many badges.
-function ShopStock.items(index, badges, fairy)
+-- Ability Patch: once the player has won a League.
+local AFTER_LEAGUE = { [746] = true }
+
+-- What list `index` has with so many badges, and after a League or before.
+function ShopStock.items(index, badges, fairy, champion)
   local list = {}
   for _, item in ipairs(ShopStock.LISTS[index].items) do
-    if badges >= (ShopStock.FROM[item] or 0) and (fairy or not FAIRY_ONLY[item]) then list[#list + 1] = item end
+    if badges >= (ShopStock.FROM[item] or 0) and (fairy or not FAIRY_ONLY[item])
+        and (champion or not AFTER_LEAGUE[item]) then
+      list[#list + 1] = item
+    end
   end
   return list
 end

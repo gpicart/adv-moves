@@ -43,6 +43,7 @@ end
 local function drink(env, M, rule, ability)
   M:attackString()
   M.absorbChecked, M.absorbed, M.noEffect, M.anim.missed, M.advAbsorbed = true, true, true, true, M.target
+  env.show(M.adapter, M.target, ability)
   rule.take(env, M, ability)
   return true
 end
@@ -60,7 +61,8 @@ local function wrapStatusMoves(env)
   end)
 end
 
--- env = { Abilities, Engine, Patch, ability(battler, adapter), raise }
+-- env = { Abilities, Engine, Patch, ability(battler, adapter), raise,
+--         show(adapter, battler, ability) }
 function Absorb.install(env)
   env.Patch.wrap(env.Abilities, "absorb", TAG, function(original, M)
     local rule, ability = ruleFor(env, M)

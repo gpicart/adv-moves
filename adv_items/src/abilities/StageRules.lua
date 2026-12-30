@@ -26,6 +26,7 @@ end
 
 local function pecks(env, ad, battler, flags)
   if flags.allowPtr then
+    env.show(ad, battler, "BIG_PECKS")
     ad:sayText("STRINGID_PKMNSXPREVENTSYLOSS", { scrActive = battler,
       scrActiveAbility = env.Abilities.id("BIG_PECKS"), buff1 = env.Secondary.statName("defense") })
   end
@@ -35,12 +36,16 @@ end
 -- `lowersIt`: whether a foe of the battler is the one moving.
 local function change(env, original, lowersIt, ad, battler, stat, delta, flags)
   local ability = battler and env.ability(battler, ad)
-  if ability == "CONTRARY" then return original(ad, battler, stat, -delta, turned(flags)) end
+  if ability == "CONTRARY" then
+    env.show(ad, battler, ability)
+    return original(ad, battler, stat, -delta, turned(flags))
+  end
   local by = flags or {}
   local cut = delta < 0 and not by.user and not by.certain
   if ability == "BIG_PECKS" and cut and stat == "defense" then return pecks(env, ad, battler, by) end
   local did = original(ad, battler, stat, delta, flags)
   if ability == "DEFIANT" and cut and did == "worked" and lowersIt(battler) then
+    env.show(ad, battler, ability)
     env.raise(ad, battler, "DEFIANT", "attack", 2)
   end
   return did
@@ -83,7 +88,7 @@ local function wrapFlinch(env)
 end
 
 -- env = { Abilities, Engine, Secondary, Patch, ability(battler, adapter),
---         name(adapter, battler) }; adds env.raise(adapter, battler,
+--         name(adapter, battler), show(adapter, battler, ability) }; adds env.raise(adapter, battler,
 --         ability, stat, amount).
 function StageRules.install(env)
   env.raise = raiser(env)

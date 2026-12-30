@@ -100,6 +100,26 @@ local function marts(Shops)
   return list
 end
 
+-- Ability Patch, once the player has won a League.
+local function checkLeague(game)
+  local ids = E.Flags.forVersion(require("src.core.game3.profile").active().id).IDS
+  local before = pick(game, 1) or {}
+  untilTrue(game, "b", function() return not E.Shop.open end)
+  E.Flags.setFlag(E.Space.getStore(), nil, ids.FLAG_SYS_GAME_CLEAR, true)
+  local after = pick(game, 1) or {}
+  U.tap(game, "a")
+  U.wait(90)
+  for _ = 1, #after - 1 do U.tap(game, "down") U.wait(6) end
+  U.wait(20)
+  U.still(game, ("%s/%s_shops_patch.png"):format(dir, version))
+  check(#after == #before + 1 and after[#after] == 746, "Ability Patch after the first League")
+  check(E.Items.info(746).price == 14000, "at 14,000")
+  U.tap(game, "b")
+  U.wait(60)
+  untilTrue(game, "b", function() return not E.Shop.open end)
+  untilTrue(game, nil, asked)
+end
+
 -- The player stands before our clerk.
 local function checkLists(game, Stock)
   for _, n in ipairs({ 3, 5, 7 }) do
@@ -121,6 +141,7 @@ local function checkLists(game, Stock)
       if n == 7 and i == 1 then U.shot(game, ("%s/%s_shops_again.png"):format(dir, version)) end
     end
   end
+  checkLeague(game)
   U.tap(game, "b")
   U.wait(40)
   U.shot(game, ("%s/%s_shops_bye.png"):format(dir, version))

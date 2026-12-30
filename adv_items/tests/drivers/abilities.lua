@@ -20,6 +20,7 @@ local function shot(name) if dir then U.still(G, ("%s/%s_ability_%s.png"):format
 
 local CAPSULE, PATCH = 745, 746
 local RATTATA, NIDORINO, NIDOKING, NINCADA, SHEDINJA = 19, 33, 34, 301, 303
+local MEOWTH, PICKUP, TECHNICIAN = 52, 53, 1002
 local RUN_AWAY, GUTS, POISON_POINT, HUSTLE, SHEER_FORCE = 50, 62, 38, 55, 1001
 
 local function load()
@@ -29,7 +30,7 @@ local function load()
   E.Party, E.Pokemon = require("src.core.game3.party"), require("src.core.game3.pokemon")
   E.ItemsData = require("src.core.game3.items_data")
   local ours = G.mods.exports.adv_items
-  E.of = ours and ours.abilities.of
+  E.of, E.slot = ours and ours.abilities.of, ours and ours.abilities.slot
 end
 
 local function session() return E.Runtime.getSession() end
@@ -135,6 +136,46 @@ local function checkCapsule(party)
   closeAll()
 end
 
+-- The Capsule on MEOWTH, whose second ability is only of the later games.
+local function checkLater()
+  E.Party.giveMon(session(), MEOWTH, 20)
+  local place = #session().party
+  local mon = session().party[place]
+  useItem(CAPSULE)
+  choose(place)
+  shot("later_ask")
+  answer("a")
+  check(E.of(mon) == TECHNICIAN and mon.ability == PICKUP and left(CAPSULE) == 0, "MEOWTH has TECHNICIAN")
+  answer("a")
+  closeAll()
+  require("src.core.game3.evolution").apply(mon, MEOWTH + 1, session())
+  check(E.of(mon) ~= mon.ability and E.Pokemon.abilityName(E.of(mon)) == "TECHNICIAN", "and PERSIAN keeps it")
+  table.remove(session().party, place)
+end
+
+-- The whole table against the game's own.
+local function checkTable()
+  local wrong, both, later, hidden = {}, 0, 0, 0
+  for species = 1, 411 do
+    if species < 252 or species > 276 then
+      local pair = E.Pokemon.abilities(species)
+      local first, second = tonumber(pair[1]) or 0, tonumber(pair[2]) or 0
+      local two = second ~= 0 and second ~= first
+      local mon = { species = species, ability = first, abilityId = first }
+      local gives = E.slot:capsuleGives(mon)
+      if two then both = both + 1 elseif gives then later = later + 1 end
+      if gives == first or (two and gives ~= second) then wrong[#wrong + 1] = species end
+      local patch = E.slot:patchGives(mon)
+      if patch then hidden = hidden + 1 end
+      local named = patch and E.Pokemon.abilityName(patch)
+      if patch and (patch == first or patch == gives or not named) then wrong[#wrong + 1] = species end
+    end
+  end
+  check(both == 125 and later == 75 and hidden == 355,
+    ("%d with two in the game, %d later, %d hidden"):format(both, later, hidden))
+  check(#wrong == 0, "nothing twice in a species: " .. table.concat(wrong, " "))
+end
+
 local function summary(place, name)
   E.Summary.openMenu(session().party, place, { session = session() })
   U.wait(120)
@@ -216,6 +257,8 @@ local function first()
   local party = newParty()
   checkPatch(party)
   checkCapsule(party)
+  checkLater()
+  checkTable()
   checkEvolution(party)
   checkKept()
   checkBattle()
