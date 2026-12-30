@@ -1,6 +1,6 @@
 -- The hidden abilities that stop a status move before it does anything:
--- Overcoat and the powders, Leaf Guard and a status in sunshine, and a Dark
--- type in front of Prankster (docs/dev/abilities-plan.md).
+-- Overcoat and the powders, Leaf Guard and a status in sunshine, and a foe of
+-- the Dark type in front of Prankster (docs/dev/abilities-plan.md).
 local folder = (...):gsub("[^.]+$", "")
 local Traits = require(folder .. "MoveTraits")
 
@@ -34,7 +34,7 @@ local function stops(env, M)
     return "STRINGID_PKMNSXBLOCKSY",
       { def = target, defAbility = env.Abilities.id(theirs), currentMove = M.moveName }
   end
-  if env.ability(user, ad) == "PRANKSTER" and ad:hasType(target, DARK) then
+  if target.side ~= user.side and env.ability(user, ad) == "PRANKSTER" and ad:hasType(target, DARK) then
     return "STRINGID_ITDOESNTAFFECT", { def = target }
   end
 end
@@ -49,7 +49,7 @@ local function stopped(M, text, fill)
 end
 
 -- Leaf Guard against what gives a status by the way: a hit's added effect,
--- an ability on contact, a held orb.
+-- an ability on contact, a held orb.  Effect Spore is a powder too.
 local function wrapStatuses(env)
   env.Patch.wrap(env.Adapter, "new", TAG, function(original, ...)
     local ad = original(...)
@@ -61,6 +61,8 @@ local function wrapStatuses(env)
   end)
   env.Patch.wrap(env.Abilities, "applyStatus", TAG, function(original, ad, holder, victim, ...)
     if victim and leafy(env, ad, victim) then return false end
+    local spores = holder and env.ability(holder, ad) == "EFFECT_SPORE"
+    if spores and victim and env.ability(victim, ad) == "OVERCOAT" then return false end
     return original(ad, holder, victim, ...)
   end)
 end

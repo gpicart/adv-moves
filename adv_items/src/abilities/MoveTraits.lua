@@ -92,4 +92,9 @@ function MoveTraits.typeless(move)
   return effect(move) == MoveTraits.FUTURE_SIGHT or number(move) == MoveTraits.STRUGGLE
 end
 
+-- Mirror Move, Metronome, Sleep Talk, Nature Power and Assist use another
+-- move, which is the one that counts.
+local CALLS = set({ 9, 83, 97, 173, 180 })
+function MoveTraits.calls(move) return CALLS[effect(move)] == true end
+
 return MoveTraits

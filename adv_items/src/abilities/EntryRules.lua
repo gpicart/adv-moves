@@ -26,11 +26,14 @@ local function facing(env, ad, battler)
   return list[1]
 end
 
-local function threatens(env, battler, number)
+-- Hidden Power by the type it has for whoever knows it.
+local function threatens(env, battler, foe, number)
   local move = env.Moves.get(number)
+  local kind = tonumber(move.type)
+  if tonumber(move.effect) == env.Effect.HIDDEN_POWER then kind = select(2, env.Damage.hiddenPower(foe.mon)) end
   if tonumber(move.effect) == env.OHKO then return true end
   if (tonumber(move.power) or 0) == 0 then return false end
-  local _, _, times = env.Types.typeCalc(tonumber(move.type), battler.type1, battler.type2)
+  local _, _, times = env.Types.typeCalc(kind, battler.type1, battler.type2)
   return times > 1
 end
 
@@ -68,7 +71,7 @@ EntryRules.RULES = {
     for _, foe in ipairs(foes(env, ad, battler)) do
       for slot = 1, 4 do
         local number = foe.mon.moves and tonumber(foe.mon.moves[slot]) or 0
-        if number ~= 0 and threatens(env, battler, number) then
+        if number ~= 0 and threatens(env, battler, foe, number) then
           ad:say(("%s shuddered\nwith ANTICIPATION!"):format(env.name(ad, battler)))
           return true
         end
@@ -96,7 +99,7 @@ local function wrapLeaving(env)
   end)
 end
 
--- env = { Abilities, Moves, Types, Special, State, OHKO, Patch,
+-- env = { Abilities, Damage, Effect, Moves, Types, Special, State, OHKO, Patch,
 --         ability(battler, adapter), battlers(state),
 --         name(adapter, battler), itemName(item) }
 function EntryRules.install(env)

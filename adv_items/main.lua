@@ -273,6 +273,7 @@ return function(mod)
   mod.options:define(OPTIONS)
   load("shared.OptionsPage").add(mod, OPTIONS)
 
+  load("RubyWords").install({ RomText = require("src.core.game3.rom_text"), Patch = load("shared.Patch") })
   installItems(mod, load)
   installBalls(mod, load)
   installItemData(mod, load)
