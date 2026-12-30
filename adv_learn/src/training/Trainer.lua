@@ -7,6 +7,7 @@ local Trainer = {}
 Trainer.__index = Trainer
 
 local HOLD, EVERY = 20, 3  -- frames before a held direction repeats, and between
+local SLOW = 30            -- frames of repeating by one before it goes by rules.FAST
 
 -- env = { calc(mon, field, values) -> stats, apply(mon, field, values),
 --         sound(name), close() }
@@ -38,7 +39,7 @@ function Trainer:leave(cost)
   self.done(cost)
 end
 
--- Left and right, once and then repeating while held.
+-- Left and right, once and then repeating while held, faster after a while.
 function Trainer:sideways(input)
   local way = input:isDown("right") and 1 or input:isDown("left") and -1 or 0
   if input:wasPressed("right") then way = 1 elseif input:wasPressed("left") then way = -1 end
@@ -46,9 +47,10 @@ function Trainer:sideways(input)
   self.way = way
   if way == 0 then return end
   local moves = self.held == 0 or self.held >= HOLD and (self.held - HOLD) % EVERY == 0
+  local by = self.held >= HOLD + SLOW and self.rules.FAST or 1
   self.held = self.held + 1
   if not moves then return end
-  local moved = self:set(self.rules.step(self.values, Stats.ROWS[self.cursor].key, way))
+  local moved = self:set(self.rules.step(self.values, Stats.ROWS[self.cursor].key, way, by))
   if moved or self.held == 1 then self.env.sound(moved and "SE_SELECT" or "SE_FAILURE") end
 end
 

@@ -83,7 +83,7 @@ Pictures were made in the game before this plan. All three name the
 Pokemon and show its stats as they would be, green when they rise and orange
 when they fall; A asks to confirm, B goes back.
 
-- **EV**: six bars, steps of 4, at most 252 a stat and 510 in all, SELECT
+- **EV**: six bars, steps of 1 (of 4 after holding for a while), at most 252 a stat and 510 in all, SELECT
   for 0, or for all there is room for. A stat the game took over 252 (its
   own limit is 255) keeps it until it is changed.
 - **IV**: six bars, any value from 0 to 31, SELECT for 31. It shows Hidden
