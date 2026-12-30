@@ -3,14 +3,14 @@
 Quick Ball, Dusk Ball, Heal Ball and Dream Ball, sold by the second clerk
 ([items-2-plan.md](items-2-plan.md)), in the five games.
 
-Status: gpicart picked the four from a picture (2026-12-30). Not coded yet.
+Status: gpicart picked the four from a picture (2026-12-30). Coded.
 
 ## The four
 
 | Ball | Number | What it does | Price | Badges |
 | --- | --- | --- | --- | --- |
 | Quick Ball | 741 | x5 on the first turn of the battle, x1 after it | 1,000 | 5 |
-| Dusk Ball | 742 | x3 at night or in a cave, x1 elsewhere | 1,000 | 3 |
+| Dusk Ball | 742 | x3 outdoors at night or in a cave, x1 elsewhere | 1,000 | 3 |
 | Heal Ball | 743 | x1; the Pokemon caught has its HP, PP and status restored | 300 | 3 |
 | Dream Ball | 744 | x4 on a sleeping Pokemon, x1 on the rest | 1,000 | 6 |
 
