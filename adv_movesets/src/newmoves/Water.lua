@@ -29,16 +29,43 @@ end
 local shapes  -- newmoves/WaterShapes.lua, once installed
 local jet     -- newmoves/AquaJet.lua, the same
 
--- Foam flung every way at the middle of the target.
+-- Foam flung every way at the middle of the target: `size` times as large,
+-- still for `hold` frames.
 local FOAM = {
   { points = 11, outer = 27, inner = 13, short = 0.72, color = { 3, 13, 27 } },
   { points = 11, outer = 23, inner = 11, short = 0.72, color = { 12, 22, 31 } },
   { points = 9, outer = 17, inner = 8, short = 0.75, angle = 12, color = { 31, 31, 31 } },
 }
 local pieces  -- newmoves/Pieces.lua, once installed
-local function impact()
-  return pieces.star({ x = 0, y = 0, frames = 2, hold = 3, fade = 5, layers = FOAM })
+local function installPieces(_, load)
+  pieces = load("newmoves.Pieces")
+  pieces.install()
 end
+
+local function impact(size, hold)
+  local layers = {}
+  for i, foam in ipairs(FOAM) do
+    layers[i] = { points = foam.points, outer = foam.outer * size, inner = foam.inner * size, short = foam.short,
+      angle = foam.angle, color = foam.color }
+  end
+  return pieces.star({ x = 0, y = 0, frames = 2, hold = hold, fade = 6, layers = layers })
+end
+
+-- The blow of a body in water: a thud and foam, then the water breaks and
+-- climbs over the target as Waterfall's does.  The thud needs its 12 frames
+-- alone, as the splash plays on the same player and cuts it.  Not
+-- SE_M_CRABHAMMER: in spite of its name it is the drip of a bubble.
+local CLIMB, BREAKS = 7, 4  -- steps of 3 frames, and the one when it breaks
+local function slam(kit, thud, size, shake)
+  local out = { kit.sound(thud), impact(size, 6), kit.shake("target", shake, 14) }
+  for i = 1, CLIMB do
+    if i == BREAKS then out[#out + 1] = kit.sound("SE_M_WATERFALL") end
+    out[#out + 1] = splat(kit, i % 2 == 0 and 8 or -8, 24 - i * 7, 1)
+    out[#out + 1] = i < BREAKS and kit.delay(2) or spray(kit, "target", 1)
+  end
+  return out
+end
+local function foamBlue(kit) return kit.rgb(9, 21, 31) end
 
 local function dash(kit, to)
   return kit.part("DOUBLE_EDGE", "SlideMonToOffset")({ 0, to[1], to[2], 1, to[3] })
@@ -56,9 +83,9 @@ Moves.AQUA_JET = {
   description = "Dashes in a jet of water. It always goes first.",
   standIn = "QUICK_ATTACK",
   install = function(_, load)
-    jet, pieces = load("newmoves.AquaJet"), load("newmoves.Pieces")
+    jet = load("newmoves.AquaJet")
     jet.install()
-    pieces.install()
+    installPieces(nil, load)
   end,
   -- Water coils round the user, which flies wrapped in a jet of it and
   -- bursts on the target.  The game plays one sound at a time on each of
@@ -69,9 +96,8 @@ Moves.AQUA_JET = {
       kit.sound("SE_M_HYDRO_PUMP", "user"), kit.sound("SE_M_GUST2", "both"),
       jet.jet(), dash(kit, { 72, -28, jet.FLIGHT }),
       { op = "invisible", battler = "attacker" }, spray(kit, "user", 3), { op = "visible", battler = "attacker" },
-      kit.sound("SE_M_VITAL_THROW2"), impact(), jet.burst(), kit.shake("target", 5, 10), kit.delay(4),
-      kit.sound("SE_M_WATERFALL"), spray(kit, "target", 3), kit.delay(8), back(kit, 7),
-    })
+      jet.burst(), slam(kit, "SE_M_VITAL_THROW2", 1.2, 5), kit.delay(4), back(kit, 7),
+    }, { colors = { WATER_IMPACT = foamBlue(kit) } })
   end,
 }
 
@@ -81,6 +107,7 @@ Moves.LIQUIDATION = {
   effect = "DEFENSE_DOWN_HIT", chance = 20,
   description = "A slam of heavy water. May lower DEFENSE.",
   standIn = "CRABHAMMER",
+  install = installPieces,
   -- Water gathers in the user from all round, then it slams into the target
   -- with all of it.
   anim = function(kit)
@@ -96,10 +123,9 @@ Moves.LIQUIDATION = {
       kit.sound("SE_M_WHIRLPOOL", "user"), kit.task("BlendBattleAnimPal", { 2, 3, 0, 9, blue }, 10), charge,
       kit.shake("user", 1, 6), kit.delay(14),
       kit.sound("SE_M_DIVE", "user"), dash(kit, { 72, -28, 6 }), spray(kit, "user", 3),
-      kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), splat(kit, -16, 10, 1), splat(kit, 16, 10, 1),
-      kit.part("DIVE", "DiveWaterSplash")({ 1 }, { on = "target" }), kit.shake("target", 6, 12),
-      spray(kit, "target", 4), kit.delay(8), back(kit, 8), kit.task("BlendBattleAnimPal", { 2, 1, 9, 0, blue }, 10),
-    }, { colors = { WATER_IMPACT = kit.rgb(6, 10, 28), RED_ORB = kit.rgb(4, 14, 31) } })
+      slam(kit, "SE_M_MEGA_KICK2", 1.5, 7), spray(kit, "target", 1), back(kit, 8),
+      kit.task("BlendBattleAnimPal", { 2, 1, 9, 0, blue }, 10),
+    }, { colors = { WATER_IMPACT = foamBlue(kit), RED_ORB = kit.rgb(4, 14, 31) } })
   end,
 }
 
@@ -111,6 +137,7 @@ Moves.AQUA_TAIL = {
   install = function(_, load)  -- for Scald too
     shapes = load("newmoves.WaterShapes")
     shapes.install()
+    installPieces(nil, load)
   end,
   -- The user steps in and swings round: its tail, in water, whips over it and
   -- through the target.
@@ -118,9 +145,8 @@ Moves.AQUA_TAIL = {
     return kit.script({
       kit.sound("SE_M_DIVE", "user"), dash(kit, { 60, -24, 7 }), spray(kit, "user", 2), kit.delay(4),
       kit.sound("SE_M_TAIL_WHIP", "user"), shapes.tail(), kit.delay(17),
-      kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 6, 12), spray(kit, "target", 5),
-      kit.delay(6), back(kit, 7),
-    })
+      slam(kit, "SE_M_VITAL_THROW2", 1.3, 6), kit.delay(4), back(kit, 7),
+    }, { colors = { WATER_IMPACT = foamBlue(kit) } })
   end,
 }
 
@@ -128,6 +154,7 @@ Moves.WAVE_CRASH = {
   name = "WAVE CRASH", type = "WATER", power = 120, accuracy = 100, pp = 10,
   category = "physical", contact = true,
   effect = "DOUBLE_EDGE",
+  install = installPieces,
   description = "Rams the foe inside a wave. It also hurts the user.",
   standIn = "DOUBLE_EDGE",
   -- A great wave rises and the user rides in on it, onto the target.  From
@@ -137,11 +164,9 @@ Moves.WAVE_CRASH = {
       return kit.script({
         kit.sound("SE_M_SURF", "both"), kit.task("CreateSurfWave", { 0 }), kit.delay(wait),
         dash(kit, { 92, -34, frames }), spray(kit, "user", math.floor(frames / 3)),  -- 3 frames each
-        kit.sound("SE_M_CRABHAMMER"), splat(kit, 0, 0, 0), kit.shake("target", 8, 16),
-        kit.part("DIVE", "DiveWaterSplash")({ 1 }, { on = "target" }),
-        spray(kit, "target", 4), kit.sound("SE_M_DIVE"), kit.delay(20), back(kit, 14),
+        slam(kit, "SE_M_MEGA_KICK2", 1.6, 8), kit.delay(16), back(kit, 14),
         kit.delay(15), kit.shake("user", 3, 8),
-      })
+      }, { colors = { WATER_IMPACT = foamBlue(kit) } })
     end
     return kit.bySide(ride(8, 34), ride(34, 50))
   end,
