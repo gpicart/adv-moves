@@ -51,6 +51,9 @@ local function startBattle(game, double)
   hear()
 end
 
+-- Every stat at its own level.
+function K.level() return { attack = 0, defense = 0, speed = 0, spAtk = 0, spDef = 0, accuracy = 0, evasion = 0 } end
+
 -- Both sides as new: mine Normal, theirs Water, 300 and 999 HP, nobody with
 -- an ability that counts.  `more` changes what a check needs.
 function K.reset(more)
@@ -61,13 +64,17 @@ function K.reset(more)
   E.me.type1, E.me.type2 = more.mine or NORMAL, more.mine or NORMAL
   E.them.type1, E.them.type2 = more.theirs or WATER, more.theirs or WATER
   E.me.ability, E.them.ability = more.ability or K.PLAIN, more.guard or K.PLAIN
-  E.me.item, E.them.item, E.me.stages, E.them.stages = more.item or 0, more.theirItem or 0, {}, {}
+  E.me.item, E.them.item, E.me.stages, E.them.stages = more.item or 0, more.theirItem or 0, K.level(), K.level()
   E.ad:clearStatus(E.me)
   E.ad:clearStatus(E.them)
   E.me.status, E.me.mon.status = more.status, more.status
   E.them.flinched, E.said, E.st.weather, E.st.weatherTurns = nil, {}, more.weather, 0
   E.me.expMovedThisTurn, E.them.expMovedThisTurn = nil, nil
   E.me.confusionTurns, E.them.confusionTurns = nil, nil
+  for _, battler in ipairs({ E.me, E.them }) do
+    for _, key in ipairs({ "expDisabledMove", "expDisableTurns", "disabled", "expLockedMove", "expRampageTurns",
+      "expKnockedOff", "_faintAnnounced", "fainted", "expSeeded", "leechSeed" }) do battler[key] = nil end
+  end
 end
 
 -- A whole move of mine, or theirs with `more.by`.  It does not miss, unless

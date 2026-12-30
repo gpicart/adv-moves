@@ -3,7 +3,7 @@
 Two items that change a Pokemon's ability, and the 62 later abilities the
 second one needs, for the five games.
 
-Status: pull requests 1 to 3 are done. Pull requests 4 to 6 follow.
+Status: pull requests 1 to 4 are done. Pull requests 5 and 6 follow.
 
 ## What gpicart picked (2026-12-30)
 
@@ -123,6 +123,12 @@ stay out.
 | Defiant | a foe lowers a stat of it: Attack +2 |
 | Contrary | its stat changes go the other way |
 | Big Pecks | foes cannot lower its Defense |
+
+Left as the games have them: Belly Drum and a stat Berry still raise a stat
+of a Pokemon with Contrary, and a stat already at the top does not come down
+with a move that raises it. Storm Drain does not draw a move that another
+one calls (Metronome). A foe's Pickpocket takes the player's item only where
+its Thief may.
 
 ### Coming in, leaving, and the ones that bend the rules (14)
 

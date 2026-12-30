@@ -5,7 +5,7 @@
 local K = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_items/tests/drivers/ability_kit.lua")
 local E, A, check, reset, heard = K.E, K.A, K.check, K.reset, K.heard
 
-local TACKLE, GROWL = 33, 45
+local TACKLE, GROWL, SURF, WATER_GUN = 33, 45, 57, 55
 
 local function checkHealer()
   local partner = E.st.battlers[2]
@@ -37,10 +37,34 @@ end
 local function checkGrowl()
   reset({ ability = A.PRANKSTER, theirs = 17 })
   local other = E.st.battlers[3]
-  other.type1, other.type2, other.stages, other.ability = 0, 0, {}, K.PLAIN
+  other.type1, other.type2, other.stages, other.ability = 0, 0, K.level(), K.PLAIN
   E.me.stages.accuracy = 6
   E.Engine.resolveMove(E.me, E.them, GROWL, 1, E.ad, E.st, {})
   check((E.them.stages.attack or 0) == 0 and other.stages.attack == -1, "PRANKSTER's Growl: not the Dark one")
 end
 
-return K.driver({ checkHealer, checkOrder, checkGrowl }, true)
+-- My Water Gun at the first foe; the other one, or my own partner, draws it.
+local function checkDrain()
+  local other, partner = E.st.battlers[3], E.st.battlers[2]
+  local function aim(move, ability, holder)
+    reset()
+    other.ability, partner.ability, other.stages, partner.stages = K.PLAIN, K.PLAIN, K.level(), K.level()
+    holder.ability, E.me.stages.accuracy = ability, 6
+    E.ad:setHp(other, E.ad:maxHp(other))
+    E.ad:setHp(partner, E.ad:maxHp(partner))
+    E.Engine.resolveMove(E.me, E.them, move, 1, E.ad, E.st, {})
+    return 998 - E.them.mon.hp, holder.stages.spAtk or 0
+  end
+  local dealt, up = aim(WATER_GUN, A.STORM_DRAIN, other)
+  check(dealt == 0 and up == 1 and heard("STRINGID_PKMNSXTOOKATTACK"), "STORM_DRAIN draws Water Gun")
+  dealt, up = aim(WATER_GUN, A.STORM_DRAIN, partner)
+  check(dealt == 0 and up == 1, "from its own partner too")
+  dealt, up = aim(SURF, A.STORM_DRAIN, other)
+  check(dealt > 0 and up == 1, "Surf goes to everybody, and does nothing to it")
+  dealt = aim(TACKLE, A.STORM_DRAIN, other)
+  check(dealt > 0, "Tackle goes where it was aimed")
+  dealt = aim(WATER_GUN, K.PLAIN, other)
+  check(dealt > 0 and not heard("STRINGID_PKMNSXTOOKATTACK"), "and Water Gun, with nobody to draw it")
+end
+
+return K.driver({ checkHealer, checkOrder, checkGrowl, checkDrain }, true)
