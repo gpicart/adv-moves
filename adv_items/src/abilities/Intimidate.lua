@@ -9,7 +9,7 @@ local TAG = "adv_items.intimidate"
 -- They do not feel it.
 local STOPS = { CLEAR_BODY = true, HYPER_CUTTER = true, WHITE_SMOKE = true, SCRAPPY = true }
 -- With one of these in the battle the engine cannot do the step alone.
-local OURS = { SCRAPPY = true }
+local OURS = { SCRAPPY = true, DEFIANT = true, CONTRARY = true, RATTLED = true }
 
 local function anyOfOurs(ad)
   for _, battler in ipairs(ad:activeBattlers()) do
@@ -28,17 +28,29 @@ local function misty(ad, foe)
   return true
 end
 
+-- What it does about it, once its Attack went down.
+local ANSWERS = { DEFIANT = { "attack", 2 }, RATTLED = { "speed", 1 } }
+
+local function lower(env, ad, battler, foe, theirs)
+  foe.stages.attack = (foe.stages.attack or 0) - 1
+  ad:playAnim("general", "STATS_CHANGE", foe, foe, env.Secondary.statAnimArg("attack", -1))
+  ad:sayText("STRINGID_PKMNCUTSATTACKWITH",
+    { scrActive = battler, scrActiveAbility = env.Abilities.id("INTIMIDATE"), def = foe })
+  local answer = ANSWERS[theirs]
+  if answer then env.raise(ad, foe, theirs, answer[1], answer[2]) end
+end
+
 local function meet(env, ad, battler, foe)
   if not foe or ad:isFainted(foe) or (foe.substituteHP or 0) > 0 then return end
   local Abilities, theirs = env.Abilities, ad:abilityOf(foe)
   if STOPS[theirs] then
     ad:sayText("STRINGID_PREVENTEDFROMWORKING", { def = foe, defAbility = Abilities.id(theirs),
       scrActive = battler, buff1 = Abilities.name("INTIMIDATE") })
-  elseif not misty(ad, foe) and (foe.stages.attack or 0) > -6 then
-    foe.stages.attack = (foe.stages.attack or 0) - 1
-    ad:playAnim("general", "STATS_CHANGE", foe, foe, env.Secondary.statAnimArg("attack", -1))
-    ad:sayText("STRINGID_PKMNCUTSATTACKWITH",
-      { scrActive = battler, scrActiveAbility = Abilities.id("INTIMIDATE"), def = foe })
+  elseif misty(ad, foe) then return
+  elseif theirs == "CONTRARY" then
+    env.Secondary.changeStat(ad, foe, "attack", -1, { allowPtr = true })
+  elseif (foe.stages.attack or 0) > -6 then
+    lower(env, ad, battler, foe, theirs)
   end
 end
 
@@ -57,7 +69,7 @@ local function run(env, ad)
   return false
 end
 
--- env = { Abilities, Secondary, Patch }
+-- env = { Abilities, Secondary, Patch, raise }
 function Intimidate.install(env)
   env.Patch.wrap(env.Abilities, "runIntimidate", TAG, function(original, ad)
     if not anyOfOurs(ad) then return original(ad) end

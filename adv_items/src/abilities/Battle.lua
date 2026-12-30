@@ -8,7 +8,7 @@ local function engine(name) return require("src.core.game3.battle." .. name) end
 local Battle = {}
 
 local FAMILIES = { "PowerRules", "HitRules", "Intimidate", "WeatherGuard", "SpeedRules", "AimRules", "Blocks",
-  "Absorb", "TurnEnd" }
+  "StageRules", "HitAnswers", "Absorb", "Drain", "TurnEnd" }
 
 -- In the Pokedex's own unit; `mon.weight` is what a link battle sends.
 local function weightOf(mon, battler)

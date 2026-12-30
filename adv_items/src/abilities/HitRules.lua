@@ -71,8 +71,9 @@ local function wrapGhosts(env)
 end
 
 -- env = { Secondary, ChanceRs, Hit, Types, Engine, Damage, Patch,
---         ability(battler, adapter) }
+--         ability(battler, adapter) }; adds env.sheers(M).
 function HitRules.install(env)
+  env.sheers = HitRules.sheers
   wrapAddedEffects(env)
   wrapHitCount(env)
   wrapGhosts(env)
