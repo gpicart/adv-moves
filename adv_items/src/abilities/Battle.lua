@@ -8,7 +8,8 @@ local function engine(name) return require("src.core.game3.battle." .. name) end
 local Battle = {}
 
 local FAMILIES = { "PowerRules", "HitRules", "Intimidate", "WeatherGuard", "SpeedRules", "AimRules", "Blocks",
-  "StageRules", "HitAnswers", "Absorb", "Drain", "TurnEnd" }
+  "StageRules", "HitAnswers", "Absorb", "Drain", "TurnEnd",
+  "EntryRules", "BerryRules", "MagicGuard", "BendRules" }
 
 -- In the Pokedex's own unit; `mon.weight` is what a link battle sends.
 local function weightOf(mon, battler)
@@ -46,7 +47,9 @@ function Battle.install(Patch, hooks)
     Types = engine("types"), Rules = engine("rules"), Hit = engine("effects.hit"),
     Secondary = engine("effects.secondary"), ChanceRs = engine("effect_chance_rs"),
     Residuals = engine("residual_handlers"), Moves = engine("moves"), State = engine("state"),
-    Adapter = engine("adapter"),
+    Adapter = engine("adapter"), Special = engine("effects.special"), Effect = engine("effect_ids"),
+    HeldItems = engine("held_items"), Status = engine("status"), Turns = engine("residuals"),
+    OHKO = engine("effect_ids").OHKO,
     ability = load("Reading").new(engine("adapter").ABILITY_BY_ID),
     genderOf = Abilities.genderOf, weightOf = weightOf,
   }

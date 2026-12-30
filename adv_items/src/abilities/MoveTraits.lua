@@ -57,6 +57,19 @@ function MoveTraits.recoil(move)
   return RECOIL[effect(move)] == true or RECOIL_MOVES[number(move)] == true
 end
 
+-- What Magic Bounce sends back and Gen 3's Magic Coat does not see: Roar,
+-- Whirlwind, Disable, Kinesis, Spite, Spikes, Foresight, Encore, Torment,
+-- Taunt, Odor Sleuth, and our Toxic Spikes.
+local BOUNCED = set({ 18, 46, 50, 134, 180, 191, 193, 227, 259, 269, 316, 428 })
+local COAT = 4  -- the engine's flag for the ones it does
+
+-- The move's flags with that one on, or nil if nobody sends it back.
+function MoveTraits.seenByCoat(move)
+  local flags = tonumber(move.flags) or 0
+  if math.floor(flags / COAT) % 2 == 1 then return flags end
+  return BOUNCED[number(move)] and flags + COAT or nil
+end
+
 function MoveTraits.powder(move) return POWDERS[number(move)] == true end
 function MoveTraits.givesStatus(move) return STATUS[effect(move)] == true end
 function MoveTraits.rests(move) return effect(move) == MoveTraits.REST end

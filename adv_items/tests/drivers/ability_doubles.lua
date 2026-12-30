@@ -5,7 +5,7 @@
 local K = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_items/tests/drivers/ability_kit.lua")
 local E, A, check, reset, heard = K.E, K.A, K.check, K.reset, K.heard
 
-local TACKLE, GROWL, SURF, WATER_GUN = 33, 45, 57, 55
+local TACKLE, GROWL, SURF, WATER_GUN, EARTHQUAKE = 33, 45, 57, 55, 89
 
 local function checkHealer()
   local partner = E.st.battlers[2]
@@ -67,4 +67,41 @@ local function checkDrain()
   check(dealt > 0 and not heard("STRINGID_PKMNSXTOOKATTACK"), "and Water Gun, with nobody to draw it")
 end
 
-return K.driver({ checkHealer, checkOrder, checkGrowl, checkDrain }, true)
+-- Everybody as new, and their abilities by place.
+local function place(abilities)
+  reset()
+  for id = 0, 3 do
+    local battler = E.st.battlers[id]
+    battler.type1, battler.type2, battler.stages, battler.ability = 0, 0, K.level(), abilities[id] or K.PLAIN
+    battler.fainted, battler._faintAnnounced = nil, nil
+    E.ad:setHp(battler, E.ad:maxHp(battler))
+  end
+  E.me.stages.accuracy = 6
+end
+
+local function checkPartners()
+  local partner = E.st.battlers[2]
+  local function quake(ability)
+    place({ [2] = ability })
+    E.Engine.resolveMove(E.me, E.them, EARTHQUAKE, 1, E.ad, E.st, {})
+    return E.ad:maxHp(partner) - E.ad:hp(partner)
+  end
+  check(quake() > 0, "my Earthquake hurts my partner")
+  check(quake(A.TELEPATHY) == 0 and heard("TELEPATHY") and E.them.mon.hp < 999, "TELEPATHY keeps it out of the way")
+  local function hit(ability)
+    place({ [3] = ability })
+    return (E.Damage.calc(E.me, E.them, E.Moves.get(TACKLE), { forceCrit = false, noRandom = true, adapter = E.ad,
+      st = E.st }))
+  end
+  K.near(hit(A.FRIEND_GUARD), hit() * 3 / 4, "FRIEND_GUARD")
+end
+
+local function checkBounce()
+  local other, partner = E.st.battlers[3], E.st.battlers[2]
+  place({ [1] = A.MAGIC_BOUNCE })
+  E.Engine.resolveMove(E.me, E.them, GROWL, 1, E.ad, E.st, {})
+  check(E.me.stages.attack == -1 and E.them.stages.attack == 0, "MAGIC_BOUNCE sends Growl back")
+  check(other.stages.attack == -1 and partner.stages.attack == 0, "and the other foe hears it all the same")
+end
+
+return K.driver({ checkHealer, checkOrder, checkGrowl, checkDrain, checkPartners, checkBounce }, true)

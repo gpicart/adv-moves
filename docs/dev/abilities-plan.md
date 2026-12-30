@@ -3,7 +3,7 @@
 Two items that change a Pokemon's ability, and the 62 later abilities the
 second one needs, for the five games.
 
-Status: pull requests 1 to 4 are done. Pull requests 5 and 6 follow.
+Status: pull requests 1 to 5 are done. Pull request 6 follows.
 
 ## What gpicart picked (2026-12-30)
 

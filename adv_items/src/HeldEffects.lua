@@ -76,7 +76,8 @@ end
 -- for a move Sheer Force traded the effect of.
 local function lifeOrbCost(env, M)
   local ad, user = M.adapter, M.user
-  if env.held(user) ~= "LIFE_ORB" or ad:hp(user) <= 0 or env.sheers(M) then return end
+  if env.held(user) ~= "LIFE_ORB" or ad:hp(user) <= 0 or env.sheers(M)
+      or ad:abilityOf(user) == "MAGIC_GUARD" then return end
   ad:applyHpLoss(user, math.max(1, math.floor(ad:maxHp(user) / 10)))
   ad:sayText("STRINGID_PKMNHITWITHRECOIL", { atk = user })
   M.checkUserFaint = true

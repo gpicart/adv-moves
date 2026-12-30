@@ -113,6 +113,7 @@ end
 
 -- The eighteen Berries that weaken a type.
 local function installHeldBerries(load, held, use)
+  local BerryRules = load("abilities.BerryRules")
   local ID, berryOf = require("src.core.game3.battle.types").ID, {}
   for name, id in pairs(load("Items").BERRY_OF) do berryOf[name == "FAIRY" and 18 or ID[name]] = id end
   load("HeldBerries").install({
@@ -121,7 +122,7 @@ local function installHeldBerries(load, held, use)
     Patch = load("shared.Patch"),
     NORMAL = ID.NORMAL,
     berryOf = berryOf,
-    held = held,
+    held = function(battler) return not BerryRules.nervous(battler) and held(battler) or nil end,
     use = use,
     name = nameOf,
   })

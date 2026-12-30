@@ -119,7 +119,7 @@ end
 local function testLifeOrb()
   local w = world()
   local hp, said, fainted = 95, 0, 0
-  local ad = { hp = function() return hp end, maxHp = function() return 95 end,
+  local ad = { hp = function() return hp end, maxHp = function() return 95 end, abilityOf = function() end,
     applyHpLoss = function(_, _, n) hp = hp - n end, sayText = function() said = said + 1 end }
   local user = { item = "LIFE_ORB" }
   local function use(landed, holder)
