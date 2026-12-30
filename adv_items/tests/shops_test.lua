@@ -55,6 +55,7 @@ local function world()
     Marts = { itemsFor = function(key) return { key } end },
     toText = function(text) return { text } end,
     bundle = function() return w.bundle end, badges = function() return w.badges end,
+    isChampion = function() return w.champion == true end,
     playerAt = function() return false end }
   return w
 end
@@ -158,10 +159,10 @@ end
 
 -- Each count as in the plan's table.
 local function testBadges()
-  local function total(badges, fairy)
+  local function total(badges, fairy, champion)
     local n, seen = 0, {}
     for i in ipairs(Stock.LISTS) do
-      for _, item in ipairs(Stock.items(i, badges, fairy)) do
+      for _, item in ipairs(Stock.items(i, badges, fairy, champion)) do
         n = n + 1
         same(seen[item], nil, item .. " once")
         seen[item] = true
@@ -172,6 +173,7 @@ local function testBadges()
   for badges, want in pairs({ [3] = 36, [4] = 43, [5] = 62, [6] = 72, [7] = 79, [8] = 79, [24] = 79 }) do
     same(total(badges, true), want, badges .. " badges")
   end
+  same(total(0, true, true) + total(8, true, true), 0 + 80 + total(0, true, true), "Ability Patch after a League")
   local n, seen = total(8, false)
   same(n, 77, "without FAIRY, two less")
   same(seen[710] or seen[740], nil, "Fairy Feather and Roseli Berry")

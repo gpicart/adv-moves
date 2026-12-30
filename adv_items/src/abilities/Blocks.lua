@@ -30,6 +30,7 @@ local function stops(env, M)
   end
   local theirs = env.ability(target, ad)
   if (theirs == "OVERCOAT" and Traits.powder(move)) or (Traits.givesStatus(move) and leafy(env, ad, target)) then
+    env.show(ad, target, theirs)
     return "STRINGID_PKMNSXBLOCKSY",
       { def = target, defAbility = env.Abilities.id(theirs), currentMove = M.moveName }
   end
@@ -65,7 +66,8 @@ local function wrapStatuses(env)
 end
 
 -- env = { Engine, Adapter, Abilities, Patch, weather(adapter),
---         ability(battler, adapter), name(adapter, battler) }
+--         ability(battler, adapter), name(adapter, battler),
+--         show(adapter, battler, ability) }
 function Blocks.install(env)
   env.Patch.wrap(env.Engine, "forEachTarget", TAG, function(original, M, body)
     return original(M, function(m)

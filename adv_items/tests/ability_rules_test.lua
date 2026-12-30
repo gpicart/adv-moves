@@ -59,6 +59,7 @@ local function world()
   w.ability = function(b) return b.ability end
   w.battlers = function(st) return { st[0], st[1], st[2], st[3] } end
   w.name = function(_, b) return b.side end
+  w.show = function() end
   w.itemName = function() return "ITEM" end
   w.isBerry = function() return true end
   w.adapter = function() return w.ad end

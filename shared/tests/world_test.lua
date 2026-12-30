@@ -50,6 +50,23 @@ check(won(3, 5) == 5, "a version without Johto")
 check(won(0, 0, 0) == 0, "none anywhere")
 check(World.bestRegionCounter(nil)() == 1, "no mods to ask: the game's count")
 
+-- A League won.
+local clear, leagues = false, {}
+local flags = package.loaded["src.core.game3.scripting.flags"]
+flags.forVersion = function() return { IDS = { FLAG_SYS_GAME_CLEAR = 7 } } end
+flags.getFlag = function(_, _, id) return id == 7 and clear end
+package.loaded["src.core.game3.profile"] = { active = function() return { id = "emerald" } end }
+local champion, alone = World.championAsker(find), World.championAsker(nil)
+local function league(id) return { league = function() return leagues[id] end } end
+rows, drawn = { league("hoenn"), league("kanto") }, function() return { league("johto") } end
+check(not champion() and not alone(), "no League yet")
+clear = true
+check(alone() and not champion(), "with the sea its regions say it, not the game")
+for _, id in ipairs({ "hoenn", "kanto", "johto" }) do
+  leagues = { [id] = true }
+  check(champion(), "the League of " .. id)
+end
+
 rows = nil
 check(best() == 1, "without the mod, the game's count")
 check(count() == 1 and hasBadge(1), "without the mod, the game's again")

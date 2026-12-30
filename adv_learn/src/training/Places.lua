@@ -30,19 +30,4 @@ function Places.badges(World, find, mapId)
   return region and region.badges() or World.badgeCount()
 end
 
-local function anyLeague(regions)
-  for _, region in ipairs(regions) do
-    if region.league and region.league() then return true end
-  end
-  return false
-end
-
--- Whether the player has won a League, of any region; `gameClear()` is what
--- a game of one region says.
-function Places.isChampion(World, find, gameClear)
-  local regions = World.regions(find)
-  if #regions == 0 then return gameClear() end
-  return anyLeague(regions) or anyLeague(drawnRegions(find))
-end
-
 return Places

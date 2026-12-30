@@ -75,6 +75,30 @@ function World.bestRegionCounter(find)
   end
 end
 
+-- Whether a game of one region has seen its credits.
+local function gameClear()
+  local Flags, store = badgeFlags()
+  local ids = Flags.forVersion(require("src.core.game3.profile").active().id).IDS
+  return Flags.getFlag(store, nil, ids.FLAG_SYS_GAME_CLEAR) == true
+end
+
+local function anyLeague(regions)
+  for _, region in ipairs(regions) do
+    if region.league and region.league() then return true end
+  end
+  return false
+end
+
+-- Whether the player has won a League: with A Tale Across the Sea that of
+-- any region, Johto's too.
+function World.championAsker(find)
+  return function()
+    local regions = World.regions(find)
+    if #regions == 0 then return gameClear() end
+    return anyLeague(regions) or anyLeague(World.drawnRegions(find))
+  end
+end
+
 -- With A Tale Across the Sea, the region a map is of (a row of
 -- World.regions); nil without it.
 function World.regionOf(find, mapId)

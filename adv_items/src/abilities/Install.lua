@@ -49,7 +49,7 @@ function Install.install(content, hooks)
   local SummaryData, Patch = require("src.core.game3.summary_data"), require(shared .. "Patch")
   load("Names").install({ Adapter = Adapter, Pokemon = Pokemon, SummaryData = SummaryData, Patch = Patch })
   local slot = load("Slot").new({
-    hidden = load("Hidden"), abilityById = Adapter.ABILITY_BY_ID,
+    hidden = load("Hidden"), second = load("Second"), abilityById = Adapter.ABILITY_BY_ID,
     abilities = Pokemon.abilities, speciesOf = Pokemon.speciesOf,
   })
   installShowing(slot, Patch)

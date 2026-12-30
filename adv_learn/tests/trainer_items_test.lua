@@ -6,7 +6,6 @@ local t = require("shared.tests.kit").new()
 local Items = require("adv_learn.src.training.Items")
 local Gift = require("adv_learn.src.training.Gift")
 local Meeting = require("adv_learn.src.training.Meeting")
-local Places = require("adv_learn.src.training.Places")
 local Visits = require("adv_learn.src.training.Visits")
 local ItemArt = require("adv_learn.src.training.ItemArt")
 
@@ -127,24 +126,8 @@ local function testGift()
   same(said(), "known why ev iv nature bye", "who had met them")
 end
 
-local function testChampion()
-  local won = {}
-  local function region(id) return { id = id, league = function() return won[id] end } end
-  local World = { regions = function(find) return find and { region("hoenn"), region("kanto") } or {} end }
-  local function find() return { exports = { drawnRegions = function() return { region("johto") } end } } end
-  local function no() return false end
-  same(Places.isChampion(World, nil, no), false, "one region, before its League")
-  same(Places.isChampion(World, nil, function() return true end), true, "and after")
-  same(Places.isChampion(World, find, function() return true end), false, "the sea's regions say it, not the game")
-  for _, id in ipairs({ "hoenn", "kanto", "johto" }) do
-    won = { [id] = true }
-    same(Places.isChampion(World, find, no), true, "the League of " .. id)
-  end
-end
-
 testUse()
 testWhere()
 testRegister()
 testGift()
-testChampion()
 t.finish()

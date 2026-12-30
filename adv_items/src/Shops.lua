@@ -113,13 +113,14 @@ end
 
 -- env = { Marts, Objects, Multichoice, OwSprites, Space, Patch, CELL,
 --         Stock, Script, Look, fairy, toText(text), bundle(),
---         badges() (the most the player has in one region), playerAt(x, y) }
+--         badges() (the most the player has in one region), isChampion(),
+--         playerAt(x, y) }
 -- Returns the clerk for a mod that has them work elsewhere: Shops.elsewhere.
 function Shops.install(env, events)
   local listOf = {}
   for i in ipairs(env.Stock.LISTS) do listOf[env.Script.listKey(i)] = i end
   env.Patch.wrap(env.Marts, "itemsFor", "adv_items.shops", function(original, key)
-    if listOf[key] then return env.Stock.items(listOf[key], env.badges(), env.fairy) end
+    if listOf[key] then return env.Stock.items(listOf[key], env.badges(), env.fairy, env.isChampion()) end
     return original(key)
   end)
   env.Look.install(env)

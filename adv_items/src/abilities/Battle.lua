@@ -9,7 +9,7 @@ local Battle = {}
 
 local FAMILIES = { "PowerRules", "HitRules", "Intimidate", "WeatherGuard", "SpeedRules", "AimRules", "Blocks",
   "StageRules", "HitAnswers", "Absorb", "Drain", "TurnEnd",
-  "EntryRules", "BerryRules", "MagicGuard", "BendRules" }
+  "EntryRules", "BerryRules", "MagicGuard", "BendRules", "AiEyes" }
 
 -- In the Pokedex's own unit; `mon.weight` is what a link battle sends.
 local function weightOf(mon, battler)
@@ -31,6 +31,7 @@ end
 local function addTools(env, hooks)
   local State = env.State
   env.hooks, env.battlers = hooks, battlers
+  env.show = load("AiEyes").show
   env.weather = function(ad) return env.Rules.weather.effective(ad._st, ad) end
   env.name = function(ad, battler) return State.prefixedName(ad._st, battler) end
   local isBerry = require("src.core.game3.items_data").isBerry
@@ -48,7 +49,7 @@ function Battle.install(Patch, hooks)
     Secondary = engine("effects.secondary"), ChanceRs = engine("effect_chance_rs"),
     Residuals = engine("residual_handlers"), Moves = engine("moves"), State = engine("state"),
     Adapter = engine("adapter"), Special = engine("effects.special"), Effect = engine("effect_ids"),
-    HeldItems = engine("held_items"), Status = engine("status"), Turns = engine("residuals"),
+    HeldItems = engine("held_items"), Status = engine("status"), AiVm = engine("ai_vm"), Turns = engine("residuals"),
     OHKO = engine("effect_ids").OHKO,
     ability = load("Reading").new(engine("adapter").ABILITY_BY_ID),
     genderOf = Abilities.genderOf, weightOf = weightOf,

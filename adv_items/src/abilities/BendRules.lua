@@ -84,6 +84,7 @@ local function bounce(env, M, body)
   local move, say = M.move, rawget(M, "sayId")
   M.move = setmetatable({ flags = Traits.seenByCoat(move) }, { __index = move })
   target.expMagicCoat = true
+  env.show(M.adapter, target, "MAGIC_BOUNCE")
   M.sayId = function(self, id, fill)
     if id == "STRINGID_PKMNMOVEBOUNCED" then
       return self.adapter:say(("%s's MAGIC BOUNCE\nsent the move back!"):format(env.name(self.adapter, target)))
@@ -132,7 +133,8 @@ local function wrapFriend(env)
 end
 
 -- env = { Abilities, Damage, Engine, Effect (effect_ids.lua), State, Types,
---         Patch, ability(battler, adapter), name(adapter, battler) }
+--         Patch, ability(battler, adapter), name(adapter, battler),
+--         show(adapter, battler, ability) }
 function BendRules.install(env)
   wrapUnaware(env)
   wrapMoves(env)
