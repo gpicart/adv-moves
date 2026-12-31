@@ -25,7 +25,7 @@ end
 local TOWNS = {
   { "JO_VIOLET_MART", 4, 3, "left", 3 }, { "JO_AZALEA_MART", 4, 3, "left", 3 }, false,
   { "JO_ECRUTEAK_MART", 4, 3, "left", 2 }, { "JO_CIANWOOD_PHARMACY", 4, 4, "up", 8 },
-  { "JO_OLIVINE_MART", 4, 3, "left", 8 }, { "JO_MAHOGANY_SHOP", 4, 3, "up", 7 },
+  { "JO_OLIVINE_MART", 4, 3, "left", 8 }, { "JO_MAHOGANY_SHOP", 3, 2, "left", 7 },
   { "JO_BLACKTHORN_MART", 4, 3, "left", 16 },
 }
 -- By tutor: the center, where they are talked to from, and the badges.
