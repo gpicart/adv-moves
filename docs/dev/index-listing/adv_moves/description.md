@@ -4,7 +4,8 @@ Modern moves for Emerald, Ruby, Sapphire, FireRed and LeafGreen. Every part has 
 - **Fairy type**, with the Gen 6 chart, 18 species, 3 moves and its own icon.
 - **Movesets and move data from the latest games**, at Gen 3's pace.
 - **76 new moves**, each with its own effect and animation, learned by level, from 49 TMs and from five tutors.
-- **Eleven held items** of the later games, a second clerk who sells them, and a bag without a limit.
+- **41 held items and four Poke Balls** of the later games, a second clerk who sells them, and a bag without a limit.
+- **Ability Capsule and Ability Patch**, with 62 abilities of the later games that work in battle.
 - **Reusable TMs and tutors**, RELEARN in the party menu, and a moves page in the Pokedex.
 - **Mr. EV, Mr. IV and Mrs. Nature**, who change EVs, IVs and natures for money.
 

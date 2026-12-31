@@ -14,7 +14,7 @@ Brings moves, types and items from the later games to Ruby, Sapphire, Emerald, F
 - Movesets, power, accuracy and PP from the latest games.
 - Evolving early costs no moves. An evolved Pokemon still learns the level-up moves of its pre-evolutions: Ninetales gets Vulpix's Will-O-Wisp. 86 Pokemon are also offered a move when they evolve, as in the later games: Bullet Punch for Scizor.
 - 41 held items, such as Life Orb, Focus Sash, Air Balloon and the Berries that weaken a type. A second clerk sells them. The bag has a pocket for them and no longer fills up.
-- Ability Capsule and Ability Patch, with the hidden abilities of the later games: 62 new ones that work in battle, such as Sheer Force, Multiscale and Magic Bounce. Not in 1.2.0, only in the version after it.
+- Ability Capsule and Ability Patch, with the hidden abilities of the later games: 62 new ones that work in battle, such as Sheer Force, Multiscale and Magic Bounce.
 - TMs and tutors can be used as many times as you want. RELEARN in the party menu teaches forgotten moves for free. The Pokedex shows what each Pokemon learns.
 - Mr. EV, Mr. IV and Mrs. Nature change your Pokemon's EVs, IVs and nature for money. They are in Mauville or Celadon City. After you win a League they also give you three key items that do the same anywhere.
 
@@ -51,7 +51,7 @@ These are optional:
 
 - [Advance Challenge](https://github.com/gpicart/adv-challenge): difficulty options. The bosses use the new moves and items.
 - [Advance Dex](https://github.com/gpicart/adv-dex): a new Pokedex that shows the new moves.
-- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in the same save. The shops, tutors and Mr. EV's family are in both.
+- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto, Hoenn and Johto in the same save. The shops, tutors and Mr. EV's family are in the three.
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
